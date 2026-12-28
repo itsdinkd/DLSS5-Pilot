@@ -6,17 +6,17 @@
 
 Use 64-bit Windows with a GeForce RTX 20–50 series GPU or follow the [separate AMD setup](GUIDE.md#amd-radeon). Confirm that the NR runtime supports your GPU before using neural rendering. HSF alone needs no NR runtime. Pilot is an unofficial community tool. The executable is unsigned.
 
-Download the Windows x64 ZIP from [GitHub Releases](https://github.com/itsdinkd/DLSS5-Pilot/releases/latest) and extract it before launching Pilot. The public ZIP contains no vendor runtimes or paid add-ons.
+Download the Windows x64 ZIP from [GitHub Releases](https://github.com/itsdinkd/DLSS5-Pilot/releases/latest) and extract it before launching Pilot. The public executable includes NVIDIA DLSS 310.9.16, Streamline 2.14.16 and ReShade 6.8.0. Paid Lecram add-ons are always separate.
 
 To build the self-contained executable from source, install the .NET 10 SDK and run `.\build.ps1 -Restore -Publish` in PowerShell from the project root.
 
 1. Use a writable folder. Keep `DLSS5 Pilot.exe`, `data`, `required files` and `profiles` together. Preserve `profiles` across updates for recovery and calibration.
-2. The private runtime build prepares [NVIDIA dependencies](GUIDE.md#nvidia-runtime-files) on startup. For the public ZIP or a source build, put your own compatible NVIDIA DLLs in `required files\Runtimes`. Subfolders are scanned. Keep original filenames. The NR compatibility build used on the development RTX 4090 is unsigned. The optional Reflex 2 runtime is separate from the SR, FG and NR files.
-3. Obtain the selected engine and its dependencies from their publishers. Match the file paths under `required files` to the keys in `data\components.json`, `data\options.json` and `data\launchpad.json`. These catalogs contain hashes, not binaries. Typical prerequisites include ReShade with full add-on support and any shader or helper files listed in the preview.
+2. Run Pilot. On GeForce, Pilot prepares the [NVIDIA dependencies](GUIDE.md#nvidia-runtime-files) automatically. RTX 50 uses the embedded signed NR runtime. On RTX 20–40, the first launch downloads the matching unsigned ShortFuse DLL from GitHub if needed. For offline or source builds, place compatible DLLs under `required files/Runtimes` and restart. Keep the original filenames.
+3. Obtain the selected engine and its dependencies from their publishers. Match the file paths under `required files` to the keys in `data\components.json`, `data\options.json` and `data\launchpad.json`. These catalogs contain hashes, not binaries. Check the preview for additional shaders or helper files.
 4. If you own a supported paid Lecram build, place its original add-on ZIP in `required files` and restart. You can also use the [extracted folders](#paid-lecram). Both paid versions are optional. Leave those cards disabled if you use a free engine.
 5. Restart after adding files. Review the selected profile. For a missing file, check the indicated relative path. For a hash mismatch, verify the release version and restore the matching original file. Never edit catalog hashes to accept a different build.
 
-The NVIDIA runtime pack is a private build option. The AMD setup downloads its separate verified Windows archive only on request. Review [third-party terms](../THIRD-PARTY-NOTICES.md) before any public distribution.
+Radeon skips the NVIDIA runtime pack. The AMD setup downloads its separate verified Windows archive only on request. Review [third-party terms](../THIRD-PARTY-NOTICES.md) before any public distribution.
 
 ## Paid Lecram
 
@@ -34,13 +34,14 @@ The component catalog lists [ReShade with add-on support](https://reshade.me/), 
 
 ## Public staging
 
-**Use a fresh source-only publish without `-BundleRuntimes` for public staging.** The staging script copies the executable as built.
+**Use the [reviewed runtime inputs](DEVELOPMENT.md#runtime-builds) and publish with `-PublicRuntimes`.** Public staging rejects both a plain build and a private `-BundleRuntimes` build.
 
 From the project root, publish the reviewed Pilot build first. Check that the five JSON files contain only public catalog and compatibility data. Inspect the file list before staging.
 
 ~~~powershell
+.\build.ps1 -PublicRuntimes -Publish
 .\tools\stage-public.ps1 -Preview
 .\tools\stage-public.ps1
 ~~~
 
-Each run creates a fresh `public-stage-…` folder. Only `DLSS5 Pilot.exe` and the five JSON files under `data` are copied. The prerequisite directories start empty. The script never uploads anything. Review the printed directory before packaging it. Keep the development tree, paid add-ons, vendor runtimes, profiles, logs and personal exports private.
+Each run creates a fresh `public-stage-…` folder. It contains `DLSS5 Pilot.exe`, third-party notices, licenses and five JSON files under `data`. The prerequisite directories start empty. The script never uploads anything. Review the printed directory before packaging it. Keep the development tree, paid add-ons, standalone vendor binaries, profiles, logs and personal exports private.

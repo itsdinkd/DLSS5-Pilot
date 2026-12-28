@@ -168,22 +168,21 @@ Copy this record for each trial. Use `unknown` for unavailable measurements.
 - Verdict, unresolved questions and links to redacted evidence
 ```
 
-## Private runtime build
+## Runtime builds
 
-A normal `.\build.ps1 -Restore -Publish` produces a source-only build. It does not embed vendor binaries. Keep the executable and matching data folder together. For a private build with reviewed local files, use PowerShell 7 and the following inputs.
+A normal `.\build.ps1 -Restore -Publish` produces a source-only build. It does not embed vendor binaries. Keep the executable and matching data folder together. For runtime builds with reviewed local files, use PowerShell 7 and the following inputs.
 
 - Verify the cataloged `NVIDIA 310.9.16`, `Components/ReShade` and `Components/Streamline` files. Use the NVIDIA SDK release directories in the [runtime table](GUIDE.md#nvidia-runtime-files). Streamline uses the x64 production files. Keep the older `sl.latewarp.dll` and the separate optional `nvngx_latewarp.dll` out of the pack.
-- Put the verified ShortFuse copy at `required files/nvngx_dlssnr.dll` and the signed 310.9.16 NR file in `required files/Runtimes/Pilot/RTX50/`. Use the original DLL filenames. The pack script checks both hashes. The executable selects the matching one before the engine library is built.
-- Save the upstream [DLSS license](https://raw.githubusercontent.com/NVIDIA/DLSS/v310.9.16/LICENSE.txt), [Streamline license](https://raw.githubusercontent.com/NVIDIA-RTX/Streamline/v2.14.16/license.txt), [Streamline third-party notices](https://raw.githubusercontent.com/NVIDIA-RTX/Streamline/v2.14.16/3rd-party-licenses.md) and [ReShade license](https://raw.githubusercontent.com/crosire/reshade/v6.8.0/LICENSE.md) under `tools/vendor-check/` as `dlss-license.txt`, `streamline-license.txt`, `streamline-3rd-party-licenses.md` and `reshade-license.md`. Preserve original bytes.
+- Place the signed 310.9.16 NR file in `required files/Runtimes/Pilot/RTX50/`. Only private `-BundleRuntimes` builds also embed the verified ShortFuse copy from `required files/nvngx_dlssnr.dll`. Public builds fetch the pinned ShortFuse archive on RTX 20–40 when needed. To test the download offline, save the [original archive](https://github.com/janblade/dlssnr-runtimes/releases/tag/310.9.16) as `tools/vendor-check/nvngx_dlssnr_310.9.16-shortfuse.zip`.
+- Save the upstream [DLSS license](https://raw.githubusercontent.com/NVIDIA/DLSS/v310.9.16/LICENSE.txt), [Streamline license](https://raw.githubusercontent.com/NVIDIA-RTX/Streamline/v2.14.16/license.txt), [Streamline third-party notices](https://raw.githubusercontent.com/NVIDIA-RTX/Streamline/v2.14.16/3rd-party-licenses.md) and [ReShade license](https://raw.githubusercontent.com/crosire/reshade/v6.8.0/LICENSE.md) under `tools/vendor-check/` as `dlss-license.txt`, `streamline-license.txt`, `streamline-3rd-party-licenses.md` and `reshade-license.md`. Preserve original bytes. Public builds also read the two Nsight licenses from the original Streamline 2.14.16 release ZIP at `tools/vendor-check/streamline.zip`.
 - For AMD package checks, place both unmodified [Windows preview ZIPs](https://github.com/TheAutomatic/DLSSNR-AMD/releases/tag/v0.1.2m1) under `required files/AMD/0.1.2m1/`. The suite checks present packages, exercises the feeder layouts and restores fixtures without invoking the model reader. These archives are independent of the NVIDIA pack.
 
 ~~~powershell
-.\tools\pack-runtime.ps1
 $env:PILOT_FIXTURE_IMAGES = '1'
-.\build.ps1 -BundleRuntimes -Test -Publish
+.\build.ps1 -PublicRuntimes -Test -Publish
 ~~~
 
-`PILOT_FIXTURE_IMAGES` directs preview images to the temporary test tree. Unset it to regenerate the tracked previews. Tests isolate the real Latewarp DLL. The public staging script checks the last source-only publish digest. Never publish the personal runtime pack as a public release without reviewing all distribution terms.
+`PILOT_FIXTURE_IMAGES` directs preview images to the temporary test tree. Unset it to regenerate the tracked previews. Tests isolate the real Latewarp DLL. The public staging script accepts only the digest from a fresh `-PublicRuntimes` publish. This rebuilds the public pack from the pinned catalog and notices. For a private offline build, run `.\tools\pack-runtime.ps1` followed by `.\build.ps1 -BundleRuntimes -Publish`.
 
 ## Benchmark service
 

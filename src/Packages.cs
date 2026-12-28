@@ -92,6 +92,8 @@ class Library
         }
         DiscoverChicken();
     }
+    internal bool HasCommunity=>nrFiles.ContainsKey(CompatNR);
+    internal void CommunityReady()=>nrFiles.TryAdd(CompatNR,RuntimePack.Community);
     internal Asset Neural(int series,string? target)
     {
         var pin=series==50?OfficialNR:CompatNR;

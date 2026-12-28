@@ -3,12 +3,13 @@
 param([switch]$Preview)
 $ErrorActionPreference = 'Stop'
 $root = (Get-Item -LiteralPath (Join-Path $PSScriptRoot '..')).FullName
-$stamp = Join-Path $PSScriptRoot 'source-publish.txt'
+$stamp = Join-Path $PSScriptRoot 'public-publish.txt'
 if (!(Test-Path -LiteralPath $stamp) -or (Get-Content -LiteralPath $stamp -Raw).Trim() -ne (Get-FileHash -LiteralPath (Join-Path $root 'DLSS5 Pilot.exe')).Hash) {
-    throw 'Public staging requires a fresh source-only publish without -BundleRuntimes.'
+    throw 'Public staging requires a fresh -PublicRuntimes publish.'
 }
 $files = @(
     'DLSS5 Pilot.exe'
+    'THIRD-PARTY-NOTICES.md'
     'data\components.json'
     'data\options.json'
     'data\strings.json'
@@ -33,7 +34,19 @@ foreach ($relative in @('data') + $files) {
         throw "Unexpected source type for $relative"
     }
 }
+$licenses=@(
+    'Components/Streamline/nis.license.txt'
+    'Components/Streamline/nvngx_dlss.license.txt'
+    'Components/Streamline/reflex.license.txt'
+    'Runtimes/Pilot/notices/dlss-license.txt'
+    'Runtimes/Pilot/notices/reshade-license.md'
+    'Runtimes/Pilot/notices/streamline-license.txt'
+    'Runtimes/Pilot/notices/streamline-3rd-party-licenses.md'
+    'Runtimes/Pilot/notices/NVIDIA Nsight Graphics SDK License (Apache 2.0).txt'
+    'Runtimes/Pilot/notices/NVIDIA Nsight Perf SDK License (28Sept2022).pdf'
+)
 if ($Preview) {
+    $licenses | ForEach-Object { "licenses\$([io.path]::GetFileName($_))" }
     $files
     $dirs | ForEach-Object { "$_\" }
     return
@@ -51,4 +64,12 @@ foreach ($relative in $files) {
         throw "Copy verification failed for $relative. Discard this stage."
     }
 }
+$pack=[IO.Compression.ZipFile]::OpenRead((Join-Path $PSScriptRoot 'public-runtime-pack.zip'))
+try {
+    $terms=[IO.Directory]::CreateDirectory((Join-Path $destination 'licenses'))
+    foreach($name in $licenses){
+        $entry=$pack.GetEntry($name)
+        [IO.Compression.ZipFileExtensions]::ExtractToFile($entry,(Join-Path $terms.FullName $entry.Name),$false)
+    }
+} finally { $pack.Dispose() }
 Write-Output $destination

@@ -1,9 +1,11 @@
-# Private builds only. Never wildcard the local library.
+# Only pinned catalog files. Never wildcard the local library.
+param([switch]$Public)
 $ErrorActionPreference = 'Stop'
 $root = Join-Path $PSScriptRoot '..\required files'
 $cache = Join-Path $PSScriptRoot 'vendor-check'
+if ((Get-FileHash -LiteralPath "$PSScriptRoot\..\data\components.json").Hash -ne '786304388DD8DE526CEB9EC81AD9DB92802B12E43D4F13C64FD430725887A7EA') { throw 'Unreviewed component catalog.' }
 $catalog = Get-Content "$PSScriptRoot\..\data\components.json" -Raw | ConvertFrom-Json
-$outFile = Join-Path $PSScriptRoot 'runtime-pack.zip'
+$outFile = Join-Path $PSScriptRoot $(if($Public){'public-runtime-pack.zip'}else{'runtime-pack.zip'})
 $archive = "$outFile.$([guid]::NewGuid().ToString('N')).part"
 $notices = @{
     'dlss-license.txt'='D4216E39EBEF5F9B50A6712EBB37BEEB5379862A67733A9999C651F21592AAF0'
@@ -23,10 +25,30 @@ try {
             Add-PilotEntry (Join-Path $root $name) $name $entry.Value
         }
     }
-    Add-PilotEntry "$root\nvngx_dlssnr.dll" 'Runtimes/Pilot/RTX20-40/nvngx_dlssnr.dll' 'CDFA6C1EC784867182164C7836F324F087B5C9F374D0C9FE46F54999FEABF3ED'
+    if (!$Public) { Add-PilotEntry "$root\nvngx_dlssnr.dll" 'Runtimes/Pilot/RTX20-40/nvngx_dlssnr.dll' 'CDFA6C1EC784867182164C7836F324F087B5C9F374D0C9FE46F54999FEABF3ED' }
     Add-PilotEntry "$root\Runtimes\Pilot\RTX50\nvngx_dlssnr.dll" 'Runtimes/Pilot/RTX50/nvngx_dlssnr.dll' '2BC19BC09A7B89DD44F73E2AC0108FCC586E2154BDD0830F242F4F040E28789F'
     foreach ($notice in $notices.Keys) {
         Add-PilotEntry "$cache\$notice" "Runtimes/Pilot/notices/$notice" $notices[$notice]
+    }
+    if ($Public) {
+        # License files referenced by the production Streamline plug-ins.
+        $terms=@{
+            'NVIDIA Nsight Graphics SDK License (Apache 2.0).txt'='44595E5FF02A0F1F0FAE737E63ECB6FB70A3E9AFAC4E8878F9B083565013B893'
+            'NVIDIA Nsight Perf SDK License (28Sept2022).pdf'='03145B655C109264409F6EC5C170CD3A3C093DE1C5E13F7B59B0935FEFD4725F'
+        }
+        $sl=[IO.Compression.ZipFile]::OpenRead("$cache\streamline.zip")
+        try {
+            foreach($name in $terms.Keys){
+                $entry=$sl.GetEntry($name)
+                $inputStream=$entry.Open()
+                try {
+                    if([Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($inputStream)) -ne $terms[$name]){throw "Unexpected $name"}
+                } finally { $inputStream.Dispose() }
+                $inputStream=$entry.Open()
+                $target=$zip.CreateEntry("Runtimes/Pilot/notices/$name").Open()
+                try { $inputStream.CopyTo($target) } finally { $inputStream.Dispose(); $target.Dispose() }
+            }
+        } finally { $sl.Dispose() }
     }
 } finally { $zip.Dispose() }
 [IO.File]::Move($archive,$outFile,$true)

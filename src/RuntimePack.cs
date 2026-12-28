@@ -6,29 +6,77 @@ internal static class RuntimePack
 {
     internal const string Official="Runtimes/Pilot/RTX50/nvngx_dlssnr.dll";
     internal const string Community="Runtimes/Pilot/RTX20-40/nvngx_dlssnr.dll";
+    const string Url="https://github.com/janblade/dlssnr-runtimes/releases/download/310.9.16/nvngx_dlssnr_310.9.16-shortfuse.zip";
+    const string ArchiveHash="4D0966C87676312B6468CC513EC7EE28618BE068104FD97AF9FE58CA663A8437";
+    const long ArchiveSize=198205592;
 
-    // The private build embeds only verified release files. Never update a game or replace a local file here.
-    internal static void Prepare(int series,string root)
+    // Only the public RTX 20-40 path needs a separate community download.
+    internal static bool Prepare(int series,string root)
     {
-        if(series is not (20 or 30 or 40 or 50))return;
-        Directory.CreateDirectory(root);
+        if(series is not (20 or 30 or 40 or 50))return false;
         using var resource=typeof(RuntimePack).Assembly.GetManifestResourceStream("Pilot.runtime.zip");
-        if(resource==null)return;
+        if(resource==null)return false;
         using var archive=new ZipArchive(resource,ZipArchiveMode.Read);
         foreach(var entry in archive.Entries)
         {
             if(entry.FullName==(series==50?Community:Official))continue;
-            var destination=Local.In(root,entry.FullName);
-            if(File.Exists(destination))continue;
-            Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
-            var tmp=destination+"."+Guid.NewGuid().ToString("N")+".part";
-            try
-            {
-                entry.ExtractToFile(tmp,false);
-                if(new FileInfo(tmp).Length!=entry.Length)throw new InvalidDataException(entry.FullName);
-                File.Move(tmp,destination,false);
-            }
-            finally{if(File.Exists(tmp))File.Delete(tmp);}
+            Extract(entry,Local.In(root,entry.FullName));
         }
+        return series!=50&&archive.GetEntry(Community)==null;
+    }
+
+    static void Extract(ZipArchiveEntry entry,string destination,string? expected=null)
+    {
+        if(File.Exists(destination))
+        {
+            if(expected!=null&&Local.Hash(destination)!=expected)throw new InvalidDataException();
+            return;
+        }
+        Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
+        var tmp=destination+"."+Guid.NewGuid().ToString("N")+".part";
+        try
+        {
+            entry.ExtractToFile(tmp,false);
+            if(new FileInfo(tmp).Length!=entry.Length||expected!=null&&Local.Hash(tmp)!=expected)
+                throw new InvalidDataException(entry.FullName);
+            File.Move(tmp,destination,false);
+        }
+        finally{if(File.Exists(tmp))File.Delete(tmp);}
+    }
+
+    internal static async Task DownloadCommunity(string root,CancellationToken token)
+    {
+        var path=Local.In(root,Community);
+        if(File.Exists(path))throw new IOException();
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        using var client=new HttpClient{Timeout=Timeout.InfiniteTimeSpan};
+        using var response=await client.GetAsync(Url,HttpCompletionOption.ResponseHeadersRead,token);
+        response.EnsureSuccessStatusCode();
+        if(response.RequestMessage?.RequestUri?.Scheme!="https"||
+            response.Content.Headers.ContentLength is long size&&size!=ArchiveSize)throw new InvalidDataException();
+        using var input=await response.Content.ReadAsStreamAsync(token);
+        using var temp=new FileStream(path+"."+Guid.NewGuid().ToString("N")+".part",
+            FileMode.CreateNew,FileAccess.ReadWrite,FileShare.None,81920,FileOptions.DeleteOnClose);
+        byte[] buffer=new byte[81920];
+        int count;
+        while((count=await input.ReadAsync(buffer,token))!=0)
+        {
+            if(temp.Length+count>ArchiveSize)throw new InvalidDataException();
+            temp.Write(buffer,0,count);
+        }
+        token.ThrowIfCancellationRequested();
+        InstallCommunity(temp,root);
+    }
+
+    internal static void InstallCommunity(Stream input,string root)
+    {
+        input.Position=0;
+        if(input.Length!=ArchiveSize||Convert.ToHexString(SHA256.HashData(input))!=ArchiveHash)
+            throw new InvalidDataException();
+        input.Position=0;
+        using var archive=new ZipArchive(input,ZipArchiveMode.Read,true);
+        if(archive.Entries.Count!=1||archive.GetEntry(Library.NR) is not {Length:276162560} dll)
+            throw new InvalidDataException();
+        Extract(dll,Local.In(root,Community),Library.CompatNR);
     }
 }

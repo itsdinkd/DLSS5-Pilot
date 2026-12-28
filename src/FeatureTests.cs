@@ -92,14 +92,32 @@ static partial class Testing
         if(typeof(RuntimePack).Assembly.GetManifestResourceNames().Contains("Pilot.runtime.zip"))
         {
             var dir=Path.Combine(Scratch!,"unpacked");
-            RuntimePack.Prepare(20,dir);
-            Assert(Local.Hash(Local.In(dir,RuntimePack.Community))==Library.CompatNR&&!File.Exists(Local.In(dir,RuntimePack.Official)),"RTX 20 pack");
-            RuntimePack.Prepare(50,dir);
+            Assert(!RuntimePack.Prepare(0,dir)&&!Directory.Exists(dir),"non-RTX skips pack");
+            var fetch=RuntimePack.Prepare(20,dir);
+            var community=Local.In(dir,RuntimePack.Community);
+            Assert(!File.Exists(Local.In(dir,RuntimePack.Official)),"RTX 20 excludes RTX 50 NR");
+            Assert(fetch?!File.Exists(community):Local.Hash(community)==Library.CompatNR,"RTX 20 pack");
+            if(fetch)
+            {
+                try{RuntimePack.InstallCommunity(new MemoryStream([1,2,3]),dir);Assert(false,"invalid NR archive");}
+                catch(InvalidDataException){Assert(!File.Exists(community),"corrupt download rejected");}
+                string archive=Path.Combine(Local.Root,"tools","vendor-check","nvngx_dlssnr_310.9.16-shortfuse.zip");
+                if(File.Exists(archive))
+                {
+                    using var stream=File.OpenRead(archive);
+                    RuntimePack.InstallCommunity(stream,dir);
+                    Assert(Local.Hash(community)==Library.CompatNR,"verified ShortFuse download");
+                }
+            }
+            foreach(var name in new[]{Library.SDK+"nvngx_dlss.dll",Library.SDK+"nvngx_dlssd.dll",Library.SDK+"nvngx_dlssg.dll",
+                "Components/Streamline/sl.interposer.dll","Components/Streamline/sl.dlss_g.dll","Components/ReShade/ReShade64.dll"})
+                Assert(Local.Hash(Local.In(dir,name))==library.Hashes[name],"required runtime "+name);
+            Assert(!RuntimePack.Prepare(50,dir),"RTX 50 never downloads community NR");
             Assert(Local.Hash(Local.In(dir,RuntimePack.Official))==Library.OfficialNR,"RTX 50 pack");
             foreach(var item in Directory.EnumerateFiles(dir,"*",SearchOption.AllDirectories))
             {
                 string key=Path.GetRelativePath(dir,item).Replace('\\','/');
-                Assert(!key.Contains("latewarp")&&(!library.Hashes.TryGetValue(key,out var hash)||Local.Hash(item)==hash),"runtime pack "+key);
+                Assert(!key.Contains("latewarp")&&!key.Contains("nr-host")&&!key.Contains("Lecram")&&(!library.Hashes.TryGetValue(key,out var hash)||Local.Hash(item)==hash),"runtime pack "+key);
             }
         }
         foreach(bool x64 in new[]{false,true})

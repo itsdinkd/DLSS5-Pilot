@@ -70,7 +70,11 @@ Keep each release’s `dlss5-nr.build.json` and `dlss5-nr-host/` together at the
 
 Pilot installs **ReShade 6.8.0 with add-on support** on NVIDIA profiles that use ReShade. It installs the files and settings required by the selected engine after you review the plan. Install only one engine at a time. Some profiles need separate engine packages, including any paid add-ons.
 
-The public release requires you to supply these files. The private runtime-enabled build unpacks DLSS **310.9.16**, Streamline **2.14.16**, ReShade and the matching NR runtime on startup. The table lists each file by its original name. Optional files depend on the features you select.
+Starting with **v1.5.5**, the public Windows executable unpacks NVIDIA DLSS **310.9.16** (Super Resolution, Ray Reconstruction and Frame Generation), Streamline **2.14.16** and ReShade **6.8.0** into `required files` on GeForce startup. Pilot leaves existing files alone. Game installation still requires your approval.
+
+- **RTX 50** uses the embedded NVIDIA-signed neural rendering runtime offline.
+- **RTX 20, 30 and 40** automatically download the unsigned ShortFuse compatibility build from [janblade’s release](https://github.com/janblade/dlssnr-runtimes/releases/tag/310.9.16) if a matching local copy is missing. Pilot checks the 198 MB ZIP and the extracted DLL against pinned SHA-256 hashes before storing it. Restart to retry a failed download or use the manual sources below.
+- **Radeon** skips NVIDIA setup. Paid Lecram packages and optional HSF Latewarp remain separate.
 
 | File | What it does | Where to get it if missing |
 | --- | --- | --- |
@@ -84,7 +88,7 @@ The public release requires you to supply these files. The private runtime-enabl
 | `sl.deepdvc.dll`, `nvngx_deepdvc.dll`, `sl.directsr.dll`, `sl.nis.dll`, `sl.nvperf.dll` (Optional) | Digital Vibrance, DirectSR, Image Scaling and performance services | [Streamline 2.14.16](https://github.com/NVIDIA-RTX/Streamline/releases/tag/v2.14.16) |
 | `nvngx_latewarp.dll` (Optional) | Reflex 2 Frame Warp for HSF. Supply separately. | The [documented 310.7.0 build](https://github.com/chasmlol/reflex2-framewarp-reshade/blob/main/docs/manual-install.md) from your installation of **THE FINALS**. |
 
-Put matching DLLs in `required files/Runtimes` and restart Pilot. For HSF Frame Warp, use **Choose DLL**. A matching hash identifies the expected build. It does not establish safety or guarantee compatibility.
+For manual setup, put matching DLLs in `required files/Runtimes` and restart Pilot. For HSF Frame Warp, use **Choose DLL**. A matching hash identifies the expected build. It does not establish safety or guarantee compatibility.
 
 ## AMD Radeon
 

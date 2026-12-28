@@ -853,6 +853,9 @@
     "Runtime": "D3D12 runtime"
   },
   "Runtime": {
+    "Fetching": "Downloading ShortFuse DLSS NR 310.9.16 from GitHub (198 MB, unsigned). Pilot will verify both files.",
+    "Downloaded": "ShortFuse DLSS NR 310.9.16 is ready. The unsigned community build matches the expected SHA-256.",
+    "DownloadFailed": "ShortFuse setup failed. Restart to retry or add the matching nvngx_dlssnr.dll under required files/Runtimes. Existing files were kept.",
     "Need50": "RTX 50 requires the signed 310.9.16 NR runtime. Add the matching nvngx_dlssnr.dll to required files/Runtimes and restart.",
     "NeedCommunity": "RTX 20, 30 and 40 require the ShortFuse 310.9.16 community runtime. Add nvngx_dlssnr.dll to required files/Runtimes and restart.",
     "Nvidia": "DLSS NR 310.9.16 · NVIDIA · RTX 50",

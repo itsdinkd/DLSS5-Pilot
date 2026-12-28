@@ -68,6 +68,27 @@ public partial class MainWindow : Window
         catch{}
         return Ui.Get("MainWindow.GPUUnavailable");
     }
+    internal async Task PrepareCommunity()
+    {
+        if(IsRadeon||lib.HasCommunity||Testing.Scratch!=null)return;
+        using var cancel=new CancellationTokenSource(TimeSpan.FromMinutes(10));
+        void Stop(object? sender,EventArgs args)=>cancel.Cancel();
+        Closed+=Stop;
+        Tell(Ui.Get("Runtime.Fetching"));
+        try
+        {
+            await Task.Run(()=>RuntimePack.DownloadCommunity(Local.Lib,cancel.Token));
+            if(!IsVisible)return;
+            lib.CommunityReady();
+            RenderPlan();
+            Tell(Ui.Get("Runtime.Downloaded"));
+        }
+        catch(Exception ex) when(ex is IOException or InvalidDataException or UnauthorizedAccessException or HttpRequestException or OperationCanceledException)
+        {
+            if(IsVisible)Tell(Ui.Get("Runtime.DownloadFailed"));
+        }
+        finally{Closed-=Stop;}
+    }
     void Tell(string message){Status.Text=message;Status.ToolTip=message;}
     void Working(bool state,string info)
     {
@@ -642,8 +663,9 @@ static class Program
             var device=GpuDevice.Current;
 
             Directory.CreateDirectory(Local.Lib);
-            if(!device.Amd)RuntimePack.Prepare(MainWindow.Series(device.Name),Local.Lib);
+            bool fetch=!device.Amd&&RuntimePack.Prepare(MainWindow.Series(device.Name),Local.Lib);
             w=new MainWindow(device);
+            if(fetch)w.Loaded+=async(_,_)=>await w.PrepareCommunity();
             if(args.Length==1)w.Loaded+=async(_,_)=>await w.Pick(args[0]);
             return app.Run(w);
         }

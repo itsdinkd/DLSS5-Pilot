@@ -7,7 +7,7 @@
 | Project | Contributors and use |
 | --- | --- |
 | [ReShade](https://github.com/crosire/reshade) | Patrick Mours (crosire) and contributors. Add-on host, Vulkan layer and shader framework. [6.8.0 license](https://github.com/crosire/reshade/blob/v6.8.0/LICENSE.md). |
-| [RenoDX](https://github.com/clshortfuse/renodx) | Carlos Lopez (ShortFuse) and contributors. Add-on framework, shader utilities, ShortFuse neural rendering add-on and the separate unsigned compatibility runtime shared via [RenoDX Discord](https://discord.com/invite/renodx). |
+| [RenoDX](https://github.com/clshortfuse/renodx) | Carlos Lopez (ShortFuse) and contributors. Add-on framework, shader utilities, ShortFuse neural rendering add-on and the separate unsigned compatibility runtime with hashes documented by [OpenNR](https://github.com/clshortfuse/openNR) and shared via [RenoDX Discord](https://discord.com/invite/renodx). |
 | [DLSS5 NR by Lecram](https://dlss5nr.pages.dev/) | Lecram. Free 10.8 and separately purchased v15 and v16 builds. The paid add-ons and their hosts are supplied by their owners. Keep the author's THIRD-PARTY-NOTICES.txt with the purchase. |
 | [OptiScaler](https://github.com/optiscaler/OptiScaler) and [F5](https://github.com/janblade/OptiScaler-F5-DLSSNR-Multipass) | The OptiScaler team, contributors and janblade. Upscaler integration, multiple NR passes and frame generation. See also [janblade’s runtime archive](https://github.com/janblade/dlssnr-runtimes) for the NVIDIA NR build. |
 | [DLSS5-Feeder](https://github.com/jlrouzies-fr/DLSS5-Feeder), [OptiScaler NR host](https://github.com/jlrouzies-fr/OptiScaler-DLSSNR-PreSR-Multipass) and [DLSS5 Bridge](https://github.com/NIGos/dlss5-bridge) | jlrouzies-fr, NIGos and contributors. Rendering inputs, helper processes and API bridging. |
@@ -30,4 +30,6 @@
 
 ## Keeping notices with the files
 
-The private runtime build extracts the NVIDIA, Streamline and ReShade terms into `required files/Runtimes/Pilot/notices`. Component-specific licenses also remain under `required files/Components/Streamline` and in the original packages. Keep those files and the corresponding source and license references when preparing a distribution. Check the terms of each specific release, especially the unofficial compatibility runtime, paid add-ons, shader collections and noncommercial packages. Do not treat this index as a substitute for the full license texts.
+The Windows release incorporates NVIDIA DLSS SDK 310.9.16, Streamline 2.14.16 production components and ReShade 6.8.0. The NVIDIA components are provided for use with Pilot under the accompanying NVIDIA terms. Preserve all proprietary notices. Do not redistribute the SDK separately. NVIDIA does not sponsor or endorse Pilot.
+
+Pilot extracts the NVIDIA, Streamline and ReShade terms into `required files/Runtimes/Pilot/notices`. Component-specific licenses also remain under `required files/Components/Streamline` and in the original packages. Keep those files and the corresponding source and license references when preparing a distribution. Check the terms of each specific release, especially the unofficial compatibility runtime, paid add-ons, shader collections and noncommercial packages. Do not treat this index as a substitute for the full license texts.

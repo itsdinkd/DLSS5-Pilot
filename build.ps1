@@ -1,4 +1,4 @@
-param([switch]$Restore,[switch]$Test,[switch]$Publish,[switch]$BundleRuntimes)
+param([switch]$Restore,[switch]$Test,[switch]$Publish,[switch]$BundleRuntimes,[switch]$PublicRuntimes)
 $ErrorActionPreference='Stop'
 Set-Location -LiteralPath $PSScriptRoot
 $env:DOTNET_CLI_HOME=Join-Path $PSScriptRoot 'tools\home'
@@ -12,6 +12,10 @@ if($Restore){
   if($LASTEXITCODE){exit $LASTEXITCODE}
   if(!$Test -and !$Publish){exit 0}
 }
+if($PublicRuntimes){
+  if($BundleRuntimes){throw 'Select one runtime pack.'}
+  & "$PSScriptRoot\tools\pack-runtime.ps1" -Public
+}
 if($BundleRuntimes){
   # Paid hosts belong only to user-supplied add-ons, even in a private runtime build.
   $archive=[IO.Compression.ZipFile]::OpenRead((Join-Path $PSScriptRoot 'tools\runtime-pack.zip'))
@@ -23,7 +27,7 @@ if($BundleRuntimes){
     }
   } finally { $archive.Dispose() }
 }
-$pack = "-p:PilotRuntimePack=$($BundleRuntimes.IsPresent)"
+$pack = "-p:PilotRuntimePack=$($BundleRuntimes.IsPresent)", "-p:PilotPublicPack=$($PublicRuntimes.IsPresent)"
 & $dotnet build $pack src/Dlss5Pilot.csproj --configuration Release --no-restore --nologo
 if($LASTEXITCODE){exit $LASTEXITCODE}
 if($Test){
@@ -34,6 +38,6 @@ if($Publish){
   & $dotnet publish $pack src/Dlss5Pilot.csproj --no-restore --configuration Release --output '.\tools\publish'
   if($LASTEXITCODE){exit $LASTEXITCODE}
   Copy-Item -LiteralPath '.\tools\publish\DLSS5 Pilot.exe' -Destination '.\DLSS5 Pilot.exe'
-  $publicHash=if ($BundleRuntimes) { 'PRIVATE' } else { (Get-FileHash -LiteralPath '.\DLSS5 Pilot.exe').Hash }
-  Set-Content -LiteralPath '.\tools\source-publish.txt' -Value $publicHash -Encoding ascii
+  $publicHash=if (!$PublicRuntimes) { 'LOCAL' } else { (Get-FileHash -LiteralPath '.\DLSS5 Pilot.exe').Hash }
+  Set-Content -LiteralPath '.\tools\public-publish.txt' -Value $publicHash -Encoding ascii
 }
