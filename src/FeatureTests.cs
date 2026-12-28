@@ -88,7 +88,46 @@ static partial class Testing
         var json=JsonSerializer.Serialize(BenchmarkReport.From(profile!,new(90,70,"PRIVATE",235)));
         Assert(!json.Contains("PRIVATE")&&!json.Contains(".exe")&&!json.Contains('\\')&&!json.Contains("Generation"),"no raw strings or paths");
         Assert(new CommunityEstimate(profile!,90,60,180,3).Valid&&!new CommunityEstimate(profile!,90,60,180,2).Valid,"community threshold");
+        Assert(EngineSetup.Sources(true).Single().Files.ContainsKey(RuntimePack.Monitor),"Radeon only needs shared benchmark tool");
+        Assert(EngineSetup.Sources(false).SelectMany(p=>p.Files.Keys).All(k=>!Regex.IsMatch(k,"nr-host|paid|latewarp",RegexOptions.IgnoreCase)),"no paid or warp package");
+        Assert(EngineSetup.ValidAttachment(new Uri("https://cdn.discordapp.com/attachments/1543936250657120366/123/"+EngineSetup.TurkeyFile),EngineSetup.TurkeyFile)&&
+            !EngineSetup.ValidAttachment(new Uri("https://cdn.discordapp.com.example.org/attachments/1543936250657120366/123/"+EngineSetup.TurkeyFile),EngineSetup.TurkeyFile),"Discord origin");
         if(quick)return;
+        var testRoot=Path.Combine(Scratch!,"engine-import");
+        Directory.CreateDirectory(testRoot);
+        using(var fixtureZip=new MemoryStream())
+        {
+            var file=Asset.Text("safe/sub/file.txt","inert");
+            var package=new EngineSetup.Package("fixture","test.zip",new(){[file.Target]=file.Hash});
+            using(var zip=new System.IO.Compression.ZipArchive(fixtureZip,System.IO.Compression.ZipArchiveMode.Create,true))
+            {
+                using var entry=zip.CreateEntry("../file.txt").Open();
+                entry.Write(file.Bytes!);
+            }
+            var invalid=package with {Files=new(){[file.Target]="wrong"}};
+            try{EngineSetup.Import(invalid,fixtureZip,testRoot,default);Assert(false,"bad digest");}
+            catch(InvalidDataException){Assert(!Directory.EnumerateFileSystemEntries(testRoot).Any(),"no invalid import");}
+            EngineSetup.Import(package,fixtureZip,testRoot,default);
+            var path=Local.In(testRoot,file.Target);
+            Assert(Local.Hash(path)==file.Hash&&!File.Exists(Path.Combine(Scratch!,"file.txt")),"only approved path");
+            File.WriteAllText(path,"user");
+            EngineSetup.Import(package,fixtureZip,testRoot,default);
+            Assert(File.ReadAllText(path)=="user","leave existing files intact");
+        }
+        var turkey=Local.In(Local.Root,"required files/"+Library.TurkeyDir+EngineSetup.TurkeyFile);
+        if(File.Exists(turkey))
+        {
+            EngineSetup.ImportLocal(turkey,testRoot,default);
+            Assert(library.Hashes.Where(k=>k.Key.StartsWith(Library.TurkeyDir)).All(k=>Local.Hash(Local.In(testRoot,k.Key))==k.Value),"Turkey import");
+        }
+        foreach(var pkg in EngineSetup.Sources(false).Where(p=>!p.Name.Contains("Lecram")))
+        {
+            string local=Path.Combine(Local.Root,"required files","Packages",Path.GetFileName(pkg.Url));
+            if(!File.Exists(local)||pkg.Name is "ShortFuse")continue;
+            using var input=File.OpenRead(local);
+            EngineSetup.Import(pkg,input,testRoot,default);
+            Assert(pkg.Files.All(pair=>Local.Hash(Local.In(testRoot,pair.Key))==pair.Value),"offline import "+pkg.Name);
+        }
         if(typeof(RuntimePack).Assembly.GetManifestResourceNames().Contains("Pilot.runtime.zip"))
         {
             var dir=Path.Combine(Scratch!,"unpacked");

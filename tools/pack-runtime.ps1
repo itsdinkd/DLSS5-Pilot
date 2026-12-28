@@ -31,6 +31,8 @@ try {
         Add-PilotEntry "$cache\$notice" "Runtimes/Pilot/notices/$notice" $notices[$notice]
     }
     if ($Public) {
+        $header='Components/Feeder/reshade-shaders/Shaders/ReShade.fxh'
+        Add-PilotEntry (Join-Path $root $header) $header $catalog.$header
         # License files referenced by the production Streamline plug-ins.
         $terms=@{
             'NVIDIA Nsight Graphics SDK License (Apache 2.0).txt'='44595E5FF02A0F1F0FAE737E63ECB6FB70A3E9AFAC4E8878F9B083565013B893'

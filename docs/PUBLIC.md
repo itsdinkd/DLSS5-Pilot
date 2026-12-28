@@ -12,7 +12,7 @@ To build the self-contained executable from source, install the .NET 10 SDK and 
 
 1. Use a writable folder. Keep `DLSS5 Pilot.exe`, `data`, `required files` and `profiles` together. Preserve `profiles` across updates for recovery and calibration.
 2. Run Pilot. On GeForce, Pilot prepares the [NVIDIA dependencies](GUIDE.md#nvidia-runtime-files) automatically. RTX 50 uses the embedded signed NR runtime. On RTX 20–40, the first launch downloads the matching unsigned ShortFuse DLL from GitHub if needed. For offline or source builds, place compatible DLLs under `required files/Runtimes` and restart. Keep the original filenames.
-3. Obtain the selected engine and its dependencies from their publishers. Match the file paths under `required files` to the keys in `data\components.json`, `data\options.json` and `data\launchpad.json`. These catalogs contain hashes, not binaries. Check the preview for additional shaders or helper files.
+3. Wait for [engine setup](GUIDE.md#engine-setup). For the two Discord releases, use a fresh attachment link or drop the matching archive onto Pilot. Source builds without a runtime pack require manual setup using the relative paths in the catalogs.
 4. If you own a supported paid Lecram build, place its original add-on ZIP in `required files` and restart. You can also use the [extracted folders](#paid-lecram). Both paid versions are optional. Leave those cards disabled if you use a free engine.
 5. Restart after adding files. Review the selected profile. For a missing file, check the indicated relative path. For a hash mismatch, verify the release version and restore the matching original file. Never edit catalog hashes to accept a different build.
 

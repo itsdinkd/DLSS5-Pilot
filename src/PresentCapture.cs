@@ -8,7 +8,7 @@ internal class CaptureFailure(string reason):Exception(reason);
 
 internal static class PresentCapture
 {
-    const string Digest="809C339627136CB618B1C702A330045614D90BED42A9A4C74F0D817D8142845A";
+    internal const string Digest="809C339627136CB618B1C702A330045614D90BED42A9A4C74F0D817D8142845A";
     const int Seconds=20;
     [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
     [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr window,out int pid);

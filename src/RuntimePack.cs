@@ -10,6 +10,45 @@ internal static class RuntimePack
     const string ArchiveHash="4D0966C87676312B6468CC513EC7EE28618BE068104FD97AF9FE58CA663A8437";
     const long ArchiveSize=198205592;
 
+    internal const string Monitor="PresentMon/PresentMon-2.6.1-x64.exe";
+    internal static bool Bundled=>typeof(RuntimePack).Assembly.GetManifestResourceNames().Contains("Pilot.runtime.zip");
+    internal static bool Offline=>typeof(RuntimePack).Assembly.GetManifestResourceNames().Contains("Pilot.offline.zip");
+
+    internal static void PrepareOffline(bool amd,string root)
+    {
+        using var resource=typeof(RuntimePack).Assembly.GetManifestResourceStream("Pilot.offline.zip");
+        if(resource==null)return;
+        using var archive=new ZipArchive(resource,ZipArchiveMode.Read);
+        foreach(var entry in archive.Entries)
+        {
+            var name=entry.FullName;
+            if(amd&&name!=Monitor)continue;
+            if(name.Contains("paid",StringComparison.OrdinalIgnoreCase)||name.Contains("nr-host",StringComparison.OrdinalIgnoreCase)
+                ||name.Contains("latewarp",StringComparison.OrdinalIgnoreCase))throw new InvalidDataException();
+            var file=Local.In(root,name);
+            if(!File.Exists(file))Extract(entry,file);
+        }
+    }
+
+    // Extract only the model source to a temporary AMD work folder, never deploy this DLL to a game.
+    internal static void PrepareModels(bool x64,string work)
+    {
+        using var resource=typeof(RuntimePack).Assembly.GetManifestResourceStream("Pilot.runtime.zip")??throw new InvalidDataException();
+        using var archive=new ZipArchive(resource,ZipArchiveMode.Read);
+        string source=Local.In(work,Library.NR);
+        Directory.CreateDirectory(work);
+        try
+        {
+            Extract(archive.GetEntry(Official)??throw new InvalidDataException(),source,Library.OfficialNR);
+            Radeon.PrepareModels(x64,source);
+        }
+        finally
+        {
+            File.Delete(source);
+            Directory.Delete(work,false);
+        }
+    }
+
     // Only the public RTX 20-40 path needs a separate community download.
     internal static bool Prepare(int series,string root)
     {

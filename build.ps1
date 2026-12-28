@@ -1,4 +1,8 @@
-param([switch]$Restore,[switch]$Test,[switch]$Publish,[switch]$BundleRuntimes,[switch]$PublicRuntimes)
+param([switch]$Restore,[switch]$Test,[switch]$Publish,[switch]$BundleRuntimes,[switch]$PublicRuntimes,[switch]$Offline)
+if($Offline){
+  if($PublicRuntimes){throw 'Personal engine archives cannot be staged for public releases.'}
+  $BundleRuntimes=$true
+}
 $ErrorActionPreference='Stop'
 Set-Location -LiteralPath $PSScriptRoot
 $env:DOTNET_CLI_HOME=Join-Path $PSScriptRoot 'tools\home'
@@ -11,6 +15,10 @@ if($Restore){
   & $dotnet restore src/Dlss5Pilot.csproj --source https://api.nuget.org/v3/index.json -p:NuGetAudit=false
   if($LASTEXITCODE){exit $LASTEXITCODE}
   if(!$Test -and !$Publish){exit 0}
+}
+if($Offline){
+  & "$PSScriptRoot\tools\pack-engines.ps1"
+  & "$PSScriptRoot\tools\pack-runtime.ps1"
 }
 if($PublicRuntimes){
   if($BundleRuntimes){throw 'Select one runtime pack.'}
@@ -27,7 +35,7 @@ if($BundleRuntimes){
     }
   } finally { $archive.Dispose() }
 }
-$pack = "-p:PilotRuntimePack=$($BundleRuntimes.IsPresent)", "-p:PilotPublicPack=$($PublicRuntimes.IsPresent)"
+$pack = "-p:PilotOffline=$($Offline.IsPresent)", "-p:PilotRuntimePack=$($BundleRuntimes.IsPresent)", "-p:PilotPublicPack=$($PublicRuntimes.IsPresent)"
 & $dotnet build $pack src/Dlss5Pilot.csproj --configuration Release --no-restore --nologo
 if($LASTEXITCODE){exit $LASTEXITCODE}
 if($Test){

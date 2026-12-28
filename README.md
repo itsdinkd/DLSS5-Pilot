@@ -21,7 +21,7 @@ You’ll need **64-bit Windows**, a **GeForce RTX 20–50 series** or [supported
    .\build.ps1 -Restore -Publish
    ```
 
-2. **Add your components.** On GeForce, launch Pilot to prepare NVIDIA DLSS, Streamline and ReShade automatically. RTX 20–40 users need internet access for the first ShortFuse download. Follow the [setup guide](docs/PUBLIC.md) for your engine and any additional dependencies. Restart Pilot after adding files.
+2. **Add your components.** Launch Pilot with internet access. It [prepares engine files](#engine-setup) in the background. Wait for setup to finish before reviewing a game.
 3. **Keep the folders together.** Leave `data`, `required files` and `profiles` beside the executable. **Keep `profiles` across updates.** It holds your installation receipts, archived files and calibration history.
 
 ## First installation on NVIDIA
@@ -50,6 +50,19 @@ Select a graphics API to preview the choices before opening a game. **HELPER** m
 
 The [engine guide](docs/GUIDE.md#choosing-an-engine) covers presets, supported versions, multi-frame generation (MFG) and Frame Warp.
 
+## Engine setup
+
+On GeForce, the Windows release prepares OptiScaler F5 and its legacy host, RenoDX ShortFuse, free Lecram 10.8, HSF, Feeder, Bridge, MFG helpers, DXVK, dgVoodoo, LumeniteFX and iMMERSE. Pilot verifies downloaded files against its catalog. The first setup can download several hundred MB. Leave Pilot open until setup finishes. Restart to retry missing files. PresentMon is prepared automatically for both GPU families.
+
+**Deep Fried Chicken and Stuffed Turkey** use original Discord releases. Copy the author's fresh attachment link, select the engine and click **Use Discord link from clipboard**. Pilot downloads and verifies the files without storing the link. Alternatively, drop the original archive onto Pilot or put it directly under `required files` and restart.
+
+| Engine | Original archive |
+| --- | --- |
+| Deep Fried Chicken 7.0.1 | `Deep-Fried-Chicken-v7.0.1.7z` |
+| Stuffed Turkey 0.700.75 | `Stuffed-Turkey_v0.700.75.7z` |
+
+Pilot keeps existing files. If a file conflicts, check its version and move it aside before retrying. No game files change until you approve an installation. Paid Lecram and optional Latewarp are never fetched.
+
 ## Paid Lecram setup
 
 Pilot does not include or download Lecram’s paid add-ons or their `nr-host64.exe` files. If you own a supported version, select **Paid add-on setup → Open folder** on the GeForce screen. Extract the complete add-on into the matching folder beside `DLSS5 Pilot.exe`.
@@ -63,7 +76,7 @@ Keep each release’s `dlss5-nr.build.json` and `dlss5-nr-host/` together at the
 
 ## NVIDIA runtime files
 
-Pilot installs **ReShade 6.8.0 with add-on support** on NVIDIA profiles that use ReShade. It installs the files and settings required by the selected engine after you review the plan. Install only one engine at a time. Some profiles need separate engine packages, including any paid add-ons.
+Pilot installs **ReShade 6.8.0 with add-on support** on NVIDIA profiles that use ReShade. It installs the files and settings required by the selected engine after you review the plan. Install only one engine at a time. Paid add-ons and optional Latewarp are separate.
 
 Starting with **v1.5.5**, the public Windows executable unpacks NVIDIA DLSS **310.9.16** (Super Resolution, Ray Reconstruction and Frame Generation), Streamline **2.14.16** and ReShade **6.8.0** into `required files` on GeForce startup. Pilot leaves existing files alone. Game installation still requires your approval.
 

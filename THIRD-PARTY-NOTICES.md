@@ -28,6 +28,8 @@
 | [Community compatibility reports](https://dlss5-compat.pages.dev/) | Compatibility database maintainers and players who contributed observations. Reports are advisory. [Performance notes](docs/PERFORMANCE.md) identify the reference observations. |
 | OpenAI Sites, [Cloudflare Workers](https://developers.cloudflare.com/workers/), [D1](https://developers.cloudflare.com/d1/), [Vinext](https://github.com/cloudflare/vinext), React and Drizzle contributors | Hosting, storage, web interface and database migrations for Pilot Benchmarks. |
 
+The public build retrieves engine components from their respective projects and release archives. [RankFTW](https://github.com/RankFTW/rhi-repo/releases) hosts the pinned free RenoDX downloads. The [ReShade shader header](https://github.com/crosire/reshade-shaders) is CC0. Alexander’s Deep Fried Chicken is for personal, noncommercial use. Use the author’s original package. Neither it nor Stuffed Turkey is mirrored in the public release.
+
 ## Keeping notices with the files
 
 The Windows release incorporates NVIDIA DLSS SDK 310.9.16, Streamline 2.14.16 production components and ReShade 6.8.0. The NVIDIA components are provided for use with Pilot under the accompanying NVIDIA terms. Preserve all proprietary notices. Do not redistribute the SDK separately. NVIDIA does not sponsor or endorse Pilot.

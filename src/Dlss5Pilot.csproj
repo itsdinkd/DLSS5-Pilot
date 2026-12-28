@@ -16,7 +16,7 @@
     <Product>DLSS5 Pilot</Product>
     <RootNamespace>Dlss5Pilot</RootNamespace>
     <EnableDefaultApplicationDefinition>false</EnableDefaultApplicationDefinition>
-    <Version>1.5.5</Version>
+    <Version>1.5.6</Version>
     <!-- Omit the absolute developer PDB path from public release binaries. -->
     <DebugType Condition="'$(Configuration)' == 'Release'">none</DebugType>
     <PilotReportOrigin Condition="'$(PilotReportOrigin)' == ''">https://dlss5-pilot-benchmarks.choicebatch16.chatgpt.site/</PilotReportOrigin>
@@ -26,6 +26,7 @@
     <AssemblyMetadata Include="PilotReportOrigin" Value="$(PilotReportOrigin)" />
     <EmbeddedResource Include="../data/strings.json" LogicalName="Pilot.strings.json" />
     <EmbeddedResource Include="../tools/public-runtime-pack.zip" LogicalName="Pilot.runtime.zip" Condition="'$(PilotPublicPack)' == 'true'" />
+    <EmbeddedResource Include="../tools/offline-engines.zip" LogicalName="Pilot.offline.zip" Condition="'$(PilotOffline)' == 'true'" />
     <EmbeddedResource Include="../tools/runtime-pack.zip" LogicalName="Pilot.runtime.zip" Condition="'$(PilotRuntimePack)' == 'true'" />
   </ItemGroup>
 </Project>

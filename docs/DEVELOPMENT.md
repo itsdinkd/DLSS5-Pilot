@@ -184,6 +184,12 @@ $env:PILOT_FIXTURE_IMAGES = '1'
 
 `PILOT_FIXTURE_IMAGES` directs preview images to the temporary test tree. Unset it to regenerate the tracked previews. Tests isolate the real Latewarp DLL. The public staging script accepts only the digest from a fresh `-PublicRuntimes` publish. This rebuilds the public pack from the pinned catalog and notices. For a private offline build, run `.\tools\pack-runtime.ps1` followed by `.\build.ps1 -BundleRuntimes -Publish`.
 
+### Engine packages
+
+[EngineSetup.cs](../src/EngineSetup.cs) lists upstream sources. Add only pinned files. Test archive imports against the release catalogs, including rejected hashes, preserved files and path confinement. Keep the Feeder ReShade.fxh header beside the other build inputs. Discord URLs are temporary credentials. Never save them in Git, settings or logs.
+
+For an individual development machine, `.\build.ps1 -Offline -Publish` packages the local GeForce library from reviewed manifests, including free Lecram, Chicken, Turkey and PresentMon. Keep this personal build local. It cannot be staged for public release. Public builds use upstream downloads. Radeon downloads its architecture-specific archive on request in both modes. Neither build embeds paid Lecram or Latewarp.
+
 ## Benchmark service
 
 [Pilot Benchmarks](https://dlss5-pilot-benchmarks.choicebatch16.chatgpt.site) runs as a separate Sites project. The public site and desktop app share one API. The website source lives in the Sites repository. The API, catalog and migration in this project support local compatibility tests.

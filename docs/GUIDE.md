@@ -53,6 +53,19 @@ The ShortFuse and Lecram builds supply NR. A game-specific RenoDX HDR add-on is 
 - **Turkey** writes the first-pass slider value as an experimental preference. Confirm the selection under **Home → Stuffed Turkey → Neural Rendering** on each launch.
 - **Paid Lecram** requires a [matching package](#paid-lecram-setup). See [RTX 40 settings](#paid-lecram-and-rtx-40) for multiplier controls.
 
+## Engine setup
+
+On GeForce, the Windows release prepares OptiScaler F5 and its legacy host, RenoDX ShortFuse, free Lecram 10.8, HSF, Feeder, Bridge, MFG helpers, DXVK, dgVoodoo, LumeniteFX and iMMERSE. Pilot verifies downloaded files against its catalog. The first setup can download several hundred MB. Leave Pilot open until setup finishes. Restart to retry missing files. PresentMon is prepared automatically for both GPU families.
+
+**Deep Fried Chicken and Stuffed Turkey** use original Discord releases. Copy the author's fresh attachment link, select the engine and click **Use Discord link from clipboard**. Pilot downloads and verifies the files without storing the link. Alternatively, drop the original archive onto Pilot or put it directly under `required files` and restart.
+
+| Engine | Original archive |
+| --- | --- |
+| Deep Fried Chicken 7.0.1 | `Deep-Fried-Chicken-v7.0.1.7z` |
+| Stuffed Turkey 0.700.75 | `Stuffed-Turkey_v0.700.75.7z` |
+
+Pilot keeps existing files. If a file conflicts, check its version and move it aside before retrying. No game files change until you approve an installation. Paid Lecram and optional Latewarp are never fetched.
+
 ## Paid Lecram setup
 
 Pilot does not include or download Lecram’s paid add-ons or their `nr-host64.exe` files. If you own a supported version, select **Paid add-on setup → Open folder** on the GeForce screen. Extract the complete add-on into the matching folder beside `DLSS5 Pilot.exe`.
@@ -68,7 +81,7 @@ Keep each release’s `dlss5-nr.build.json` and `dlss5-nr-host/` together at the
 
 ## NVIDIA runtime files
 
-Pilot installs **ReShade 6.8.0 with add-on support** on NVIDIA profiles that use ReShade. It installs the files and settings required by the selected engine after you review the plan. Install only one engine at a time. Some profiles need separate engine packages, including any paid add-ons.
+Pilot installs **ReShade 6.8.0 with add-on support** on NVIDIA profiles that use ReShade. It installs the files and settings required by the selected engine after you review the plan. Install only one engine at a time. Paid add-ons and optional Latewarp are separate.
 
 Starting with **v1.5.5**, the public Windows executable unpacks NVIDIA DLSS **310.9.16** (Super Resolution, Ray Reconstruction and Frame Generation), Streamline **2.14.16** and ReShade **6.8.0** into `required files` on GeForce startup. Pilot leaves existing files alone. Game installation still requires your approval.
 
@@ -104,7 +117,7 @@ On a supported Radeon system, Pilot shows **DLSSNR-AMD** in the main window and 
 1. Choose the API the game uses under **Graphics API**. Pilot can suggest an API from local game files. GeForce compatibility reports do not limit Radeon choices. OpenGL and native 32-bit DX12 are unavailable. For an existing 32-bit vkd3d-proton setup, use the Vulkan path only if the game already presents through Vulkan.
 2. Choose **RenoDX** for RenoDX-style processing or **Original** for DLSSNR-AMD’s own processing. Both use the same ReShade feeder. Start with **Small FP8** and one full-resolution pass. To compare **Silver Aardwold**, keep the scene and other settings the same.
 3. **Balanced** uses 75% model resolution and 80% strength. **Performance** uses 50% resolution and 70% strength. For a custom profile, choose 33–100% resolution, 0–100% strength and 1–3 passes. Lower model resolution first if the game slows down.
-4. Select **View Files** for a preview or **Review installation** to prepare and confirm the package. Supply your own original `nvngx_dlssnr.dll` 310.9.16 as a model source on first use. Pilot downloads the matching [TheAutomatic Windows preview](https://github.com/TheAutomatic/DLSSNR-AMD/releases/tag/v0.1.2m1) into `required files/AMD/0.1.2m1`, verifies the archive, then runs its model reader. It reads weights from the selected file without loading the DLL into the game.
+4. Select **View Files** for a preview or **Review installation** to prepare and confirm the package. The release uses its bundled, verified model source automatically. A source build without a runtime pack prompts for an original `nvngx_dlssnr.dll` 310.9.16 instead. Pilot downloads the matching [TheAutomatic Windows preview](https://github.com/TheAutomatic/DLSSNR-AMD/releases/tag/v0.1.2m1) into `required files/AMD/0.1.2m1`, verifies the archive, then runs its model reader. The reader extracts model data without installing the source DLL in the game.
 5. Check the file list and confirm installation. This integration uses the upstream ReShade 6.9.1 feeder, the standard CC_SMALL_FP8 and CC_SILVER_AARDWOLD networks and the packaged motion shaders. Optimized delta models and the alternate OptiScaler installer are outside this profile. Press **Home** in game and open **Add-ons**. **Ctrl+F11** switches networks. In RenoDX mode, **F6** toggles NR for the current session.
 6. In **But Will It Run?**, choose your output resolution and target FPS. Use [Run Benchmark](PERFORMANCE.md#capture-in-game-fps) or **Ctrl+Shift+F8** to capture the same scene before and after enabling NR, keeping frame generation off. If the game offers its own generation, choose the matching 2×, 3× or 4× setting in Pilot and turn it on in game for the third reading. This choice only changes estimates and capture steps. Pilot installs no generator for Radeon.
 7. Close the game and use **Installations** to check or restore managed files. Restore before switching Pilot profiles. Keep `profiles` for recovery. This package is for noncommercial use. Its original LICENSE and NOTICE accompany the AMD files.
@@ -120,7 +133,7 @@ On a supported Radeon system, Pilot shows **DLSSNR-AMD** in the main window and 
 
 ## Paid Lecram and RTX 40
 
-For 64-bit DX11, DX12 and Vulkan, **MFG Unlocked** supports requests from 3× through 6× for paid Lecram v15 and v16. Pilot hides the multiplier when it must be set entirely in game. Pilot looks for successful mod entries for the selected API. It prefers MFG Unlock 2.1.1 (ReShade add-on), including for untested games. Only a report listing MFG Unlocker without MFG Unlock selects [MFG Unlocker 1.8.2](https://github.com/dashdogy/MFG-Unlocker/releases/tag/v1.8.2). Place the original ZIP under `required files/MFG Unlocker`. Use Backspace to set the multiplier with this alternative. An amber notice indicates no successful entry for the selected API. A related Win64 report retains its mod result with a separate Game Pass caveat. A community report cannot confirm the exact GPU, mod version or combination.
+For 64-bit DX11, DX12 and Vulkan, **MFG Unlocked** supports requests from 3× through 6× for paid Lecram v15 and v16. Pilot hides the multiplier when it must be set entirely in game. Pilot looks for successful mod entries for the selected API. It prefers MFG Unlock 2.1.1 (ReShade add-on), including for untested games. Only a report listing MFG Unlocker without MFG Unlock selects [MFG Unlocker 1.8.2](https://github.com/dashdogy/MFG-Unlocker/releases/tag/v1.8.2). Pilot fetches the original ZIP into `required files/MFG Unlocker`. Use Backspace to set the multiplier with this alternative. An amber notice indicates no successful entry for the selected API. A related Win64 report retains its mod result with a separate Game Pass caveat. A community report cannot confirm the exact GPU, mod version or combination.
 
 If the game offers native FG, enable it in the game's graphics settings. Leave NR Frame Generation off. Pilot prioritizes native FG and keeps the RTX 40 unlocker available on supported routes. A related Win64 report triggers the same precaution with a Game Pass reminder. Without native FG, NR can supply generation on DX12 and the external provider handles DX11 or Vulkan. HSF is a separate option with its own MFG unlock and Monitor. It can add FG where absent.
 

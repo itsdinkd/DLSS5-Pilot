@@ -68,6 +68,26 @@ public partial class MainWindow : Window
         catch{}
         return Ui.Get("MainWindow.GPUUnavailable");
     }
+    internal async Task PrepareEngines()
+    {
+        if(Testing.Scratch!=null||!SupportedGpu)return;
+        using var stop=new CancellationTokenSource();
+        void Stop(object? sender,EventArgs args)=>stop.Cancel();
+        Closed+=Stop;
+        try
+        {
+            var progress=new Progress<string>(name=>Tell(Ui.Get("Runtime.EngineProgress",name)));
+            var failed=await Task.Run(()=>EngineSetup.Prepare(Local.Lib,IsRadeon,progress,stop.Token));
+            if(!IsVisible)return;
+            if(!IsRadeon){lib.RefreshShaders();if(!lib.Dfc7&&File.Exists(Local.In(Local.Lib,"Deep Fried Chicken v7.0.1/payload/dfc-payload.json")))lib.DiscoverChicken();}
+            RenderPlan();
+            if(failed.Length>0)Tell(Ui.Get("Runtime.EngineFailed",string.Join(", ",failed)));
+            else if(Status.Text!=Ui.Get("Interface.ReadyOfflineSinglePlayerGames"))Tell(Ui.Get("Runtime.EngineDone"));
+        }
+        catch(OperationCanceledException){}
+        catch(Exception ex) when(ex is not OutOfMemoryException){if(IsVisible)Tell(Ui.Get("Runtime.EngineFailed",ex.Message));}
+        finally{Closed-=Stop;}
+    }
     internal async Task PrepareCommunity()
     {
         if(IsRadeon||lib.HasCommunity||Testing.Scratch!=null)return;
@@ -109,7 +129,7 @@ public partial class MainWindow : Window
     {
         if(e.Data.GetData(DataFormats.FileDrop) is string[] paths && paths.Length==1 && !busy)
         {
-            if(!IsRadeon&&paths[0].EndsWith(".zip",StringComparison.OrdinalIgnoreCase))ImportFile(paths[0]);
+            if(!IsRadeon&&(EngineSetup.IsLocalArchive(paths[0])||paths[0].EndsWith(".zip",StringComparison.OrdinalIgnoreCase)))await ImportFile(paths[0]);
             else await Pick(paths[0]);
         }
     }
@@ -362,7 +382,10 @@ public partial class MainWindow : Window
         ApiBox.IsEnabled=!managed&&series>0;
         NativeBox.IsEnabled=game!=null&&!managed&&!old;
         OptiSettings.Visibility=ShowIf(opt);AddonSettings.Visibility=ShowIf(!opt);
-        ImportDfc.Visibility=ShowIf(dfc&&!lib.Dfc7);Hdr.Visibility=ShowIf((Current is Engine.ShortFuse or Engine.Lecram or Engine.Paid15 or Engine.Paid16)&&SelectedApi==Api.DX12&&game?.X64==true);
+        bool needArchive=!managed&&(dfc&&!lib.Dfc7&&lib.ChickenFiles.Length==0||Current==Engine.Turkey&&!File.Exists(Path.Combine(Local.Lib,Library.TurkeyDir,"stuffed-turkey.addon64")));
+        ImportLink.Visibility=ShowIf(needArchive);
+        ImportDfc.Visibility=ShowIf(needArchive);
+        Hdr.Visibility=ShowIf((Current is Engine.ShortFuse or Engine.Lecram or Engine.Paid15 or Engine.Paid16)&&SelectedApi==Api.DX12&&game?.X64==true);
         UseBridge.Visibility=ShowIf(Current==Engine.Lecram&&game?.X64==true&&Dlss.IsChecked==true&&SelectedApi is Api.DX11 or Api.Vulkan);
         if(UseBridge.Visibility!=Visibility.Visible)UseBridge.IsChecked=false;
         ReportButton.Visibility=ShowIf(game?.Reports.Length>0);
@@ -438,15 +461,45 @@ public partial class MainWindow : Window
         line.Children.Add(new TextBlock{Text=text,Foreground=dim?Ink("#ABBED0"):Ink("#DFE8F2"),TextWrapping=TextWrapping.Wrap,FontSize=13});
         Packages.Children.Add(line);
     }
-    void ImportChicken(object sender,RoutedEventArgs e)
+    async void ImportDiscord(object sender,RoutedEventArgs e)
     {
-        var d=new OpenFileDialog{Filter=Ui.Get("MainWindow.ChickenFileType").Replace("|","")+"|*.zip;deep-fried-chicken.addon64",InitialDirectory=Local.Lib};
-        if(d.ShowDialog(this)==true)ImportFile(d.FileName);
+        if(busy||IsRadeon||Current is not (Engine.Chicken or Engine.Turkey))return;
+        var name=Current==Engine.Turkey?EngineSetup.TurkeyFile:EngineSetup.ChickenFile;
+        try
+        {
+            if(!Uri.TryCreate(Clipboard.GetText().Trim(),UriKind.Absolute,out var url)||!EngineSetup.ValidAttachment(url,name))
+            {
+                Dialog(Ui.Get("Runtime.ImportLink"),Ui.Get("Runtime.LinkHelp",name));return;
+            }
+            Working(true,Ui.Get("Runtime.EngineProgress",name));
+            try{await Task.Run(()=>EngineSetup.ImportLink(url,name,Local.Lib));}
+            finally{Working(false,Ui.Get("Interface.ReadyOfflineSinglePlayerGames"));}
+            if(name==EngineSetup.ChickenFile)lib.DiscoverChicken();
+            RenderPlan();Tell(Ui.Get("Runtime.EngineDone"));
+        }
+        catch(Exception ex) when(ex is not OutOfMemoryException)
+        {
+            // Never send a signed URL or clipboard contents to the exception log.
+            Dialog(Ui.Get("Runtime.ImportLink"),Ui.Get("Runtime.LinkHelp",name));
+        }
     }
-    void ImportFile(string path)
+    async void ImportChicken(object sender,RoutedEventArgs e)
+    {
+        var d=new OpenFileDialog{Filter=Ui.Get("MainWindow.ChickenFileType").Replace("|","")+(Current==Engine.Turkey?"|"+EngineSetup.TurkeyFile:"|"+EngineSetup.ChickenFile+";*.zip;deep-fried-chicken.addon64"),InitialDirectory=Local.Lib};
+        if(d.ShowDialog(this)==true)await ImportFile(d.FileName);
+    }
+    async Task ImportFile(string path)
     {
         try
         {
+            if(EngineSetup.IsLocalArchive(path))
+            {
+                Working(true,Ui.Get("Runtime.EngineProgress",Path.GetFileName(path)));
+                try{await Task.Run(()=>EngineSetup.ImportLocal(path,Local.Lib,default));}
+                finally{Working(false,Ui.Get("Interface.ReadyOfflineSinglePlayerGames"));}
+                if(Path.GetFileName(path).Equals(EngineSetup.ChickenFile,StringComparison.OrdinalIgnoreCase))lib.DiscoverChicken();
+                RenderPlan();Tell(Ui.Get("Runtime.EngineDone"));return;
+            }
             lib.ImportChicken(path);if(receipt==null)Dfc.IsChecked=true;
             RenderPlan();Tell(Ui.Get("MainWindow.LoadedChickenFrom")+path+Ui.Get("MainWindow.FilesWillBeCopiedOnly"));
         }
@@ -663,9 +716,13 @@ static class Program
             var device=GpuDevice.Current;
 
             Directory.CreateDirectory(Local.Lib);
+            if(device.Amd||MainWindow.Series(device.Name)>0)RuntimePack.PrepareOffline(device.Amd,Local.Lib);
             bool fetch=!device.Amd&&RuntimePack.Prepare(MainWindow.Series(device.Name),Local.Lib);
             w=new MainWindow(device);
-            if(fetch)w.Loaded+=async(_,_)=>await w.PrepareCommunity();
+            if(RuntimePack.Bundled&&!RuntimePack.Offline)w.Loaded+=async(_,_)=>{
+                if(fetch)await w.PrepareCommunity();
+                if(w.IsVisible)await w.PrepareEngines();
+            };
             if(args.Length==1)w.Loaded+=async(_,_)=>await w.Pick(args[0]);
             return app.Run(w);
         }

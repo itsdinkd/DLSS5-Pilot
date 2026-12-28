@@ -266,6 +266,7 @@
         </StackPanel>
         <StackPanel x:Name="AddonSettings" Visibility="Collapsed" Margin="0,14,0,0">
          <TextBlock x:Name="AddonTip" Style="{StaticResource muted}"/>
+         <Button x:Name="ImportLink" Content="{local:Label Runtime.ImportLink}" Click="ImportDiscord" HorizontalAlignment="Left" Margin="0,12,0,0" Visibility="Collapsed"/>
          <Button x:Name="ImportDfc" Content="{local:Label Interface.ImportChickenZIP}" Click="ImportChicken" HorizontalAlignment="Left" Margin="0,12,0,0"/>
          <CheckBox x:Name="UseBridge" Click="Changed" Margin="0,12,0,0" Content="{local:Label Interface.UseDLSS5BridgeInstead}" ToolTip="{local:Label Interface.OptionalFallbackIfLecramDoes}"/>
          <CheckBox x:Name="Hdr" Click="ChooseHdr" Margin="0,12,0,0" Content="{local:Label Interface.IncludeAGameSpecificRenoDX}"/>

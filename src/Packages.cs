@@ -92,6 +92,14 @@ class Library
         }
         DiscoverChicken();
     }
+    internal void RefreshShaders()
+    {
+        if(Launchpad)return;
+        ReadCatalog(out var shaders);
+        if(shaders.Count==0||!shaders.Keys.All(k=>File.Exists(Local.In(Local.Lib,k))))return;
+        foreach(var item in shaders)Hashes.TryAdd(item.Key,item.Value);
+        Launchpad=true;
+    }
     internal bool HasCommunity=>nrFiles.ContainsKey(CompatNR);
     internal void CommunityReady()=>nrFiles.TryAdd(CompatNR,RuntimePack.Community);
     internal Asset Neural(int series,string? target)
