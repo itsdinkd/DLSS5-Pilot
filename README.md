@@ -52,9 +52,9 @@ The [engine guide](docs/GUIDE.md#choosing-an-engine) covers presets, supported v
 
 ## Engine setup
 
-On GeForce, the Windows release prepares OptiScaler F5 and its legacy host, RenoDX ShortFuse, free Lecram 10.8, HSF, Feeder, Bridge, MFG helpers, DXVK, dgVoodoo, LumeniteFX and iMMERSE. Pilot verifies downloaded files against its catalog. The first setup can download several hundred MB. Leave Pilot open until setup finishes. Restart to retry missing files. PresentMon is prepared automatically for both GPU families.
+**One download** includes Pilot, OptiScaler F5 and its legacy host, RenoDX ShortFuse, free Lecram 10.8, HSF, Feeder, Bridge, MFG helpers, DXVK, dgVoodoo, PresentMon and both Radeon Windows packages. Extract the entire ZIP. Pilot selects the files for your hardware and game.
 
-**Windows ZIP contents** — The archive includes all 14 package folders under `required/`. NVIDIA DLSS, Streamline, ReShade, the RTX 50 NR runtime and their supporting files are already there. Other folders start empty for automatic downloads or your own imports.
+**Inside `required/`** you’ll find `ShortFuse/`, `HSF/official/`, `Components/Feeder/`, both RTX runtime variants and the other engine files. On GeForce, Pilot downloads LumeniteFX and iMMERSE from their authors and can retrieve missing components. Leave Pilot open until setup finishes.
 
 **Upgrading** — Keep `profiles/`. Replace the executable and bundled metadata, but skip existing files under `required/` during extraction. Pilot moves older packages from `required files/` into empty engine folders and fills missing shared dependencies. Conflicts stay in the old folder.
 
@@ -85,7 +85,7 @@ Pilot installs **ReShade 6.8.0 with add-on support** on NVIDIA profiles that use
 On GeForce startup, the public Windows executable restores missing files for NVIDIA DLSS **310.9.16** (Super Resolution, Ray Reconstruction and Frame Generation), Streamline **2.14.16** and ReShade **6.8.0** in `required`. Pilot leaves existing files alone. Game installation still requires your approval.
 
 - **RTX 50** uses the embedded NVIDIA-signed neural rendering runtime offline.
-- **RTX 20, 30 and 40** automatically download the unsigned ShortFuse compatibility build from [janblade’s release](https://github.com/janblade/dlssnr-runtimes/releases/tag/310.9.16) if a matching local copy is missing. Pilot checks the 198 MB ZIP and the extracted DLL against pinned SHA-256 hashes before storing it. Restart to retry a failed download or use the manual sources below.
+- **RTX 20, 30 and 40** use the bundled unsigned ShortFuse compatibility build. Pilot downloads the unsigned ShortFuse compatibility build from [janblade’s release](https://github.com/janblade/dlssnr-runtimes/releases/tag/310.9.16) if a matching local copy is missing. Pilot checks the 198 MB ZIP and the extracted DLL against pinned SHA-256 hashes before storing it. Restart to retry a failed download or use the manual sources below.
 - **Radeon** skips NVIDIA setup. Paid Lecram packages and optional HSF Latewarp remain separate.
 
 | File | What it does | Where to get it if missing |

@@ -16,7 +16,7 @@ To build the self-contained executable from source, install the .NET 10 SDK and 
 4. If you own a supported paid Lecram build, place its original add-on ZIP in `required` and restart. You can also use the [extracted folders](#paid-lecram). Both paid versions are optional. Leave those cards disabled if you use a free engine.
 5. Restart after adding files. Review the selected profile. For a missing file, check the indicated relative path. For a hash mismatch, verify the release version and restore the matching original file. Never edit catalog hashes to accept a different build.
 
-Radeon skips the NVIDIA runtime pack. The AMD setup downloads its separate verified Windows archive only on request. Review [third-party terms](../THIRD-PARTY-NOTICES.md) before any public distribution.
+Radeon skips the NVIDIA runtime pack. The AMD setup verifies its matching local Windows archive and downloads it only if missing. Review [third-party terms](../THIRD-PARTY-NOTICES.md) before any public distribution.
 
 ## Paid Lecram
 
@@ -44,4 +44,4 @@ From the project root, publish the reviewed Pilot build first. Check that the fi
 .\tools\stage-public.ps1 -Zip "$PWD\DLSS5-Pilot-win-x64.zip"
 ~~~
 
-Each run creates a fresh `public-stage-…` folder. It contains `DLSS5 Pilot.exe`, third-party notices, licenses and five JSON files under `data`. The ZIP includes 14 package directories and 33 files from the verified public runtime pack under `required/`. The script reopens the ZIP, checks each folder and compares every runtime file against the pack by SHA-256. It never uploads anything. Publish only after all checks pass. Keep private add-ons, profiles, logs and personal exports out of the release.
+Each run creates a fresh `public-stage-…` folder. It contains `DLSS5 Pilot.exe`, third-party notices, licenses and five JSON files under `data`. Stage with a populated `required/` library or specify `-LibraryRoot`. Keep the PresentMon, Bridge and DXVK licenses in `tools/vendor-check/` as `PresentMon-license.txt`, `Bridge-license.txt` and `DXVK-license.txt`. The script checks the finished ZIP against the public runtime pack, pinned engine catalogs and the additional SHA-256 hashes in `tools/public-engines.ps1`. Missing or changed files fail packaging. It never uploads anything. Publish only after all checks pass. Keep private add-ons, profiles, logs and personal exports out of the release.

@@ -1,6 +1,6 @@
 # Stage only public build outputs. Never enumerate the local package library.
 [CmdletBinding()]
-param([switch]$Preview,[string]$Zip)
+param([switch]$Preview,[string]$Zip,[string]$LibraryRoot)
 $ErrorActionPreference = 'Stop'
 $root = (Get-Item -LiteralPath (Join-Path $PSScriptRoot '..')).FullName
 $stamp = Join-Path $PSScriptRoot 'public-publish.txt'
@@ -46,7 +46,17 @@ try {
         $_ -match '(\\|:|(^|/)\.\.?/|latewarp|nr-host|\.exe$)'
     })){throw 'Unexpected public runtime pack'}
 } finally { $pack.Dispose() }
+if(!$LibraryRoot){$LibraryRoot=Join-Path $root 'required'}
+$engines=& "$PSScriptRoot/public-engines.ps1" -RuntimeEntries $assets
+if($engines.Count -ne 188){throw 'Unexpected public engine inventory'}
+$extraTerms=@{
+    'PresentMon-license.txt'='4C949341B1893C8C6AD82F7FB4EEDF622CD1FD9C22A9AF8F19B2DAC19D1947B6'
+    'DXVK-license.txt'='A5CB1A6DED7D2D7E92D550BA28EDD21BE2D1D4044662B399887351023E30CE64'
+    'Bridge-license.txt'='813B2964A4AB9AA6C41E00C7094A389D61FEEB918FCF690CB9B3E454B678770E'
+}
 if ($Preview) {
+    $engines.Keys | Sort-Object | ForEach-Object { "required/$_" }
+    $extraTerms.Keys | ForEach-Object { "licenses/$_" }
     $assets | ForEach-Object { "required/$_" }
     $licenses | ForEach-Object { "licenses\$([io.path]::GetFileName($_))" }
     $files
@@ -75,6 +85,17 @@ try {
         [IO.Compression.ZipFileExtensions]::ExtractToFile($entry,(Join-Path $terms.FullName $entry.Name),$false)
     }
 } finally { $pack.Dispose() }
+function Copy-ReviewedInput($source,$target,$digest){
+    if((Get-FileHash -LiteralPath $source).Hash -ne $digest){throw "Missing or changed input $source"}
+    [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($target))
+    [IO.File]::Copy($source,$target,$false)
+}
+foreach($name in $engines.Keys){
+    Copy-ReviewedInput (Join-Path $LibraryRoot $name) (Join-Path $destination "required/$name") $engines[$name]
+}
+foreach($name in $extraTerms.Keys){
+    Copy-ReviewedInput (Join-Path $PSScriptRoot "vendor-check/$name") (Join-Path $destination "licenses/$name") $extraTerms[$name]
+}
 if($Zip){
     # Verify the finished download independently of what exists in the staging tree.
     [IO.Compression.ZipFile]::CreateFromDirectory($destination,$Zip,[IO.Compression.CompressionLevel]::Fastest,$false)
@@ -95,8 +116,15 @@ if($Zip){
                 throw "Missing or changed release file $($item.FullName)"
             }
         }
+        foreach($group in 'required','licenses'){
+            $expectedFiles=if($group -eq 'required'){$engines}else{$extraTerms}
+            foreach($name in $expectedFiles.Keys){
+                $entry=$archive.GetEntry("$group/$name")
+                if(!$entry -or (Get-EntryDigest $entry) -ne $expectedFiles[$name]){throw "Missing or changed $group/$name"}
+            }
+        }
         $included=@($archive.Entries | Where-Object {$_.FullName.StartsWith('required/') -and $_.Name})
-        if($included.Count -ne $assets.Count){throw 'Unexpected release files'}
+        if($included.Count -ne ($assets.Count+$engines.Count)){throw 'Unexpected release files'}
     } finally { $archive.Dispose(); $pack.Dispose() }
 }
 Write-Output $destination

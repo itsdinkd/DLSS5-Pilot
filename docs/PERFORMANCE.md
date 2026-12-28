@@ -6,7 +6,7 @@ Use the link beside the engine tiles or scroll below the in-game guide. Pilot st
 
 ## Capture in-game FPS
 
-Pilot fetches PresentMon automatically on first launch. For manual setup, use the official [PresentMon 2.6.1 x64 console executable](https://github.com/GameTechDev/PresentMon/releases/tag/v2.6.1) at `required/PresentMon/PresentMon-2.6.1-x64.exe`. Pilot verifies its SHA-256 before each launch. The desktop overlay and a system-wide installation are unnecessary.
+The ZIP includes PresentMon. Pilot downloads it if missing. For manual setup, use the official [PresentMon 2.6.1 x64 console executable](https://github.com/GameTechDev/PresentMon/releases/tag/v2.6.1) at `required/PresentMon/PresentMon-2.6.1-x64.exe`. Pilot verifies its SHA-256 before each launch. The desktop overlay and a system-wide installation are unnecessary.
 
 1. Select the actual game executable, API, engine, resolution and generation settings in Pilot. Start the game yourself and load a repeatable scene. Close other benchmarking tools.
 2. Leave Pilot open or minimized. With NR and FG off, press **Ctrl+Shift+F8** while playing. After three seconds, one beep marks the start of a 20-second trace. Stay in the same scene until the end cue.
