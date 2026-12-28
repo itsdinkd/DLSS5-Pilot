@@ -1,0 +1,59 @@
+<p align="center">
+  <img src="tools/dlss5-pilot.png" alt="DLSS5 Pilot" width="560">
+</p>
+
+**DLSS5 Pilot** helps you set up neural rendering (NR) and frame generation (FG) in offline single-player games on Windows. Compare compatible engines, preview every file before installation, and measure the result in the same scene. Pilot keeps a record of each installation so you can restore the original files.
+
+[Setup](docs/PUBLIC.md) · [Choosing an engine](#choosing-an-engine) · [Game Pass](docs/GUIDE.md#xbox-game-pass) · [Performance](docs/PERFORMANCE.md) · [Developer guide](docs/DEVELOPMENT.md)
+
+> [!WARNING]
+> Use Pilot only with offline single-player games that have no anti-cheat. Pilot blocks known protected titles, but it cannot detect every restriction. Check that your game allows mods before installing.
+
+## Getting started
+
+You’ll need **64-bit Windows**, a **GeForce RTX 20–50 series** GPU and the components for your chosen engine. For neural rendering, check that your NR runtime supports your GPU. HSF can run frame generation on its own.
+
+1. **Build Pilot.** Install the .NET 10 SDK and run the command below in PowerShell from the repository root. It creates a self-contained, unsigned `DLSS5 Pilot.exe`.
+
+   ```powershell
+   .\build.ps1 -Restore -Publish
+   ```
+
+2. **Add your components.** This repository contains source and catalogs. Follow the [setup guide](docs/PUBLIC.md) to supply your own engine, runtimes and dependencies under `required files`. Restart Pilot after adding files.
+3. **Keep the folders together.** Leave `data`, `required files` and `profiles` beside the executable. **Keep `profiles` across updates.** It holds your installation receipts, archived files and calibration history.
+
+## First installation
+
+1. Close the game and drop its rendering executable onto Pilot. For [Xbox Game Pass](docs/GUIDE.md#xbox-game-pass), select the game folder instead.
+2. Confirm **Graphics API**, **Native DLSS** and **Native FG** against the settings you use in the game. Pilot’s recommendation draws on detected files and community reports.
+3. Choose one engine. For a first NR test, leave **Add FG** and **MFG** off. Check **View files**, then confirm the plan in **Review installation**.
+4. Launch the game normally, or use **Launch Vulkan** when offered. In a 3D scene, compare the effect on and off. **Check installation** shows file and log evidence.
+
+## Choosing an engine
+
+Select a graphics API to preview the choices before opening a game. **HELPER** means the engine and helper are documented together. Hover over **EXPERIMENTAL** to see what still needs testing.
+
+| Engine | When to try it | In-game controls |
+| --- | --- | --- |
+| OptiScaler F5 | Start here for a modern 64-bit DX12 game. Try Balanced first. | Insert |
+| RenoDX ShortFuse | Try presets A and B on DX12 with native DLSS. | Home |
+| RenoDX Lecram 10.8 | Use ReShade with an optional Bridge for DX11 or Vulkan. | Home<br>Alt+C for Feeder |
+| Deep Fried Chicken | Start here for older games without DLSS, especially DX10 or 32-bit games. | Home |
+| Stuffed Turkey | Adjust scaling, NR and FG together. Enable NR each time you launch. | Home → Stuffed Turkey |
+| HSF only | Add frame generation without an NR runtime. | Home → HSF |
+| [DLSS5 NR by Lecram v15](https://dlss5nr.pages.dev/) **(Paid, Optional)** | Like ShortFuse, the stable v15 release uses ReShade. It works with or without native FG on DX12 and Vulkan and includes a host for older APIs and 32-bit games. On supported RTX 40 setups, Pilot can request up to 6× MFG with a compatible unlocker.<br><br>To use this engine with Pilot, purchase it from the author and supply the files. | Home for NR<br>Shift+Home for ReShade |
+| [DLSS5 NR by Lecram v16](https://dlss5nr.pages.dev/) **(Paid, Optional)** | The v16 beta includes the v15 features and adds Reflex 2 (Frame Warp) with native FG on DX12 and Vulkan.<br><br>To use this engine with Pilot, purchase it from the author and supply the files. | Home for NR<br>Shift+Home for ReShade |
+
+The [engine guide](docs/GUIDE.md#choosing-an-engine) covers presets, supported versions, multi-frame generation (MFG) and Frame Warp.
+
+## Measure performance
+
+Open **But Will It Run?** to estimate rendered FPS and compare NR passes. For actual measurements, [set up PresentMon](docs/PERFORMANCE.md#capture-in-game-fps) and use **Run Benchmark** or press **Ctrl+Shift+F8** in the game for each step. Return to the same scene between steps so the comparison reflects your settings.
+
+## Restore or switch engines
+
+Close the game and select **Installations → Open profile → Restore original files** before changing engines or packages. Pilot archives changed managed files in `profiles\saved`. See [verification and recovery](docs/GUIDE.md#verification-and-recovery) if a game update changed files or the effect never appeared.
+
+## Development
+
+See the [developer guide](docs/DEVELOPMENT.md) for build instructions and test coverage, [architecture](docs/ARCHITECTURE.md) for how Pilot selects and installs files, and the [roadmap](docs/ROADMAP.md) for proposed work.
