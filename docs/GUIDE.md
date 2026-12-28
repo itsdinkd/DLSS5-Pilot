@@ -57,7 +57,9 @@ The ShortFuse and Lecram builds supply NR. A game-specific RenoDX HDR add-on is 
 
 On GeForce, the Windows release prepares OptiScaler F5 and its legacy host, RenoDX ShortFuse, free Lecram 10.8, HSF, Feeder, Bridge, MFG helpers, DXVK, dgVoodoo, LumeniteFX and iMMERSE. Pilot verifies downloaded files against its catalog. The first setup can download several hundred MB. Leave Pilot open until setup finishes. Restart to retry missing files. PresentMon is prepared automatically for both GPU families.
 
-**Upgrading to 1.5.7** — Extract the ZIP beside your existing executable. On first start Pilot moves packages from `required files/` into `required/` and shortens the folder names. If a destination already exists, Pilot leaves the old item in place. Keep your `profiles/` folder.
+**Windows ZIP contents** — The archive includes all 14 package folders under `required/`. NVIDIA DLSS, Streamline, ReShade, the RTX 50 NR runtime and their supporting files are already there. Other folders start empty for automatic downloads or your own imports.
+
+**Upgrading** — Keep `profiles/`. Replace the executable and bundled metadata, but skip existing files under `required/` during extraction. Pilot moves older packages from `required files/` into empty engine folders and fills missing shared dependencies. Conflicts stay in the old folder.
 
 **Deep Fried Chicken and Stuffed Turkey** use original Discord releases. When Chicken is missing, **Download at DFC's Discord** beside the engine selector opens the [release channel](https://discord.com/channels/1543931653976498207/1543936250657120366) for server members. Hover over the link for the installation path. Copy the author's fresh attachment link, select the engine and click **Use Discord link from clipboard**. Pilot downloads and verifies the files without storing the link. Alternatively, drop the original archive onto Pilot or put it directly under `required` and restart.
 
@@ -85,7 +87,7 @@ Keep each release’s `dlss5-nr.build.json` and `dlss5-nr-host/` together at the
 
 Pilot installs **ReShade 6.8.0 with add-on support** on NVIDIA profiles that use ReShade. It installs the files and settings required by the selected engine after you review the plan. Install only one engine at a time. Paid add-ons and optional Latewarp are separate.
 
-Starting with **v1.5.5**, the public Windows executable unpacks NVIDIA DLSS **310.9.16** (Super Resolution, Ray Reconstruction and Frame Generation), Streamline **2.14.16** and ReShade **6.8.0** into `required` on GeForce startup. Pilot leaves existing files alone. Game installation still requires your approval.
+On GeForce startup, the public Windows executable restores missing files for NVIDIA DLSS **310.9.16** (Super Resolution, Ray Reconstruction and Frame Generation), Streamline **2.14.16** and ReShade **6.8.0** in `required`. Pilot leaves existing files alone. Game installation still requires your approval.
 
 - **RTX 50** uses the embedded NVIDIA-signed neural rendering runtime offline.
 - **RTX 20, 30 and 40** automatically download the unsigned ShortFuse compatibility build from [janblade’s release](https://github.com/janblade/dlssnr-runtimes/releases/tag/310.9.16) if a matching local copy is missing. Pilot checks the 198 MB ZIP and the extracted DLL against pinned SHA-256 hashes before storing it. Restart to retry a failed download or use the manual sources below.

@@ -132,7 +132,7 @@ internal static class EngineSetup
             }
         }
         using var client=new HttpClient{Timeout=Timeout.InfiniteTimeSpan};
-        client.DefaultRequestHeaders.UserAgent.ParseAdd("DLSS5-Pilot/1.5.7");
+        client.DefaultRequestHeaders.UserAgent.ParseAdd("DLSS5-Pilot/1.5.8");
         foreach(var package in Sources(amd))
         {
             token.ThrowIfCancellationRequested();

@@ -41,7 +41,7 @@ From the project root, publish the reviewed Pilot build first. Check that the fi
 ~~~powershell
 .\build.ps1 -PublicRuntimes -Publish
 .\tools\stage-public.ps1 -Preview
-.\tools\stage-public.ps1
+.\tools\stage-public.ps1 -Zip "$PWD\DLSS5-Pilot-win-x64.zip"
 ~~~
 
-Each run creates a fresh `public-stage-…` folder. It contains `DLSS5 Pilot.exe`, third-party notices, licenses and five JSON files under `data`. The prerequisite directories start empty. The script never uploads anything. Review the printed directory before packaging it. Keep the development tree, paid add-ons, standalone vendor binaries, profiles, logs and personal exports private.
+Each run creates a fresh `public-stage-…` folder. It contains `DLSS5 Pilot.exe`, third-party notices, licenses and five JSON files under `data`. The ZIP includes 14 package directories and 33 files from the verified public runtime pack under `required/`. The script reopens the ZIP, checks each folder and compares every runtime file against the pack by SHA-256. It never uploads anything. Publish only after all checks pass. Keep private add-ons, profiles, logs and personal exports out of the release.

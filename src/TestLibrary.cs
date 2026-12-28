@@ -29,9 +29,17 @@ static partial class Testing
         Assert(IsFixture(Local.Lib)&&!Directory.Exists(Local.Lib),"isolated component library");
         string upgrade=Path.Combine(Scratch!,"upgrade");
         string prior=Directory.CreateDirectory(Path.Combine(upgrade,"required files","Deep Fried Chicken v7.0.1")).FullName;
+        Directory.CreateDirectory(Path.Combine(upgrade,"required","DFC"));
+        string before=Directory.CreateDirectory(Path.Combine(upgrade,"required files","Runtimes","Pilot")).FullName;
+        string after=Directory.CreateDirectory(Path.Combine(upgrade,"required","Runtimes","Pilot")).FullName;
+        File.WriteAllText(Path.Combine(before,"local"),"user");
+        File.WriteAllText(Path.Combine(before,"same"),"old");
+        File.WriteAllText(Path.Combine(after,"same"),"new");
         File.WriteAllText(Path.Combine(prior,"dummy"),"fixture");
         Local.PrepareLibrary(upgrade);
         Assert(File.Exists(Path.Combine(upgrade,"required","DFC","dummy")),"upgrade legacy package");
+        Assert(File.ReadAllText(Path.Combine(after,"local"))=="user"&&File.ReadAllText(Path.Combine(after,"same"))=="new"&&
+            File.ReadAllText(Path.Combine(before,"same"))=="old","shared runtime migration preserves both conflicting files");
         Directory.CreateDirectory(prior);
         File.WriteAllText(Path.Combine(prior,"dummy"),"keep");
         Local.PrepareLibrary(upgrade);

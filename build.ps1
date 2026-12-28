@@ -47,5 +47,6 @@ if($Publish){
   if($LASTEXITCODE){exit $LASTEXITCODE}
   Copy-Item -LiteralPath '.\tools\publish\DLSS5 Pilot.exe' -Destination '.\DLSS5 Pilot.exe'
   $publicHash=if (!$PublicRuntimes) { 'LOCAL' } else { (Get-FileHash -LiteralPath '.\DLSS5 Pilot.exe').Hash }
+  if($PublicRuntimes){$publicHash+=' '+(Get-FileHash -LiteralPath '.\tools\public-runtime-pack.zip').Hash}
   Set-Content -LiteralPath '.\tools\public-publish.txt' -Value $publicHash -Encoding ascii
 }

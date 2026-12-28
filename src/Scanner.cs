@@ -50,17 +50,29 @@ static class Local
             ["HSF v0.13"]="HSF",
             ["MFG Unlocker"]="MFG",
         };
-        // Upgrade only top-level items. Never merge folders or overwrite a newer package.
+        // Release ZIPs pre-create engine folders and populate shared dependencies.
+        // Keep non-empty engine packages intact, including each paid host.
+        static void UpgradeItem(string source,string target,bool shared)
+        {
+            if(File.GetAttributes(source).HasFlag(FileAttributes.ReparsePoint)||File.Exists(target))return;
+            if(!Directory.Exists(source))
+            {
+                if(!Directory.Exists(target))File.Move(source,target);
+                return;
+            }
+            if(!Directory.Exists(target)){Directory.Move(source,target);return;}
+            if(!shared&&Directory.EnumerateFileSystemEntries(target).Any())return;
+            foreach(var child in Directory.GetFileSystemEntries(source))
+                UpgradeItem(child,In(target,Path.GetFileName(child)),shared);
+            if(!Directory.EnumerateFileSystemEntries(source).Any())Directory.Delete(source);
+        }
         foreach(var path in Directory.GetFileSystemEntries(legacy))
         {
             string name=Path.GetFileName(path);
             if(!names.ContainsKey(name)&&name is not ("AMD" or "Components" or "Packages" or "Runtimes" or "PresentMon")&&
                 !Regex.IsMatch(name,@"^(?:nvngx_[\w.]+\.dll|ReShade_Setup_[\w.]+\.exe|.+\.(zip|7z))$",RegexOptions.IgnoreCase))continue;
-            if(File.GetAttributes(path).HasFlag(FileAttributes.ReparsePoint))continue;
-            string target=In(current,names.GetValueOrDefault(name,name));
-            if(File.Exists(target)||Directory.Exists(target))continue;
-            if(Directory.Exists(path))Directory.Move(path,target);
-            else File.Move(path,target);
+            string folder=names.GetValueOrDefault(name,name);
+            UpgradeItem(path,In(current,folder),folder is "Components" or "Runtimes" or "NVIDIA");
         }
         if(!Directory.EnumerateFileSystemEntries(legacy).Any())Directory.Delete(legacy);
     }
