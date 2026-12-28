@@ -26,7 +26,7 @@
 | [DXVK](https://github.com/doitsujin/dxvk), [dgVoodoo2](https://github.com/dege-diosg/dgVoodoo2), [Vulkan](https://www.vulkan.org/) | Philip Rebohle (doitsujin) and DXVK contributors, Dege and the Khronos Group. Translation layers, legacy API support and Vulkan headers and loader. |
 | [Windows and .NET](https://github.com/dotnet/wpf), [DirectX](https://github.com/microsoft/DirectX-Headers), AMD and Intel | Microsoft and .NET contributors for WPF, Direct3D and DXGI. Advanced Micro Devices, Mesa and ACO contributors for Radeon computing and shader compilation. Intel for XeSS, XeFG and [PresentMon](https://github.com/GameTechDev/PresentMon) capture. |
 | [Community compatibility reports](https://dlss5-compat.pages.dev/) | Compatibility database maintainers and players who contributed observations. Reports are advisory. [Performance notes](docs/PERFORMANCE.md) identify the reference observations. |
-| [GitHub REST API](https://docs.github.com/en/rest/issues/issues) and [Cloudflare Workers](https://developers.cloudflare.com/workers/) | Optional issue storage and submission service for community benchmarks. |
+| OpenAI Sites, [Cloudflare Workers](https://developers.cloudflare.com/workers/), [D1](https://developers.cloudflare.com/d1/), [Vinext](https://github.com/cloudflare/vinext), React and Drizzle contributors | Hosting, storage, web interface and database migrations for Pilot Benchmarks. |
 
 ## Keeping notices with the files
 

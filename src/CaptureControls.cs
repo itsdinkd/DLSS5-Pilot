@@ -40,7 +40,7 @@ public partial class MainWindow
 
     void RefreshShortcut(bool eligible)
     {
-        bool wanted=eligible&&series>0&&CaptureKey.IsChecked==true&&!closingCapture;
+        bool wanted=eligible&&(receipt==null||OwnProfile(receipt))&&SupportedGpu&&CaptureKey.IsChecked==true&&!closingCapture;
         if(!wanted)registrationFailed=false;
         if(captureSource is {IsDisposed:false} source)
         {

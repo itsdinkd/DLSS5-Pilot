@@ -27,7 +27,7 @@ public partial class MainWindow
     void UpdateCapture()
     {
         bool active=liveCapture!=null;
-        bool allowed=game!=null&&game.Block==""&&SelectedApi!=Api.Unknown&&calibration!=null&&
+        bool allowed=(!IsRadeon||RadeonEligible)&&game!=null&&game.Block==""&&SelectedApi!=Api.Unknown&&calibration!=null&&
             !(Current==Engine.HsfOnly&&SampleOutputBox.Visibility!=Visibility.Visible);
         BenchButton.IsEnabled=active||allowed&&!probeBusy;
         RefreshShortcut(allowed);
@@ -36,13 +36,13 @@ public partial class MainWindow
         CapturePrompt.Text=game==null?CText("SelectGame"):!allowed?CText("Unavailable"):
             nextCapture==CaptureStep.Output?CText("Output",MultiplierForCapture):
             CText(nextCapture==CaptureStep.Baseline?"Baseline":"Engine");
-        ProbeButton.IsEnabled=!active&&!probeBusy;
+        ProbeButton.IsEnabled=SupportedGpu&&!active&&!probeBusy;
         SaveRun.IsEnabled=!active;
         SampleBase.IsReadOnly=SampleEngine.IsReadOnly=SampleOutput.IsReadOnly=active;
         ClearProfile.IsEnabled=!active&&calibration?.Samples.Length>0;
         RestartCapture.Visibility=ShowIf(!active&&nextCapture!=CaptureStep.Baseline);
     }
-    int MultiplierForCapture=>MFG.IsChecked==true?Multiplier:2;
+    int MultiplierForCapture=>IsRadeon?RadeonMultiplier:MFG.IsChecked==true?Multiplier:2;
 
     void RestartMeasurement(object sender,RoutedEventArgs e)
     {

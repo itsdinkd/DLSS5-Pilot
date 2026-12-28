@@ -44,9 +44,9 @@ public partial class MainWindow
             Engine.Lecram=>$"{UseBridge.IsChecked}",
             Engine.Chicken=>$"{lib.Dfc7}",
             _=>""};
-        var key=game==null?null:Calibration.Identity(game,Current,SelectedApi,CardName,w,h,
-            $"{extra}|{Dlss.IsChecked}|{Hdr.IsChecked}|{hsfFactors}|{FrameWarp.IsChecked}");
-        string gen=$"{factor}|{NativeFg.IsChecked}|{plan?.S.NativeFg}|{(paidSelected&&game!=null&&UnlockChoice.For(game,SelectedApi).Dash)}";
+        var key=game==null||IsRadeon&&!RadeonEligible?null:Calibration.Identity(game,Current,SelectedApi,CardName,w,h,
+            IsRadeon?RadeonSelection.Profile:$"{extra}|{Dlss.IsChecked}|{Hdr.IsChecked}|{hsfFactors}|{FrameWarp.IsChecked}");
+        string gen=IsRadeon?factor.ToString(CultureInfo.InvariantCulture):$"{factor}|{NativeFg.IsChecked}|{plan?.S.NativeFg}|{(paidSelected&&game!=null&&UnlockChoice.For(game,SelectedApi).Dash)}";
         if(key!=profileKey)
         {
             bool reset=usingSamples||scenarioGame!=game?.Exe;

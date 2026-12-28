@@ -27,6 +27,14 @@ public partial class MainWindow
     }
 
     void JumpToGuide(object sender,RoutedEventArgs e)=>HelpCard.BringIntoView();
+    void ShowTags(string features)
+    {
+        FeatureTags.Children.Clear();
+        foreach(var feature in features.Split('|',StringSplitOptions.TrimEntries|StringSplitOptions.RemoveEmptyEntries))
+            FeatureTags.Children.Add(new System.Windows.Controls.Border{
+                Background=Ink("#1D3536"),CornerRadius=new CornerRadius(5),Padding=new Thickness(9,4,9,4),Margin=new Thickness(0,0,7,5),
+                Child=new System.Windows.Controls.TextBlock{Text=feature,Foreground=Accent,FontSize=13,TextWrapping=TextWrapping.Wrap}});
+    }
     void Explain()
     {
         bool turkey=Current==Engine.Turkey,hsf=Current==Engine.HsfOnly||Hsf.IsChecked==true;
@@ -64,11 +72,7 @@ public partial class MainWindow
         HelpEngine.Text=Ui.Get("Engines."+engine+"Title")+(Current is Engine.Paid15 or Engine.Paid16?"  ·  "+Ui.Get("Engines."+engine+"Subtitle"):"");
         BestFor.Text=Ui.Get(prefix+"Best");
         Tuning.Text=Ui.Get(prefix+"Settings");
-        FeatureTags.Children.Clear();
-        foreach(var feature in Ui.Get(prefix+"Features").Split('|',StringSplitOptions.TrimEntries|StringSplitOptions.RemoveEmptyEntries))
-            FeatureTags.Children.Add(new System.Windows.Controls.Border{
-                Background=Ink("#1D3536"),CornerRadius=new CornerRadius(5),Padding=new Thickness(9,4,9,4),Margin=new Thickness(0,0,7,5),
-                Child=new System.Windows.Controls.TextBlock{Text=feature,Foreground=Accent,FontSize=13,TextWrapping=TextWrapping.Wrap}});
+        ShowTags(Ui.Get(prefix+"Features"));
         FlowHelp.Text=Ui.Get(prefix+"Tip");
         if(turkey)
         {

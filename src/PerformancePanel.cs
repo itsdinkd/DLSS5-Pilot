@@ -12,7 +12,7 @@ public partial class MainWindow
 
     bool example=true;
     internal static string CardModel(string title)=>Regex.Match(title,@"RTX\s*\d{4}(\s+(Ti|SUPER|Laptop GPU))*",RegexOptions.IgnoreCase).Value;
-    string CardName=>CardModel(GpuTitle.Text);
+    string CardName=>radeon?.Name??CardModel(GpuTitle.Text);
     static string P(string key,params object[] values)=>Ui.Get("Performance."+key,values);
 
     void InitPerformance()
@@ -41,16 +41,16 @@ public partial class MainWindow
     bool probeBusy;
     async void RunProbe(object sender,RoutedEventArgs e)
     {
-        if(!ProbeButton.IsEnabled||series==0)return;
+        if(!ProbeButton.IsEnabled||!SupportedGpu)return;
         probeBusy=true;UpdateCapture();
         ProbeInfo.Text=P("Running");
         string card=CardName;
         try
         {
-            probe=await Task.Run(()=>Probe.Run(card));
+            probe=await Task.Run(()=>Probe.Run(card,IsRadeon));
             hardware=Hardware.Read();
             ProbeInfo.Text=P("Results",probe.CpuMs.ToString("F1"),probe.RamGBs.ToString("F1"),
-                probe.GpuGBs>0?P("Speed",probe.GpuGBs.ToString("F1")):P("Missing"));
+                probe.GpuGBs>0?P("Speed",probe.GpuGBs.ToString("F1")):IsRadeon?A("Missing"):P("Missing"));
             RenderPerformance();
         }
         catch(Exception){ProbeInfo.Text=P("Failed");}
@@ -60,13 +60,13 @@ public partial class MainWindow
     void RenderPerformance()
     {
         if(!ready||restoring||PixelSize.SelectedIndex<0||FpsGoal.SelectedIndex<0)return;
-        bool opt=Current==Engine.OptiScaler,nr=Current!=Engine.HsfOnly;
+        bool opt=Current is Engine.OptiScaler or Engine.Amd,nr=Current!=Engine.HsfOnly;
         double scale=opt?Scale.Value/100:1;
         var (w,h)=Sizes[PixelSize.SelectedIndex];
         int target=Goals[FpsGoal.SelectedIndex];
         int passes=!nr?0:opt?Math.Max(1,Passes.SelectedIndex+1):1;
-        bool manual=MFG.IsChecked==true&&Factor.Visibility!=Visibility.Visible;
-        int factor=MFG.IsChecked==true?(manual?1:Multiplier):FG.IsChecked==true?2:1;
+        bool manual=!IsRadeon&&MFG.IsChecked==true&&Factor.Visibility!=Visibility.Visible;
+        int factor=IsRadeon?RadeonMultiplier:MFG.IsChecked==true?(manual?1:Multiplier):FG.IsChecked==true?2:1;
         SyncProfile(w,h,passes,factor);
         profile=MatchProfile(w,h,passes,factor);
         if(pending!=null&&pending.Profile!=profile)ReportReady(null);
@@ -106,13 +106,13 @@ public partial class MainWindow
         AverageValue.Text=P("Fps",result.Average.ToString("F0"));
         AverageDetail.Text=usingSamples?P("Observed",result.Low.ToString("0.#"),result.High.ToString("0.#")):nr?P("Range",result.Low.ToString("F0"),result.High.ToString("F0")):P("BaseOnly");
         CostValue.Text=nr?P("Ms",(passes*cost).ToString("F1")):"—";
-        CostDetail.Text=projected&&nr?P("ProjectedDelta"):usingSamples&&nr?P("Delta"):nr?P("Source",passes,P(MeasuredCost.Value>0?"Manual":probe is {GpuGBs:>0}?"Scaled":"Reference")):P("NoNr");
+        CostDetail.Text=projected&&nr?P("ProjectedDelta"):usingSamples&&nr?P("Delta"):nr?P("Source",passes,MeasuredCost.Value>0?P("Manual"):IsRadeon?A("Example"):P(probe is {GpuGBs:>0}?"Scaled":"Reference")):P("NoNr");
         bool predictedOutput=projected&&calibration!.OutputFor(generationKey).HasValue;
         OutputTitle.Text=P(measuredOutput.HasValue?"MeasuredOutput":predictedOutput?"ProjectedOutput":"Output");
         OutputValue.Text=manual?"—":P("Fps",result.Output.ToString("F0"));
         OutputDetail.Text=manual?P("ManualFactor"):measuredOutput.HasValue?P("MeasuredFactor",factor):predictedOutput?P("PredictedFactor",factor):factor>1?P("Ceiling",factor):P("Off");
         GpuValue.Text=CardName.Length>0?CardName:P("Unknown");
-        GpuDetail.Text=probe is {GpuGBs:>0}?P("Ratio",probe.RelativeCost.ToString("F2")):P("NoProbe");
+        GpuDetail.Text=IsRadeon?RadeonBadge.Text:probe is {GpuGBs:>0}?P("Ratio",probe.RelativeCost.ToString("F2")):P("NoProbe");
         CpuValue.Text=hardware.Cpu.Length>0?hardware.Cpu:P("Unknown");
         CpuDetail.Text=P("Threads",hardware.Threads);
         RamValue.Text=hardware.Total>0?P("GiB",hardware.Total.ToString("F1")):"—";
@@ -133,6 +133,13 @@ public partial class MainWindow
             AverageDetail.Text=CostDetail.Text=ProfileStatus.Text=R("Source",match.Count);
             PassRates.Text=R("Estimate");
             if(match.Output>0)OutputDetail.Text=R("Source",match.Count);
+        }
+        if(IsRadeon)
+        {
+            string adviceKey=game==null?"Pick":!RadeonEligible?"CheckApi":example&&match==null?"Baseline":result.Average<55?"Lower":
+                below?"Adjust":measuredOutput.HasValue?"Measured":factor>1?"Ceiling":"Enough";
+            PerfAdvice.Text=(hardware.Pressure?P("Pressure")+" ":"")+(below?P("Over",target-displayed,target)+" ":"")+A(adviceKey);
+            return;
         }
         bool gl=SelectedApi==Api.OpenGL;
         bool native=NativeFg.IsChecked==true||((Current is Engine.Paid15 or Engine.Paid16)&&game?.OffersFg(SelectedApi)==true);

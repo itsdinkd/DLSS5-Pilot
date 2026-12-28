@@ -75,7 +75,7 @@ Put matching DLLs in `required files/Runtimes` and restart Pilot. For HSF Frame 
 
 ## AMD Radeon
 
-On a supported Radeon system, Pilot opens **DLSSNR-AMD** and hides the NVIDIA engine controls. On a mixed system Pilot prefers a supported GeForce RTX card. RDNA 4 is supported by the upstream package. RDNA 3 and 3.5 are experimental.
+On a supported Radeon system, Pilot shows **DLSSNR-AMD** in the main window and hides GeForce controls. The first Radeon launch offers a 20-step walkthrough. Replay it with **Tour**. On a mixed system Pilot prefers a supported GeForce RTX card. RDNA 4 is supported by the upstream package. RDNA 3 and 3.5 are experimental.
 
 | Game API | 64-bit | 32-bit |
 | --- | --- | --- |
@@ -85,10 +85,12 @@ On a supported Radeon system, Pilot opens **DLSSNR-AMD** and hides the NVIDIA en
 | Vulkan | Local Vulkan layer | Local Vulkan layer |
 
 1. Select the game and confirm its API. OpenGL and native 32-bit DX12 are unavailable. For an existing 32-bit vkd3d-proton setup, use the Vulkan path only if the game already presents through Vulkan.
-2. Choose **Prepare and review files**. Supply your own original `nvngx_dlssnr.dll` 310.9.16 as a model source on first use. Pilot downloads the matching [TheAutomatic Windows preview](https://github.com/TheAutomatic/DLSSNR-AMD/releases/tag/v0.1.2m1) into `required files/AMD/0.1.2m1`, verifies the archive, then runs its model reader. It reads weights from the selected file without loading the DLL into the game.
-3. Check the file list and confirm installation. This integration uses the upstream ReShade 6.9.1 feeder, the standard CC_SMALL_FP8 and CC_SILVER_AARDWOLD networks and the packaged motion shaders. Optimized delta models and the alternate OptiScaler installer are outside this profile. Press **Home** in game and open **Add-ons**. **Ctrl+F11** switches networks.
-4. For [in-game benchmarking](PERFORMANCE.md#community-benchmarks), select the output resolution and capture the same scene with NR off and on. Keep generation off throughout.
-5. Close the game and select it again to restore managed files. Keep `profiles` for recovery. This package is for noncommercial use. Its original LICENSE and NOTICE accompany the AMD files.
+2. Choose **RenoDX** for RenoDX-style processing or **Original** for DLSSNR-AMD’s own processing. Both use the same ReShade feeder. Start with **Small FP8** and one full-resolution pass. To compare **Silver Aardwold**, keep the scene and other settings the same.
+3. **Balanced** uses 75% model resolution and 80% strength. **Performance** uses 50% resolution and 70% strength. For a custom profile, choose 33–100% resolution, 0–100% strength and 1–3 passes. Lower model resolution first if the game slows down.
+4. Select **View Files** for a preview or **Review installation** to prepare and confirm the package. Supply your own original `nvngx_dlssnr.dll` 310.9.16 as a model source on first use. Pilot downloads the matching [TheAutomatic Windows preview](https://github.com/TheAutomatic/DLSSNR-AMD/releases/tag/v0.1.2m1) into `required files/AMD/0.1.2m1`, verifies the archive, then runs its model reader. It reads weights from the selected file without loading the DLL into the game.
+5. Check the file list and confirm installation. This integration uses the upstream ReShade 6.9.1 feeder, the standard CC_SMALL_FP8 and CC_SILVER_AARDWOLD networks and the packaged motion shaders. Optimized delta models and the alternate OptiScaler installer are outside this profile. Press **Home** in game and open **Add-ons**. **Ctrl+F11** switches networks. In RenoDX mode, **F6** toggles NR for the current session.
+6. In **But Will It Run?**, choose your output resolution and target FPS. Use [Run Benchmark](PERFORMANCE.md#capture-in-game-fps) or **Ctrl+Shift+F8** to capture the same scene before and after enabling NR, keeping frame generation off. If the game offers its own generation, choose the matching 2×, 3× or 4× setting in Pilot and turn it on in game for the third reading. This choice only changes estimates and capture steps. Pilot installs no generator for Radeon.
+7. Close the game and use **Installations** to check or restore managed files. Restore before switching Pilot profiles. Keep `profiles` for recovery. This package is for noncommercial use. Its original LICENSE and NOTICE accompany the AMD files.
 
 ## FG and MFG
 

@@ -13,7 +13,11 @@ namespace Dlss5Pilot;
 public partial class MainWindow : Window
 {
     readonly Compatibility db=new();
-    readonly Library lib;
+    readonly Library? nvidia;
+    Library lib=>nvidia??throw new InvalidOperationException();
+    readonly GpuDevice? radeon;
+    bool IsRadeon=>radeon!=null;
+    bool SupportedGpu=>IsRadeon?radeon!.Rdna is 3 or 4:series>0;
     Game? game;
     Plan? plan;
     Receipt? receipt;
@@ -22,7 +26,7 @@ public partial class MainWindow : Window
     readonly Brush orange=Ink("#FFC687"),red=Ink("#F6A49E");
     static SolidColorBrush Ink(string hex)=>new((Color)ColorConverter.ConvertFromString(hex));
     Brush Accent=>(Brush)FindResource("Accent");
-    Engine Current => Paid15.IsChecked==true?Engine.Paid15:Paid16.IsChecked==true?Engine.Paid16: Sf.IsChecked==true?Engine.ShortFuse:Lc.IsChecked==true?Engine.Lecram:Dfc.IsChecked==true?Engine.Chicken:Turkey.IsChecked==true?Engine.Turkey:HsfOnly.IsChecked==true?Engine.HsfOnly:Engine.OptiScaler;
+    Engine Current => IsRadeon?Engine.Amd:Paid15.IsChecked==true?Engine.Paid15:Paid16.IsChecked==true?Engine.Paid16: Sf.IsChecked==true?Engine.ShortFuse:Lc.IsChecked==true?Engine.Lecram:Dfc.IsChecked==true?Engine.Chicken:Turkey.IsChecked==true?Engine.Turkey:HsfOnly.IsChecked==true?Engine.HsfOnly:Engine.OptiScaler;
     static Visibility ShowIf(bool visible)=>visible?Visibility.Visible:Visibility.Collapsed;
     Api SelectedApi=>ApiBox.SelectedIndex<1?Api.Unknown:(Api)ApiBox.SelectedIndex;
     static readonly string[] Apis=[Ui.Get("MainWindow.Choose"),Ui.Get("MainWindow.DX9"),Ui.Get("MainWindow.DX10"),Ui.Get("MainWindow.DX11"),Ui.Get("MainWindow.DX12"),Ui.Get("MainWindow.Vulkan"),Ui.Get("MainWindow.OpenGL")];
@@ -32,16 +36,19 @@ public partial class MainWindow : Window
     {
         window.SourceInitialized+=(_,_)=>{int yes=1;DwmSetWindowAttribute(new WindowInteropHelper(window).Handle,20,ref yes,4);};
     }
-    public MainWindow()
+    public MainWindow():this(null){}
+    internal MainWindow(GpuDevice? device)
     {
+        radeon=device is {Amd:true}?device:null;
         InitializeComponent();Chrome(this);
-        lib=new Library();
+        if(!IsRadeon)nvidia=new Library();
         db.Load();
-        ApiBox.ItemsSource=Apis;ApiBox.SelectedIndex=0;
+        ApiBox.ItemsSource=IsRadeon?Apis[..^1]:Apis;ApiBox.SelectedIndex=0;
         Preset.ItemsSource=new[]{Ui.Get("MainWindow.Performance"),Ui.Get("MainWindow.Balanced"),Ui.Get("MainWindow.Cinematic"),Ui.Get("MainWindow.Custom")};Preset.SelectedIndex=1;
         Passes.ItemsSource=new[]{Ui.Get("MainWindow.1Pass"),Ui.Get("MainWindow.2Passes"),Ui.Get("MainWindow.3Passes")};Passes.SelectedIndex=0;
         Factor.ItemsSource=new[]{"3×","4×"};Factor.SelectedIndex=0;
         Closing+=(_,e)=>{if(busy)e.Cancel=true;};
+        if(IsRadeon)InitRadeon();
         InitPerformance();
         ready=true;RenderPlan();
         double max=SystemParameters.WorkArea.Height-35;if(max>630)Height=Math.Min(max,Height);
@@ -64,7 +71,7 @@ public partial class MainWindow : Window
     void Tell(string message){Status.Text=message;Status.ToolTip=message;}
     void Working(bool state,string info)
     {
-        busy=state; Editor.IsEnabled=!busy&&series>0;
+        busy=state; Editor.IsEnabled=!busy&&(IsRadeon||SupportedGpu);
         AllowDrop=!busy; Mouse.OverrideCursor=busy?Cursors.Wait:null;Tell(info);
     }
     void Error(Exception e)
@@ -81,7 +88,7 @@ public partial class MainWindow : Window
     {
         if(e.Data.GetData(DataFormats.FileDrop) is string[] paths && paths.Length==1 && !busy)
         {
-            if(paths[0].EndsWith(".zip",StringComparison.OrdinalIgnoreCase))ImportFile(paths[0]);
+            if(!IsRadeon&&paths[0].EndsWith(".zip",StringComparison.OrdinalIgnoreCase))ImportFile(paths[0]);
             else await Pick(paths[0]);
         }
     }
@@ -114,32 +121,38 @@ public partial class MainWindow : Window
         {
             receipt=Install.Read(g.Exe);
             GameName.Text=g.Name;ExePath.Text=g.Exe;ExePath.ToolTip=g.Exe;
-            ApiBox.SelectedIndex=(int)g.Api;Bitness.Text=g.XboxPackage!=null?Ui.Get("MainWindow.WinGDKX64"):g.X64?Ui.Get("MainWindow.64Bit"):Ui.Get("MainWindow.32Bit");
-            NativeFg.IsChecked=g.Fg;Dlss.IsChecked=g.Dlss;
-            FG.IsChecked=false;MFG.IsChecked=false;Hdr.IsChecked=false;UseBridge.IsChecked=false;hdr=null;
-            Hsf.IsChecked=false;FrameWarp.IsChecked=false;warp=null;
-            if(receipt?.Choice?.Engine==Engine.Amd)receipt=receipt with {Choice=null};
-            if(receipt!=null)
-            {
-                if(Enum.TryParse<Api>(receipt.Api,out var a))ApiBox.SelectedIndex=(int)a;
-                (receipt.Engine switch{"RenoDX · ShortFuse"=>Sf,"RenoDX · Lecram"=>Lc,"Deep Fried Chicken"=>Dfc,"Stuffed Turkey"=>Turkey,"Lecram 15.6.81 (Paid)" or "Lecram 15.6.82 (Paid)" or "Lecram 15.6.84 (Paid)"=>Paid15,"Lecram 16.0.0-alpha29 (Paid)" or "Lecram 16.0.0-beta.3 (Paid)" or "Lecram 16.0.0-beta.7 (Paid)"=>Paid16,"HSF only"=>HsfOnly,_=>F5}).IsChecked=true;
-                if(receipt.Choice is {} s)
-                {
-                    NativeFg.IsChecked=s.NativeFg;Dlss.IsChecked=s.NativeDlss;
-                    FG.IsChecked=s.AddFg;MFG.IsChecked=s.Mfg;Hdr.IsChecked=s.Hdr;UseBridge.IsChecked=s.Bridge;
-                    Hsf.IsChecked=s.UseHsf;FrameWarp.IsChecked=s.FrameWarp;
-                    SetFactors(s.UseHsf);Factor.SelectedIndex=s.Multiplier-(s.UseHsf?2:3);Stage.Value=s.TurkeyStage;
-                    Strength.Value=s.Strength;Scale.Value=s.Scale;Passes.SelectedIndex=s.Passes-1;PreSr.IsChecked=s.Before;
-                    Preset.SelectedIndex=(s.Strength,s.Scale,s.Passes,s.Before) switch{(35,50,1,true)=>0,(60,75,1,true)=>1,(85,100,2,false)=>2,_=>3};
-                }
-            }
+            Bitness.Text=g.XboxPackage!=null?Ui.Get("MainWindow.WinGDKX64"):g.X64?Ui.Get("MainWindow.64Bit"):Ui.Get("MainWindow.32Bit");
+            if(IsRadeon)SelectRadeonGame(g);
+            else SelectGeForceGame(g);
         }
         finally{guard=false;}
         RenderPlan();
     }
+    void SelectGeForceGame(Game g)
+    {
+        ApiBox.SelectedIndex=(int)g.Api;
+        NativeFg.IsChecked=g.Fg;Dlss.IsChecked=g.Dlss;
+        FG.IsChecked=false;MFG.IsChecked=false;Hdr.IsChecked=false;UseBridge.IsChecked=false;hdr=null;
+        Hsf.IsChecked=false;FrameWarp.IsChecked=false;warp=null;
+        if(receipt!=null&&OwnProfile(receipt))
+        {
+            if(Enum.TryParse<Api>(receipt.Api,out var a))ApiBox.SelectedIndex=(int)a;
+            (receipt.Engine switch{"RenoDX · ShortFuse"=>Sf,"RenoDX · Lecram"=>Lc,"Deep Fried Chicken"=>Dfc,"Stuffed Turkey"=>Turkey,"Lecram 15.6.81 (Paid)" or "Lecram 15.6.82 (Paid)" or "Lecram 15.6.84 (Paid)"=>Paid15,"Lecram 16.0.0-alpha29 (Paid)" or "Lecram 16.0.0-beta.3 (Paid)" or "Lecram 16.0.0-beta.7 (Paid)"=>Paid16,"HSF only"=>HsfOnly,_=>F5}).IsChecked=true;
+            if(receipt.Choice is {} s)
+            {
+                NativeFg.IsChecked=s.NativeFg;Dlss.IsChecked=s.NativeDlss;
+                FG.IsChecked=s.AddFg;MFG.IsChecked=s.Mfg;Hdr.IsChecked=s.Hdr;UseBridge.IsChecked=s.Bridge;
+                Hsf.IsChecked=s.UseHsf;FrameWarp.IsChecked=s.FrameWarp;
+                SetFactors(s.UseHsf);Factor.SelectedIndex=s.Multiplier-(s.UseHsf?2:3);Stage.Value=s.TurkeyStage;
+                Strength.Value=s.Strength;Scale.Value=s.Scale;Passes.SelectedIndex=s.Passes-1;PreSr.IsChecked=s.Before;
+                Preset.SelectedIndex=(s.Strength,s.Scale,s.Passes,s.Before) switch{(35,50,1,true)=>0,(60,75,1,true)=>1,(85,100,2,false)=>2,_=>3};
+            }
+        }
+    }
     void OnPreset(object sender,SelectionChangedEventArgs e)
     {
         if(!ready||guard||Preset.SelectedIndex==3)return;
+        if(IsRadeon){SetRadeonPreset();return;}
         guard=true;
         (Strength.Value,Scale.Value,Passes.SelectedIndex,PreSr.IsChecked)=Preset.SelectedIndex switch
         {
@@ -176,6 +189,7 @@ public partial class MainWindow : Window
     internal string SelectionContext=>$"Engine={Current}, API={SelectedApi}, game selected={game!=null}, HSF={Hsf.IsChecked}";
     void ApplySelection(object sender)
     {
+        if(IsRadeon){RenderPlan();return;}
         if(sender==ApiBox && game?.ReportApis.Length>0&&!game.ReportApis.Contains(SelectedApi)){guard=true;ApiBox.SelectedIndex=(int)game.ReportApis[0];guard=false;}
         if(sender==ApiBox)
         {
@@ -302,6 +316,20 @@ public partial class MainWindow : Window
     {
         plan=null;
         if(!ready)return;
+        if(receipt!=null&&!OwnProfile(receipt))
+        {
+            Choices.IsEnabled=ApiBox.IsEnabled=ViewFiles.IsEnabled=Submit.IsEnabled=false;
+            ExportFiles.Visibility=NameGuide.Visibility=Launch.Visibility=ReportButton.Visibility=SearchApi.Visibility=Visibility.Collapsed;
+            Restore.Visibility=Visibility.Visible;
+            Packages.Children.Clear();Estimate.Text=Note.Text=Issue.Text="";
+            Verdict.Text=Ui.Get("MainWindow.ManagedInstallationSelected");
+            Warning.Text=A("Managed");
+            PackageTitle.Text=Ui.Get("MainWindow.Installation");
+            HelpCard.Visibility=PerformanceCard.Visibility=Visibility.Collapsed;
+            return;
+        }
+        HelpCard.Visibility=PerformanceCard.Visibility=Visibility.Visible;
+        if(IsRadeon){Choices.IsEnabled=true;RenderRadeon();return;}
         RefreshExtras();
         bool managed=receipt!=null, opt=Current==Engine.OptiScaler,dfc=Current==Engine.Chicken;
         Choices.IsEnabled=!managed&&series>0;
@@ -419,14 +447,15 @@ public partial class MainWindow : Window
             {
                 game=await Task.Run(()=>Scanner.Analyze(game.Exe,db));
                 if(receipt==null&&game.ReportApis.Length>0&&!game.ReportApis.Contains(SelectedApi))
-                    ApiBox.SelectedIndex=(int)game.Api;
+                    ApiBox.SelectedIndex=IsRadeon&&game.Api>Api.Vulkan?0:(int)game.Api;
             }
             RenderPlan();Working(false,Ui.Get("MainWindow.RefreshedFromDlss5CompatPages"));
         }
         catch(Exception ex){Working(false,Ui.Get("MainWindow.RefreshUnavailableKeptLocalReports")+ex.Message);}
     }
-    void FilesClick(object sender,RoutedEventArgs e)
+    async void FilesClick(object sender,RoutedEventArgs e)
     {
+        if(IsRadeon&&receipt==null&&!await PrepareRadeon())return;
         if(receipt!=null)Dialog(Ui.Get("MainWindow.ManagedFiles"),receipt.Exe+"\n\n"+receipt.Instructions+"\n\n"+string.Join("\n",receipt.Entries.Select(x=>x.File+"   ←   "+x.Source)));
         else if(plan!=null)Dialog(Ui.Get("MainWindow.PackageContents"),plan.S.Game.Exe+"\n\n"+plan.Detail+Ui.Get("MainWindow.SourceHashesSHA256")+string.Join("\n",plan.Files.Select(x=>x.Target+"  "+x.Hash)));
     }
@@ -449,6 +478,7 @@ public partial class MainWindow : Window
     void ReportClick(object sender,RoutedEventArgs e)
     {
         if(game==null)return;
+        if(IsRadeon){RadeonReport();return;}
         string details=string.Join("\n\n",game.Reports.Select(r=>Ui.Get("MainWindow.ReportDetails",r.Name,r.Api,r.Engine,r.Verdict,r.Build,r.Note,r.Known,(r.AC==""?Ui.Get("MainWindow.NoneListed"):r.AC),(r.UsesDlss?Ui.Get("MainWindow.Yes"):Ui.Get("MainWindow.Unknown")),(r.GameFG?Ui.Get("MainWindow.Yes"):Ui.Get("MainWindow.Unknown")))+(Current is Engine.Paid15 or Engine.Paid16?Ui.Get("MainWindow.ReportedFeatureInputs")+r.Features:"")+Ui.Get("MainWindow.ModsThatRanWellWith")+(r.Mods==""?Ui.Get("MainWindow.NoneReported"):r.Mods)));
         string match=game.RelatedReport?Ui.Get("MainWindow.RelatedWin64ReportFor")+game.Reports[0].Exe+Ui.Get("MainWindow.XboxCompatibilityIsUnconfirmed"):Ui.Get("MainWindow.MatchedLocallyByExecutableName");
         var report=game.Reports.FirstOrDefault(x=>x.Api==SelectedApi)??game.Reports.First();
@@ -466,11 +496,12 @@ public partial class MainWindow : Window
                 string result=await Task.Run(()=>Install.Diagnostics(r));Working(false,Ui.Get("MainWindow.VerificationFinished"));
                 Dialog(Ui.Get("MainWindow.InstallationCheck"),result);return;
             }
+            if(IsRadeon&&!await PrepareRadeon())return;
             if(plan is not {CanInstall:true} p)return;
             var g=p.S.Game;
             string details=g.Exe+"\n\n"+p.S.Label+"   ·   "+p.S.Api+"   ·   "+(g.X64?Ui.Get("MainWindow.64Bit"):Ui.Get("MainWindow.32Bit"))+
                 "\n"+string.Join("\n",p.Modules)+"\n\n"+(p.S.Engine==Engine.OptiScaler?Ui.Get("MainWindow.Strength0Scale12",p.S.Strength,p.S.Scale,p.S.Passes):"")+
-                (p.S.Engine==Engine.HsfOnly?Ui.Get("MainWindow.ThisIsTheHSFPreview"):p.S.Series==50?Ui.Get("MainWindow.IncludesTheSelectedNVIDIARuntime"):Ui.Get("MainWindow.ThisPackageIncludesTheUnsigned"))+
+                (IsRadeon?A("Consent"):p.S.Engine==Engine.HsfOnly?Ui.Get("MainWindow.ThisIsTheHSFPreview"):p.S.Series==50?Ui.Get("MainWindow.IncludesTheSelectedNVIDIARuntime"):Ui.Get("MainWindow.ThisPackageIncludesTheUnsigned"))+
                 Ui.Get("MainWindow.HashChecksIdentifyTheFiles")+p.Detail;
             if(!Dialog(Ui.Get("MainWindow.Install0Files",p.Files.Count),details,Ui.Get("MainWindow.InstallPackage"),Ui.Get("MainWindow.ITrustTheseFilesAnd")))return;
             Working(true,Ui.Get("MainWindow.PreparingInstallation"));
@@ -507,6 +538,7 @@ public partial class MainWindow : Window
     void LibraryInfo(object sender,RoutedEventArgs e)
     {
         if(busy)return;
+        if(IsRadeon){RadeonLibrary();return;}
         var info=Ui.Get("MainWindow.ComponentLibraryDetails",Local.Lib,series==50?Library.OfficialNR:Library.CompatNR,lib.ChickenPath??Ui.Get("MainWindow.ChickenImport"),lib.Hashes.Count);
         info+=Ui.Get("MainWindow.RuntimeDropFolderRequiredFiles");
         info+=Ui.Get("MainWindow.HSF013PreviewOfficial");
@@ -518,15 +550,16 @@ public partial class MainWindow : Window
         var rows=Install.Installed().OrderByDescending(x=>x.Created).ToList();
         if(rows.Count==0){Dialog(Ui.Get("MainWindow.Installations"),Ui.Get("MainWindow.ThereAreNoActiveInstallations"));return;}
         var list=new ListBox{Background=Ink("#18202C"),Foreground=Brushes.White,BorderThickness=new Thickness(0),Padding=new Thickness(10),HorizontalContentAlignment=HorizontalAlignment.Stretch};
-        foreach(var r in rows)list.Items.Add(new ListBoxItem{Padding=new Thickness(10),Content=r.Title+" · "+r.Engine+"\n"+r.Exe,ToolTip=r.Exe});
+        foreach(var r in rows)list.Items.Add(new ListBoxItem{Padding=new Thickness(10),Content=r.Title+(OwnProfile(r)?" · "+r.Engine:"")+"\n"+r.Exe,ToolTip=r.Exe});
         list.SelectedIndex=0;
         if(!Dialog(Ui.Get("MainWindow.Installations"),"",Ui.Get("MainWindow.OpenProfile"),content:list)||list.SelectedIndex<0)return;
         var chosen=rows[list.SelectedIndex];
         if(File.Exists(chosen.Exe))await Pick(chosen.Exe);
         else if(Directory.Exists(Path.GetDirectoryName(chosen.Exe)))
         {
-            receipt=chosen;game=new(chosen.Exe,true,Api.Unknown,false,false,"",[],Ui.Get("MainWindow.MovedExecutable"));
-            GameName.Text=chosen.Title;ExePath.Text=chosen.Exe;RenderPlan();
+            var missing=chosen.Choice?.Game??new Game(chosen.Exe,true,Api.Unknown,false,false,"",[],Ui.Get("MainWindow.MovedExecutable"));
+            ShowGame(missing with {Block=Ui.Get("MainWindow.MovedExecutable")});
+            GameName.Text=chosen.Title;
         }
         else Dialog(Ui.Get("MainWindow.FolderUnavailable"),Ui.Get("MainWindow.TheOriginalGameFolderIs"));
     }
@@ -583,15 +616,16 @@ static class Program
             if(args.Length==2 && args[0] is "--self-test" or "--preview-test"){ Local.Root=Path.GetFullPath(args[1]); Testing.Run(args[0]=="--preview-test"); return 0; }
             if(args is ["--benchmark-test"])
             {
-                var probe=Probe.Run(MainWindow.CardModel(MainWindow.Gpu()));
+                var gpu=GpuDevice.Current;
+                var probe=Probe.Run(gpu.Amd?gpu.Name:MainWindow.CardModel(gpu.Name),gpu.Amd);
                 Console.WriteLine(probe);
                 return probe.GpuGBs>0?0:2;
             }
             var device=GpuDevice.Current;
-            if(device.Amd)return app.Run(new RadeonWindow(device,args.Length==1?args[0]:null));
+
             Directory.CreateDirectory(Local.Lib);
-            RuntimePack.Prepare(MainWindow.Series(device.Name),Local.Lib);
-            w=new MainWindow();
+            if(!device.Amd)RuntimePack.Prepare(MainWindow.Series(device.Name),Local.Lib);
+            w=new MainWindow(device);
             if(args.Length==1)w.Loaded+=async(_,_)=>await w.Pick(args[0]);
             return app.Run(w);
         }

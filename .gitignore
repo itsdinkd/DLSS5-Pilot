@@ -20,6 +20,7 @@
 /tools/*
 !/tools/*.ps1
 !/tools/dlss5-pilot.png
+!/tools/dlss5-pilot.ico
 !/tools/tour.png
 !/tools/welcome.png
 !/tools/api-preview.png
@@ -44,9 +45,11 @@
 !/THIRD-PARTY-NOTICES.md
 !/benchmarks/
 /benchmarks/*
-!/benchmarks/worker.mjs
+!/benchmarks/api.mjs
+!/benchmarks/schema.mjs
+!/benchmarks/games.json
 !/benchmarks/test.mjs
-!/benchmarks/wrangler.jsonc
+!/benchmarks/schema.sql
 
 # Local working instructions, handoff and hardware logs
 /AGENTS.md

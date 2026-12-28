@@ -4,7 +4,7 @@ namespace Dlss5Pilot;
 
 // This DTO is the entire wire format. Never serialize Game, Hardware, Settings, Calibration or a receipt.
 internal record ReportProfile(string Game,string Gpu,string Cpu,int Threads,int Ram,int Engine,int Api,
-    int Width,int Height,int Passes,int Scale,int Strength,int Flags,int Factor,int Stage)
+    int Width,int Height,int Passes,int Scale,int Strength,int Flags,int Factor,int Stage,int OS=0)
 {
     static readonly Dictionary<string,string> known=ReadCatalog();
     static Dictionary<string,string> ReadCatalog()
@@ -28,7 +28,8 @@ internal record ReportProfile(string Game,string Gpu,string Cpu,int Threads,int 
         var tier=!cpu.Success?"Other":cpu.Groups[1].Success?"Ryzen"+cpu.Groups[1].Value:"Core"+cpu.Groups[2].Value;
         static int Bucket(double n)=>n<=0?0:n<=4?4:n<=8?8:n<=16?16:n<=32?32:n<=64?64:128;
         return new(slug,card,tier,Bucket(hw.Threads),Bucket(Math.Round(hw.Total)),(int)engine,(int)api,
-            width,height,passes,scale,strength,flags,factor,stage);
+            width,height,passes,scale,strength,flags,factor,stage,
+            OperatingSystem.IsWindowsVersionAtLeast(10,0,22000)?11:OperatingSystem.IsWindowsVersionAtLeast(10)?10:0);
     }
 }
 internal record BenchmarkReport(ReportProfile Profile,int Base,int Rendered,int Output)
@@ -48,16 +49,21 @@ internal static class ReportService
     internal static readonly Uri? Endpoint=ReadEndpoint();
     static Uri? ReadEndpoint()
     {
-        // Only a build-time public service origin belongs here. Never ship a GitHub token.
+        // A single public origin serves validated reports and anonymous aggregate estimates.
         var origin=typeof(ReportService).Assembly.GetCustomAttributes(typeof(System.Reflection.AssemblyMetadataAttribute),false)
             .Cast<System.Reflection.AssemblyMetadataAttribute>().FirstOrDefault(a=>a.Key=="PilotReportOrigin")?.Value;
         return Uri.TryCreate(origin,UriKind.Absolute,out var url)&&url.Scheme=="https"&&url.UserInfo==""&&url.PathAndQuery=="/"&&url.Fragment==""?url:null;
     }
-    internal static async Task Submit(BenchmarkReport sample)
+    sealed record ReportAck(int id);
+    internal static async Task<int> Submit(BenchmarkReport sample)
     {
         using var payload=new StringContent(JsonSerializer.Serialize(sample,wire),Encoding.UTF8,"application/json");
         using var result=await client.PostAsync(new Uri(Endpoint!,"v1/reports"),payload);
-        result.EnsureSuccessStatusCode();
+        if(result.StatusCode!=System.Net.HttpStatusCode.Created&&result.StatusCode!=System.Net.HttpStatusCode.OK)
+            throw new InvalidDataException();
+        var acknowledgement=JsonSerializer.Deserialize<ReportAck>(await result.Content.ReadAsStringAsync());
+        if(acknowledgement is not {id:>0})throw new InvalidDataException();
+        return acknowledgement.id;
     }
     internal static async Task<CommunityEstimate[]> Read()
     {
@@ -75,6 +81,7 @@ public partial class MainWindow
     static string R(string id,params object[] args)=>Ui.Get("Reports."+id,args);
     void InitReports()
     {
+        BrowseReportsButton.Visibility=ShowIf(ReportService.Endpoint!=null);
         if(ReportService.Endpoint==null||Testing.Scratch!=null)return;
         Loaded+=async(_,_)=>{
             try{community=await ReportService.Read();RenderPerformance();}
@@ -84,6 +91,14 @@ public partial class MainWindow
     ReportProfile? MatchProfile(int w,int h,int passes,int factor)
     {
         if(game==null)return null;
+        if(IsRadeon)
+        {
+            if(!RadeonEligible)return null;
+            int options=(ClassicMode.IsChecked==true?1:0)|(SilverModel.IsChecked==true?2:0)|
+                (game.X64?256:0)|(game.XboxPackage!=null?512:0);
+            return ReportProfile.Create(game,CardName,hardware,Engine.Amd,SelectedApi,w,h,passes,
+                (int)Scale.Value,(int)Strength.Value,options,factor,0);
+        }
         int flags=(Dlss.IsChecked==true?1:0)|(plan?.S.NativeFg==true||NativeFg.IsChecked==true?2:0)|
             (hsfFactors?4:0)|(FrameWarp.IsChecked==true?8:0)|(UseBridge.IsChecked==true?16:0)|
             (PreSr.IsChecked==true&&Current==Engine.OptiScaler?32:0)|(Hdr.IsChecked==true?64:0)|
@@ -109,14 +124,21 @@ public partial class MainWindow
         try{Local.Save(dialog.FileName,JsonSerializer.Serialize(report,Local.Json));}
         catch(Exception){UploadStatus.Text=P("WriteError");}
     }
+    void BrowseReports(object sender,RoutedEventArgs e)
+    {
+        if(ReportService.Endpoint==null)return;
+        try{Process.Start(new ProcessStartInfo(ReportService.Endpoint.AbsoluteUri){UseShellExecute=true});}
+        catch(Exception ex){Error(ex);}
+    }
     async void UploadRun(object sender,RoutedEventArgs e)
     {
         if(uploading||pending is not {} report||ReportService.Endpoint==null)return;
+        if(!Dialog(R("ConfirmTitle"),R("ConfirmBody")+"\n\n"+JsonSerializer.Serialize(report,Local.Json),R("Publish")))return;
         uploading=true;UploadReport.IsEnabled=false;UploadStatus.Text=R("Sending");
         try
         {
-            await ReportService.Submit(report);
-            if(ReferenceEquals(pending,report))UploadStatus.Text=R("Sent");
+            int id=await ReportService.Submit(report);
+            if(ReferenceEquals(pending,report))UploadStatus.Text=R("Sent",id);
         }
         catch(Exception)
         {

@@ -72,7 +72,7 @@ Put matching DLLs in `required files/Runtimes` and restart Pilot. For HSF Frame 
 
 Open **But Will It Run?** to estimate rendered FPS and compare NR passes. For actual measurements, [set up PresentMon](docs/PERFORMANCE.md#capture-in-game-fps) and use **Run Benchmark** or press **Ctrl+Shift+F8** in the game for each step. Return to the same scene between steps so the comparison reflects your settings.
 
-Live uploads are off in the current build. After a complete in-game benchmark, **Save report** exports anonymous JSON. **Upload to Pilot GitHub** sends it only when clicked and when a service is configured. Reports help estimate FPS for matching systems. [See what’s shared](docs/PERFORMANCE.md#community-benchmarks).
+After a complete in-game benchmark, choose **Export to Pilot Benchmarks** to review and publish your results, or **Save report** to keep a local JSON file. [Pilot Benchmarks](https://dlss5-pilot-benchmarks.choicebatch16.chatgpt.site) accepts saved reports and lets you compare runs by game, engine and graphics API. **But Will It Run?** uses median FPS from at least three distinct matching runs. [See what’s shared](docs/PERFORMANCE.md#community-benchmarks).
 
 ## Restore or switch engines
 

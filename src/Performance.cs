@@ -42,7 +42,7 @@ internal record Hardware(string Cpu,int Threads,double Total,double Free)
 
 internal record Probe(double CpuMs,double RamGBs,double GpuGBs,double RelativeCost)
 {
-    public static Probe Run(string gpu)
+    public static Probe Run(string gpu,bool radeon=false)
     {
         const int size=16<<20;
         byte[] a=new byte[size],b=new byte[size];
@@ -58,6 +58,7 @@ internal record Probe(double CpuMs,double RamGBs,double GpuGBs,double RelativeCo
         GC.KeepAlive(sum);
         try
         {
+            if(radeon)return new(cpu,ram,RadeonCopy.Measure(gpu),1);
             var (speed,ratio)=CudaCopy.Measure(gpu);
             return new(cpu,ram,speed,ratio);
         }

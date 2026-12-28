@@ -208,8 +208,9 @@ static class Install
             else if(!f.EndsWith(".ini",StringComparison.OrdinalIgnoreCase)&&!f.EndsWith(".cfg",StringComparison.OrdinalIgnoreCase)&&Local.Hash(f)!=a.Sha)
                 missing.Add("Changed  "+a.File);
         }
-        foreach(var prefix in new[]{"","host64/","MFGUnlock-Helper64/","HSF_streamline/"})
-        foreach(var n in new[]{"OptiScaler.log","ReShade.log","dlss5-feed.log","dlss5-feed-host.log","deep-fried-chicken.log","deep-fried-chicken-hooks.log","dfc-helper64-core.log","dfc-universal-feed.log","dlss5-bridge.log","MFGAdaUnlock.log","MFGUnlock-Core.log","MFGUnlock32.log","HSF.log","stuffed-turkey.log","stuffed-turkey-host64.log"})
+        bool amd=r.Choice?.Engine==Engine.Amd;
+        foreach(var prefix in amd?new[]{""}:new[]{"","host64/","MFGUnlock-Helper64/","HSF_streamline/"})
+        foreach(var n in amd?new[]{"ReShade.log","dlssnr-amd.log"}:new[]{"OptiScaler.log","ReShade.log","dlss5-feed.log","dlss5-feed-host.log","deep-fried-chicken.log","deep-fried-chicken-hooks.log","dfc-helper64-core.log","dfc-universal-feed.log","dlss5-bridge.log","MFGAdaUnlock.log","MFGUnlock-Core.log","MFGUnlock32.log","HSF.log","stuffed-turkey.log","stuffed-turkey-host64.log"})
         {
             string path=Local.In(dir,prefix+n);
             if(!File.Exists(path)||File.GetLastWriteTimeUtc(path)<r.Created.AddSeconds(-2))continue;

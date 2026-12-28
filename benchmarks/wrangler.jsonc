@@ -1,9 +1,0 @@
-{
-  "name": "dlss5-pilot-reports",
-  "main": "worker.mjs",
-  "compatibility_date": "2026-01-01",
-  "observability": { "enabled": false },
-  "ratelimits": [
-    { "name": "SUBMISSIONS", "namespace_id": "1001", "simple": { "limit": 6, "period": 60 } }
-  ]
-}

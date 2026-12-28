@@ -1,3 +1,5 @@
+using System.Windows;
+
 namespace Dlss5Pilot;
 
 static partial class Testing
@@ -10,9 +12,57 @@ static partial class Testing
             Assert(p.CanInstall&&p.Files.Single(f=>f.Target==Library.NR).Hash==
                 (series==50?Library.OfficialNR:Library.CompatNR),"runtime "+series);
         }
-        var amdWindow=new RadeonWindow(new GpuDevice("AMD Radeon RX 9070 XT",true,4),null);
-        Assert(amdWindow.Title.Contains("DLSSNR-AMD")&&amdWindow.FindName("Paid16")==null,"separate AMD UI");
-        amdWindow.Close();
+        var gpu=new GpuDevice("AMD Radeon RX 9070 XT",true,4);
+        var amd=new MainWindow(gpu);
+        Assert(amd.RadeonModes.Visibility==Visibility.Visible&&amd.RadeonOptions.Visibility==Visibility.Visible&&
+            amd.GeForceEngines.Visibility==Visibility.Collapsed&&amd.GenCard.Visibility==Visibility.Collapsed&&
+            amd.NativeBox.Visibility==Visibility.Collapsed&&amd.PreSr.Visibility==Visibility.Collapsed&&
+            amd.ApiBox.Items.Count==6&&amd.GpuValue.Text==gpu.Name,"Radeon-only controls");
+        amd.ShowGame(blocked);
+        Assert(!amd.Submit.IsEnabled&&!amd.BenchButton.IsEnabled&&!amd.CalibrateButton.IsEnabled,"AMD protected game");
+        amd.ShowGame(old with {Api=Api.DX12});
+        Assert(!amd.Submit.IsEnabled&&amd.ApiBox.SelectedIndex==0,"AMD x86 DX12");
+        amd.ShowGame(game);
+        Assert(amd.Submit.IsEnabled&&amd.BenchButton.IsEnabled&&amd.CalibrateButton.IsEnabled&&
+            amd.SharePanel.Visibility==Visibility.Collapsed&&amd.RenoMode.IsChecked==true&&amd.SmallModel.IsChecked==true,"AMD initial profile");
+        amd.StartGuide();
+        for(int i=0;i<20;i++)
+        {
+            Assert(amd.Guide.Visibility==Visibility.Visible&&amd.GuideCopy.Text.Length>0&&
+                !Regex.IsMatch(amd.GuideCopy.Text,"NVIDIA|OptiScaler|HSF|GeForce|Lecram"),"AMD tour "+i);
+            amd.NextGuide(amd,new RoutedEventArgs());
+        }
+        Assert(amd.Guide.Visibility==Visibility.Collapsed,"AMD tour completion");
+        amd.BaseRate.Value=100;amd.MeasuredCost.Value=2.5;
+        Assert(amd.AverageValue.Text==Ui.Get("Performance.Fps",80),"AMD FPS override");
+        amd.Preset.SelectedIndex=1;
+        Assert(amd.Scale.Value==75&&amd.Strength.Value==80&&amd.MeasuredCost.Value==0,"AMD balanced");
+        amd.Preset.SelectedIndex=2;
+        amd.Passes.SelectedIndex=1;
+        Assert(amd.Preset.SelectedIndex==3&&amd.CostDetail.Text.StartsWith("2"),"AMD custom two passes");
+        amd.Preset.SelectedIndex=2;
+        Assert(amd.AcceptReading(CaptureStep.Baseline,100)==CaptureCue.Next&&amd.AcceptReading(CaptureStep.Engine,73)==CaptureCue.Saved&&
+            amd.AverageValue.Text==Ui.Get("Performance.Fps",73)&&amd.SharePanel.Visibility==Visibility.Visible,"AMD local benchmark");
+        var legacy=Calibration.Identity(game,Engine.Amd,Api.DX12,gpu.Name,2560,1440,Radeon.Release);
+        Assert(Calibration.Read(legacy).Samples.Single().Generation=="1","AMD prior calibration compatibility");
+        amd.ClassicMode.IsChecked=true;
+        Assert(amd.SharePanel.Visibility==Visibility.Collapsed&&amd.ClearProfile.IsEnabled==false,"AMD style isolation");
+        amd.RenoMode.IsChecked=true;amd.SilverModel.IsChecked=true;
+        Assert(!amd.ClearProfile.IsEnabled,"AMD model isolation");
+        amd.SmallModel.IsChecked=true;amd.RadeonFactor.SelectedIndex=1;
+        Assert(amd.ClearProfile.IsEnabled&&amd.SampleOutputBox.Visibility==Visibility.Visible&&
+            amd.AcceptReading(CaptureStep.Baseline,100)==CaptureCue.Next&&amd.AcceptReading(CaptureStep.Engine,73)==CaptureCue.Next&&
+            amd.AcceptReading(CaptureStep.Output,137)==CaptureCue.Saved&&amd.OutputValue.Text==Ui.Get("Performance.Fps",137),"AMD measured output");
+        amd.Close();
+        var geForce=new MainWindow();
+        Assert(geForce.RadeonModes.Visibility==Visibility.Collapsed&&geForce.RadeonOptions.Visibility==Visibility.Collapsed&&
+            geForce.RadeonPassLabel.Visibility==Visibility.Collapsed,"Radeon controls hidden on GeForce");
+        geForce.Close();
+        var tuning=new RadeonTuning(false,true,2,75,80);
+        var ini=tuning.Configure("[Network]\nModel = CC_SMALL_FP8\n[RenoDX]\nEnabled = 1\n[DlssNr]\nWorkingScale=1.000");
+        Assert(ini.Contains("Enabled=0")&&ini.Contains("Model=CC_SILVER_AARDWOLD")&&ini.Contains("NRPasses=2")&&
+            ini.Contains("NRIntensity=0.8")&&ini.Contains("NRResolutionScale=0.75")&&ini.Contains("WorkingScale=0.75")&&
+            !ini.Contains("CC_SMALL_FP8"),"AMD configuration");
         Assert(GpuDevice.Family(@"PCI\VEN_1002&DEV_7550")==4&&GpuDevice.Family(@"PCI\VEN_1002&DEV_744C")==3&&
             GpuDevice.Family(@"PCI\VEN_1002&DEV_73BF")==0&&GpuDevice.Family(@"PCI\VEN_10DE&DEV_7550")==0,"AMD detection");
         Assert(!Radeon.Supported(blocked,Api.DX12,4)&&!Radeon.Supported(old,Api.DX12,4)&&
@@ -46,7 +96,7 @@ static partial class Testing
             foreach(var api in new[]{Api.DX9,Api.DX10,Api.DX11,Api.DX12,Api.Vulkan})
             {
                 if(!Radeon.Supported(fixture,api,4))continue;
-                var assets=Plan.RadeonFiles(archive,x64,api,x64?4:3).ToList();
+                var assets=Plan.RadeonFiles(archive,x64,api,x64?4:3,tuning).ToList();
                 var targets=assets.Select(a=>a.Target).ToHashSet(StringComparer.OrdinalIgnoreCase);
                 Assert(targets.Count==assets.Count&&targets.Contains("dlssnr_amd.addon"+(x64?"64":"32"))&&
                     targets.Contains("ReShade.ini")&&targets.Contains("ReShadePreset.ini")&&
@@ -56,9 +106,16 @@ static partial class Testing
                 if(api==Api.DX11)
                 {
                     // Exercise receipts and rollback without executing an add-on or importing any model weights.
-                    var p=new Plan(settings with {Game=fixture,Api=api,Engine=Engine.Amd,Series=0},null){Files=assets};
+                    var p=new Plan(settings with {Game=fixture,Api=api,Engine=Engine.Amd,Series=0,RadeonSetup=tuning},null){Files=assets};
                     var receipt=Install.Apply(p);
-                    Assert(receipt.Complete&&receipt.Engine=="DLSSNR-AMD"&&!p.CanExport,"AMD receipt");
+                    Assert(receipt.Complete&&receipt.Engine=="DLSSNR-AMD"&&!p.CanExport&&
+                        Install.Read(fixture.Exe)?.Choice?.RadeonSetup==tuning,"AMD receipt");
+                    var window=new MainWindow(gpu);
+                    window.ShowGame(fixture);
+                    Assert(!window.EngineCard.IsEnabled&&!window.Networks.IsEnabled&&window.SilverModel.IsChecked==true&&
+                        window.ClassicMode.IsChecked==true&&window.Passes.SelectedIndex==1&&window.Scale.Value==75&&
+                        window.Restore.Visibility==Visibility.Visible&&window.RadeonFactor.IsEnabled,"Radeon receipt selection");
+                    window.Close();
                     Install.Restore(fixture.Exe);
                     Assert(Install.Read(fixture.Exe)==null&&!File.Exists(Path.Combine(fixture.Folder,"dxgi.dll")),"AMD restore");
                 }

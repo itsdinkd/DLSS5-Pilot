@@ -159,7 +159,7 @@
       <Canvas Width="40" Height="40"><Path Data="M2 29 L14 7 H21 L9 29 Z" Fill="#7CE7C0"/><Path Data="M12 29 L24 7 H31 L19 29 Z" Fill="#7CE7C0"/><Path Data="M22 29 L34 7 H39 L27 29 Z" Fill="#4E8396"/><Path Data="M9 33 H27" Stroke="#ADEADA" StrokeThickness="2"/></Canvas>
      </Viewbox>
      <TextBlock FontSize="22" FontWeight="SemiBold" Text="{local:Label Interface.DLSS5Pilot}"/>
-     <Border Background="#23303D" CornerRadius="5" Margin="11,3,0,0" Padding="7,3"><TextBlock FontSize="11" Foreground="#B7C8D9" Text="1.5.0"/></Border>
+     <Border Background="#23303D" CornerRadius="5" Margin="11,3,0,0" Padding="7,3"><TextBlock FontSize="11" Foreground="#B7C8D9" Text="1.5.1"/></Border>
     </StackPanel>
    </DockPanel>
   </Border>
@@ -181,13 +181,27 @@
     <Grid>
      <Grid.ColumnDefinitions><ColumnDefinition Width="1.75*"/><ColumnDefinition Width="16"/><ColumnDefinition Width="1*"/></Grid.ColumnDefinitions>
      <StackPanel x:Name="Choices">
-      <Border Style="{StaticResource card}">
+      <Border x:Name="EngineCard" Style="{StaticResource card}">
        <StackPanel>
         <DockPanel Margin="0,0,0,13">
          <TextBlock DockPanel.Dock="Right" Style="{StaticResource muted}" Text="{local:Label Interface.SelectOne}" />
-         <TextBlock Style="{StaticResource h}" Text="{local:Label Interface.RenderingEngine}"/>
+         <TextBlock x:Name="EngineHeading" Style="{StaticResource h}" Text="{local:Label Interface.RenderingEngine}"/>
         </DockPanel>
-        <Grid>
+        <Grid x:Name="RadeonModes" Visibility="Collapsed">
+         <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="9"/><ColumnDefinition/><ColumnDefinition Width="9"/><ColumnDefinition/></Grid.ColumnDefinitions>
+         <RadioButton x:Name="RenoMode" GroupName="radeon" Checked="Changed" IsChecked="True">
+          <StackPanel><TextBlock FontWeight="SemiBold" Text="{local:Label Radeon.Reno}"/><TextBlock Style="{StaticResource muted}" Text="{local:Label Radeon.RenoSub}" Margin="0,3,0,0"/></StackPanel>
+         </RadioButton>
+         <RadioButton Grid.Column="2" x:Name="ClassicMode" GroupName="radeon" Checked="Changed">
+          <StackPanel><TextBlock FontWeight="SemiBold" Text="{local:Label Radeon.Classic}"/><TextBlock Style="{StaticResource muted}" Text="{local:Label Radeon.ClassicSub}" Margin="0,3,0,0"/></StackPanel>
+         </RadioButton>
+         <StackPanel Grid.Column="4" Margin="7,0,0,0" VerticalAlignment="Center">
+          <TextBlock x:Name="RadeonBadge" Style="{StaticResource muted}" FontSize="12"/>
+          <Button Click="JumpToGuide" HorizontalAlignment="Left" Style="{StaticResource link}" Margin="0,4,0,0" Content="{local:Label EngineGuide.Jump}"/>
+          <Button Click="JumpToPerformance" HorizontalAlignment="Left" Style="{StaticResource link}" Content="{local:Label Performance.Title}"/>
+         </StackPanel>
+        </Grid>
+        <Grid x:Name="GeForceEngines">
          <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="9"/><ColumnDefinition/><ColumnDefinition Width="9"/><ColumnDefinition/></Grid.ColumnDefinitions>
          <Grid.RowDefinitions><RowDefinition/><RowDefinition Height="14"/><RowDefinition/><RowDefinition Height="14"/><RowDefinition/></Grid.RowDefinitions>
          <RadioButton x:Name="F5" GroupName="eng" Checked="Changed" IsChecked="True">
@@ -224,9 +238,9 @@
          <Border Height="1" Background="{StaticResource Line}" Margin="0,16,0,13"/>
          <DockPanel>
           <ComboBox DockPanel.Dock="Right" Width="190" x:Name="Preset" SelectionChanged="OnPreset"/>
-          <TextBlock FontWeight="SemiBold" Text="{local:Label Interface.OptiScalerProfile}"/>
+          <TextBlock x:Name="PresetTitle" FontWeight="SemiBold" Text="{local:Label Interface.OptiScalerProfile}"/>
          </DockPanel>
-         <Grid Margin="0,12,0,9">
+         <Grid x:Name="ModelSliders" Margin="0,12,0,9">
           <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="26"/><ColumnDefinition/></Grid.ColumnDefinitions>
           <StackPanel>
            <DockPanel><TextBlock x:Name="StrengthText" DockPanel.Dock="Right" Foreground="{StaticResource Accent}"/><TextBlock Style="{StaticResource muted}" Text="{local:Label Interface.NeuralStrength}"/></DockPanel>
@@ -239,6 +253,7 @@
          </Grid>
          <DockPanel>
           <ComboBox x:Name="Passes" DockPanel.Dock="Right" Width="110" SelectionChanged="OnTune"/>
+          <TextBlock x:Name="RadeonPassLabel" Text="{local:Label Radeon.Passes}" FontWeight="SemiBold" Visibility="Collapsed"/>
           <CheckBox x:Name="PreSr" IsChecked="True" Click="OnTune" Content="{local:Label Interface.RunBeforeSuperResolution}"/>
          </DockPanel>
         </StackPanel>
@@ -254,6 +269,30 @@
          <CheckBox x:Name="UseBridge" Click="Changed" Margin="0,12,0,0" Content="{local:Label Interface.UseDLSS5BridgeInstead}" ToolTip="{local:Label Interface.OptionalFallbackIfLecramDoes}"/>
          <CheckBox x:Name="Hdr" Click="ChooseHdr" Margin="0,12,0,0" Content="{local:Label Interface.IncludeAGameSpecificRenoDX}"/>
         </StackPanel>
+       </StackPanel>
+      </Border>
+      <Border x:Name="RadeonOptions" Style="{StaticResource card}" Margin="0,13,0,0" Visibility="Collapsed">
+       <StackPanel>
+        <DockPanel>
+         <TextBlock DockPanel.Dock="Right" Style="{StaticResource muted}" Text="{local:Label Radeon.Feeder}"/>
+         <TextBlock Style="{StaticResource h}" Text="{local:Label Radeon.Network}"/>
+        </DockPanel>
+        <TextBlock Style="{StaticResource muted}" Margin="0,8,0,12" Text="{local:Label Radeon.NetworkHint}"/>
+        <Grid x:Name="Networks">
+         <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="10"/><ColumnDefinition/></Grid.ColumnDefinitions>
+         <RadioButton x:Name="SmallModel" GroupName="model" Checked="Changed" IsChecked="True">
+          <StackPanel><TextBlock FontWeight="SemiBold" Text="{local:Label Radeon.Small}"/><TextBlock Style="{StaticResource muted}" Text="{local:Label Radeon.SmallSub}" Margin="0,3,0,0"/></StackPanel>
+         </RadioButton>
+         <RadioButton x:Name="SilverModel" Grid.Column="2" GroupName="model" Checked="Changed">
+          <StackPanel><TextBlock FontWeight="SemiBold" Text="{local:Label Radeon.Silver}"/><TextBlock Style="{StaticResource muted}" Text="{local:Label Radeon.SilverSub}" Margin="0,3,0,0"/></StackPanel>
+         </RadioButton>
+        </Grid>
+        <Border Height="1" Background="{StaticResource Line}" Margin="0,15,0,12"/>
+        <DockPanel>
+         <ComboBox DockPanel.Dock="Right" Width="140" x:Name="RadeonFactor" SelectionChanged="Changed"/>
+         <TextBlock Text="{local:Label Radeon.Factor}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+        </DockPanel>
+        <TextBlock Style="{StaticResource muted}" Margin="0,7,0,0" Text="{local:Label Radeon.FactorHint}"/>
        </StackPanel>
       </Border>
       <Border x:Name="GenCard" Style="{StaticResource card}" Margin="0,13,0,0">
@@ -371,7 +410,7 @@
        <TextBlock Text="{local:Label Performance.Title}" Style="{StaticResource h}"/>
        <TextBlock Text="{Binding Text, ElementName=HelpEngine}" Margin="12,0" Foreground="{StaticResource Accent}" TextWrapping="Wrap"/>
       </DockPanel>
-      <TextBlock Style="{StaticResource muted}" Text="{local:Label Performance.Intro}" Margin="0,6,0,12"/>
+      <TextBlock x:Name="PerfIntro" Style="{StaticResource muted}" Text="{local:Label Performance.Intro}" Margin="0,6,0,12"/>
       <Grid>
        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="175"/><ColumnDefinition Width="135"/></Grid.ColumnDefinitions>
        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="5"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
@@ -470,6 +509,7 @@
           <TextBlock Text="{local:Label Reports.Help}" Style="{StaticResource muted}" TextWrapping="Wrap"/>
           <WrapPanel Margin="0,6,0,0">
            <Button x:Name="UploadReport" Content="{local:Label Reports.Upload}" Click="UploadRun"/>
+           <Button x:Name="BrowseReportsButton" Content="{local:Label Reports.Browse}" Style="{StaticResource link}" Click="BrowseReports" Margin="0,0,12,0"/>
            <Button x:Name="ExportReport" Content="{local:Label Reports.Export}" Style="{StaticResource link}" Click="ExportRun"/>
           </WrapPanel>
           <TextBlock x:Name="UploadStatus" Foreground="#FFC687" TextWrapping="Wrap"/>
@@ -521,7 +561,7 @@
         <Slider x:Name="MeasuredCost" Minimum="0" Maximum="50" TickFrequency="0.1" IsSnapToTickEnabled="True" Margin="0,5,0,8"/>
         <TextBlock Text="{local:Label Performance.Calibrate}" Style="{StaticResource muted}"/>
        </StackPanel>
-       <TextBlock Text="{local:Label Performance.Limits}" Style="{StaticResource muted}" Margin="0,5,0,0"/>
+       <TextBlock x:Name="PerfLimits" Text="{local:Label Performance.Limits}" Style="{StaticResource muted}" Margin="0,5,0,0"/>
       </StackPanel>
      </StackPanel>
     </Border>
@@ -568,7 +608,7 @@
    <StackPanel>
     <TextBlock Text="{local:Label Welcome.WelcomeToDLSS5Pilot}" FontSize="23" FontWeight="SemiBold"/>
     <TextBlock Text="{local:Label Welcome.WouldYouLikeAQuick}" Margin="0,12,0,6" Foreground="{StaticResource Accent}" FontSize="16"/>
-    <TextBlock Text="{local:Label Welcome.LearnHowToChooseA}"
+    <TextBlock x:Name="WelcomeDetail" Text="{local:Label Welcome.LearnHowToChooseA}"
                Style="{StaticResource muted}" TextWrapping="Wrap" LineHeight="20"/>
     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,24,0,0">
      <Button Content="{local:Label Welcome.NoThanks}" Click="DismissWelcome" Padding="18,9"/>

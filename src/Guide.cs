@@ -17,22 +17,22 @@ public partial class MainWindow
     }
     void InitExtras()
     {
-        Editor.IsEnabled=series>0;
+        Editor.IsEnabled=IsRadeon||SupportedGpu;
         ApiBox.ItemContainerGenerator.StatusChanged+=(_,_)=>FilterApis();
         Factor.ItemContainerGenerator.StatusChanged+=(_,_)=>DisableItems(Factor,i=>!(hsfFactors&&i==0&&series==40));
         Loaded+=(_,_)=>{
-            var gpu=GpuDevice.Current.Name;
+            var gpu=radeon?.Name??GpuDevice.Current.Name;
             series=Series(gpu);GpuTitle.Text=gpu;GpuTitle.ToolTip=gpu;
-            Editor.IsEnabled=!busy&&series>0;
-            if(series==0)
+            Editor.IsEnabled=!busy&&(IsRadeon||SupportedGpu);
+            if(!SupportedGpu)
             {
-                GpuWarning.Text=Ui.Get("Guide.OnlyNVIDIAGeForceRTX20");
+                GpuWarning.Text=IsRadeon?A("Unsupported"):Ui.Get("Guide.OnlyNVIDIAGeForceRTX20");
                 GpuWarning.Visibility=Visibility.Visible;
             }
             RenderPlan();
             if(Ui.Problem!=null)Tell(Ui.Problem);
-            var marker=System.IO.Path.Combine(Local.State,"tour-seen.txt");
-            if(series!=0&&!File.Exists(marker)&&IsVisible&&Guide.Visibility!=Visibility.Visible)
+            var marker=TourMarker;
+            if(SupportedGpu&&!File.Exists(marker)&&IsVisible&&Guide.Visibility!=Visibility.Visible)
             {
                 ShowWelcome();
             }
@@ -57,6 +57,7 @@ public partial class MainWindow
             else if(e.Key==Key.PageUp)CardScroll.PageUp();
             e.Handled=true;};
     }
+    string TourMarker=>System.IO.Path.Combine(Local.State,IsRadeon?"radeon-tour-seen.txt":"tour-seen.txt");
     internal void ShowWelcome()
     {
         Surface.IsEnabled=false;
@@ -69,7 +70,7 @@ public partial class MainWindow
         Welcome.Visibility=Visibility.Collapsed;
         Surface.IsEnabled=true;
         AllowDrop=true;
-        try{Local.Save(System.IO.Path.Combine(Local.State,"tour-seen.txt"),"1");}
+        try{Local.Save(TourMarker,"1");}
         catch(IOException){}catch(UnauthorizedAccessException){}
         if(sender==StartTour)StartGuide();
         else Browse.Focus();
@@ -82,7 +83,7 @@ public partial class MainWindow
     void FilterApis()
     {
         var options=game?.ReportApis??[];
-        DisableItems(ApiBox,i=>options.Length==0||options.Contains((Api)i));
+        DisableItems(ApiBox,i=>(options.Length==0||options.Contains((Api)i))&&!(IsRadeon&&game?.X64==false&&i==(int)Api.DX12));
     }
     void RefreshExtras()
     {
@@ -119,7 +120,7 @@ public partial class MainWindow
         SkipTour.Content=Ui.Get("Tour.Skip");
         BackTour.Content=Ui.Get("Tour.Back");
         if(Ui.Problem!=null)Tell(Ui.Problem);
-        steps=[
+        steps=IsRadeon?RadeonTour():[
             (TargetCard,Ui.Get("Tour.GameTitle"),Ui.Get("Tour.GameBody")),
             (CompatCard,Ui.Get("Tour.CompatibilityTitle"),Ui.Get("Tour.CompatibilityBody")),
             (F5,Ui.Get("Tour.OptiScalerTitle"),Ui.Get("Tour.OptiScalerBody")),

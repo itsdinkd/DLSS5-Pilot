@@ -197,7 +197,7 @@ sealed class Ini(string template="")
 
 record Settings(Game Game, Engine Engine, Api Api, bool NativeDlss, bool NativeFg, bool AddFg,
     bool Mfg, int Multiplier, int Strength, int Scale,int Passes,bool Before,bool Hdr=false,string? HdrFile=null,bool Bridge=false,
-    bool Hsf=false, bool FrameWarp=false, string? WarpFile=null,int Series=40,int TurkeyStage=2)
+    bool Hsf=false, bool FrameWarp=false, string? WarpFile=null,int Series=40,int TurkeyStage=2,RadeonTuning? RadeonSetup=null)
 {
     public bool Paid => Engine is Engine.Paid15 or Engine.Paid16;
     public bool InjectFg => (!NativeFg || UseHsf) && (AddFg||Mfg);

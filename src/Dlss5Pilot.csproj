@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
+    <ApplicationIcon>../tools/dlss5-pilot.ico</ApplicationIcon>
     <TargetFramework>net10.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
     <Nullable>enable</Nullable>
@@ -15,7 +16,8 @@
     <Product>DLSS5 Pilot</Product>
     <RootNamespace>Dlss5Pilot</RootNamespace>
     <EnableDefaultApplicationDefinition>false</EnableDefaultApplicationDefinition>
-    <Version>1.5.0</Version>
+    <Version>1.5.1</Version>
+    <PilotReportOrigin Condition="'$(PilotReportOrigin)' == ''">https://dlss5-pilot-benchmarks.choicebatch16.chatgpt.site/</PilotReportOrigin>
   </PropertyGroup>
   <ItemGroup>
     <EmbeddedResource Include="../data/benchmark-games.json" LogicalName="Pilot.games.json" />

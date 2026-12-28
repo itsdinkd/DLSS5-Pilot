@@ -47,6 +47,29 @@ internal record GpuDevice(string Name,bool Amd=false,int Rdna=0)
     }
 }
 
+internal record RadeonTuning(bool Reno=true,bool Silver=false,int Passes=1,int Scale=100,int Strength=100)
+{
+    // The original AMD window used RenoDX, Small, one full-resolution pass.
+    internal string Profile=>this==new RadeonTuning()?Radeon.Release:
+        $"{Radeon.Release}|{Reno}|{Silver}|{Passes}|{Scale}|{Strength}";
+
+    internal string Configure(string template)
+    {
+        if(Passes is <1 or >3 || Scale is <33 or >100 || Strength is <0 or >100)
+            throw new InvalidDataException(Ui.Get("Radeon.Invalid"));
+        var ini=new Ini(template);
+        ini.Set("Network","Model",Path.GetFileNameWithoutExtension(Silver?Radeon.Silver:Radeon.Small));
+        ini.Set("RenoDX","Enabled",Reno?1:0);
+        ini.Set("RenoDX","NRPasses",Passes);
+        ini.Set("RenoDX","NRResolutionScale",Scale/100m);
+        ini.Set("RenoDX","NRIntensity",Strength/100m);
+        ini.Set("DlssNr","Passes",Passes);
+        ini.Set("DlssNr","WorkingScale",Scale/100m);
+        ini.Set("DlssNr","Intensity",Strength/100m);
+        return ini.ToString();
+    }
+}
+
 internal static class Radeon
 {
     internal const string Release="0.1.2m1";
@@ -135,13 +158,13 @@ internal static class Radeon
 
 partial class Plan
 {
-    internal static Plan ForRadeon(Game game,Api api,int family)
+    internal static Plan ForRadeon(Game game,Api api,int family,RadeonTuning tuning)
     {
-        var plan=new Plan(new(game,Engine.Amd,api,false,false,false,false,2,0,100,1,false,Series:0),null);
+        var plan=new Plan(new(game,Engine.Amd,api,false,false,false,false,2,tuning.Strength,tuning.Scale,tuning.Passes,false,Series:0,RadeonSetup:tuning),null);
         if(!Radeon.Supported(game,api,family)||Install.Read(game.Exe)!=null)
             throw new IOException(Ui.Get("Radeon.Unsupported"));
         using var zip=Radeon.Open(game.X64);
-        foreach(var a in RadeonFiles(zip,game.X64,api,family))plan.Add(a);
+        foreach(var a in RadeonFiles(zip,game.X64,api,family,tuning))plan.Add(a);
         foreach(var name in new[]{Radeon.Small,Radeon.Silver})
         {
             string path=Local.In(Radeon.Root,name);
@@ -149,12 +172,14 @@ partial class Plan
             plan.Add(new("dlssnr-amd/"+name,Path.GetRelativePath(Local.Lib,path),Radeon.ModelHash(name),new FileInfo(path).Length));
         }
         plan.Instructions=Ui.Get("Radeon.Play");
-        plan.Modules.Add("DLSSNR-AMD "+Radeon.Release);
+        plan.Modules.Add(Ui.Get("Radeon.Engine",Radeon.Release,Ui.Get(tuning.Reno?"Radeon.Reno":"Radeon.Classic")));
+        plan.Modules.Add(Ui.Get(tuning.Silver?"Radeon.Silver":"Radeon.Small"));
+        plan.Modules.Add(Ui.Get("Radeon.Tuning",Ui.Get(tuning.Passes==1?"MainWindow.1Pass":"MainWindow."+tuning.Passes+"Passes"),tuning.Scale,tuning.Strength));
         plan.CheckConflicts();
         return plan;
     }
 
-    internal static IEnumerable<Asset> RadeonFiles(ZipArchive zip,bool x64,Api api,int family)
+    internal static IEnumerable<Asset> RadeonFiles(ZipArchive zip,bool x64,Api api,int family,RadeonTuning? tuning=null)
     {
         bool layer=api is Api.DX9 or Api.Vulkan;
         string bits=x64?"64":"32";
@@ -196,8 +221,7 @@ partial class Plan
             yield return new(target,Path.GetRelativePath(Local.Lib,file),hash,e.Length);
         }
         using var reader=new StreamReader(zip.GetEntry("ini/dlssnr-amd-addon.ini")!.Open());
-        var ini=Regex.Replace(reader.ReadToEnd(),@"(?m)^Model = [^\r\n]+","Model = CC_SMALL_FP8");
-        ini=Regex.Replace(ini,@"(?ms)(^\[RenoDX\][^\[]*?^Enabled = )0","${1}1");
+        var ini=(tuning??new()).Configure(reader.ReadToEnd());
         yield return Asset.Text("dlssnr-amd.ini",ini);
         yield return Asset.Text("dlssnr-amd/dlssnr-amd.default.ini",ini);
     }

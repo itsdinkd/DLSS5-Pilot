@@ -1,39 +1,52 @@
 import assert from 'node:assert/strict'
-import worker,{sanitize,parseIssue,summarize} from './worker.mjs'
+import {readFileSync} from 'node:fs'
+import {DatabaseSync} from 'node:sqlite'
+import {api} from './api.mjs'
+import {sanitize,describe,gamesById} from './schema.mjs'
+
+const games=JSON.parse(readFileSync(new URL('../data/benchmark-games.json',import.meta.url)))
+assert.deepEqual(new Set(Object.keys(gamesById)),new Set(Object.values(games)))
+const sql=new DatabaseSync(':memory:')
+sql.exec(readFileSync(new URL('./schema.sql',import.meta.url),'utf8'))
+const db={
+  prepare(s){
+    const stmt=sql.prepare(s)
+    let args=[]
+    return {bind(...params){args=params;return this},first:()=>stmt.get(...args),all:()=>({results:stmt.all(...args)})}
+  },
+  batch(stmts){return stmts.map(s=>s.all())}
+}
 const sample={Profile:{Game:'subnautica2_win64_shipping-dx12',Gpu:'RTX4090',Cpu:'Ryzen7',Threads:16,Ram:32,
- Engine:1,Api:4,Width:2560,Height:1440,Passes:1,Scale:100,Strength:0,Flags:257,Factor:1,Stage:0},Base:100,Rendered:60,Output:0}
+ Engine:1,Api:4,Width:2560,Height:1440,Passes:1,Scale:100,Strength:0,Flags:257,Factor:1,Stage:0,OS:11},Base:100,Rendered:60,Output:0}
+const legacy=structuredClone(sample)
+delete legacy.Profile.OS
+assert.equal(sanitize(legacy).Profile.OS,0)
 assert.deepEqual(sanitize(sample),sample)
-for (const bad of [{Name:'user'},{Cpu:'private string'},{Game:'C:/Users/test'},{Gpu:'RTX4090\nprivate'},{Api:99},{Width:[2560]}])
-  assert.equal(sanitize({...sample,Profile:{...sample.Profile,...bad}}),null)
-assert.equal(sanitize({...sample,IP:'address'}),null)
-assert.equal(sanitize({...sample,Output:1}),null)
-const env={PILOT_GITHUB_TOKEN:'fixture',PILOT_AUTHOR:'pilot-test',SUBMISSIONS:{limit:async()=>({success:true})}}
-const issues=[]
-globalThis.fetch=async(url,init)=>{
-  assert.ok(url.startsWith('https://api.github.com/repos/itsdinkd/DLSS5-Pilot/issues'))
-  assert.equal(init.headers.Authorization,'Bearer fixture')
-  if(init.method==='GET')return Response.json([])
-  const data=JSON.parse(init.body)
-  assert.ok(data.title.includes("ShortFuse · DX12 · RTX4090"))
-  assert.deepEqual(data.labels,['Benchmark Report'])
-  assert.ok(!init.body.includes('private')&&!JSON.stringify(init.headers).includes('private'))
-  const issue={...data,state:'open',user:{login:'pilot-test'},labels:[{name:'Benchmark Report'}]}
-  issues.push(issue)
-  return Response.json(issue)
+assert.match(describe(sample),/Subnautica 2 \| ShortFuse \| DX12 \| Windows 11 \| 64-bit/)
+const post=(data)=>api(new Request('https://example.test/v1/reports',{method:'POST',headers:{'content-type':'application/json','x-forwarded-for':'private'},body:JSON.stringify(data)}),db)
+const get=async path=>(await api(new Request('https://example.test/v1/'+path),db)).json()
+for(const bad of [{Name:'user'},{Cpu:'private string'},{Game:'C:/Users/test'},{Game:['subnautica2_win64_shipping-dx12']},{Gpu:'RTX4090\nprivate'},{Api:99},{Width:[2560]},{OS:12},{Engine:8}])
+  assert.equal((await post({...sample,Profile:{...sample.Profile,...bad}})).status,400)
+for(const bad of [{IP:'address'},{Output:1},{Profile:null}] )assert.equal((await post({...sample,...bad})).status,400)
+assert.equal((await post('x'.repeat(1025))).status,413)
+assert.equal((await post(sample)).status,201)
+assert.equal((await post(sample)).status,200)
+assert.equal((await get('reports')).total,1)
+assert.deepEqual((await get('reports/1')).report,sample)
+for(const Rendered of [61,120,65]){
+  if(Rendered===120)assert.deepEqual(await get('estimates'),[])
+  assert.equal((await post({...sample,Rendered})).status,201)
 }
-async function post(r) {
-  const body=JSON.stringify(r)
-  return (await worker.fetch(new Request('https://example.test/v1/reports',{method:'POST',body,
-    headers:{'content-type':'application/json','content-length':String(body.length),'x-forwarded-for':'private'}}),env)).status
-}
-assert.equal(await post({...sample,Extra:'private'}),400)
-assert.equal(await post(sample),201)
-assert.equal(await post(sample),204)
-assert.equal(issues.length,1)
-assert.equal(parseIssue(issues[0],'another'),null)
-assert.equal(parseIssue({...issues[0],state:'closed'},env.PILOT_AUTHOR),null)
-assert.deepEqual(summarize([sample,sample,sample]),[])
-for(const Rendered of [61,120])assert.equal(await post({...sample,Rendered}),201)
-const feed=await worker.fetch(new Request('https://example.test/v1/estimates'),env)
-assert.deepEqual(await feed.json(),[{...sample,Rendered:61,Count:3}])
-console.log('Mock API, strict schema, privacy, duplicates, author, moderation and median checks passed.')
+assert.deepEqual(await get('estimates'),[{...sample,Rendered:63,Count:4}])
+const amd={...sample,Profile:{...sample.Profile,Game:'007firstlight-dx12',Gpu:'RX9070XT',Engine:8,Api:3,Flags:3,Strength:100,Factor:2},Output:110}
+assert.equal((await post(amd)).status,201)
+const list=await get('reports')
+assert.equal(list.total,5)
+assert.match(list.rows[0].title,/DLSSNR-AMD · Original \| DX11 \| Windows 11 \| 32-bit/)
+assert.equal((await get('reports?engine=8&game=007firstlight-dx12&api=3')).total,1)
+assert.equal((await get('reports?engine=1&api=3')).total,0)
+assert.equal((await get('reports?offset=3')).rows.length,2)
+assert.ok(!JSON.stringify(list).includes('private'))
+sql.exec('UPDATE budget SET used=30')
+assert.equal((await post({...sample,Rendered:77})).status,429)
+console.log('Passed schema, privacy, catalog, imports, duplicates, rate limit, filters, sorting, detail and median checks.')
