@@ -101,7 +101,7 @@ partial class Plan
     void PrepareWarp()
     {
         var g=S.Game;
-        string source=g.WarpPath??S.WarpFile??lib.WarpRuntime??Path.Combine(Local.Lib,WarpDll);
+        string source=g.WarpPath??S.WarpFile??(Testing.Scratch!=null?Path.Combine(Testing.Scratch,WarpDll):lib.WarpRuntime??Path.Combine(Local.Lib,WarpDll));
         if(!File.Exists(source))throw new IOException(Ui.Get("MoreEngines.ChooseYourOwnNVIDIANvngx"));
         if(!Path.GetFileName(source).Equals(WarpDll,StringComparison.OrdinalIgnoreCase)||new FileInfo(source).Length>100*1024*1024)
             throw new IOException(Ui.Get("MoreEngines.ChooseTheOriginalNVIDIANvngx"));
@@ -135,7 +135,7 @@ partial class Plan
         bool x64=S.Game.X64;
         string runtime=x64?"DLLs-SideDish/":"host64/";
         Modules.Add(Ui.Get("MoreEngines.StuffedTurkey070075"));
-        Modules.Add(Ui.Get("MoreEngines.DLSSNR310916"));
+        Modules.Add(Ui.Get(S.Series==50?"Runtime.Nvidia":"Runtime.Community"));
         var rs=ReShade(S.Api==Api.DX9?Api.Vulkan:S.Api);
         string stage=new[]{"upstream","reconstructed","before_framegen"}[S.TurkeyStage];
         rs.Set("Turkey.NR","pass1.stage",stage);

@@ -2,6 +2,8 @@
 
 [README](../README.md) · [Prerequisites](PUBLIC.md) · [Engine comparison](#choosing-an-engine) · [Frame generation](#fg-and-mfg) · [Performance](PERFORMANCE.md) · [Recovery](#verification-and-recovery)
 
+On GeForce, follow the first-run steps below. For Radeon, see [AMD setup](#amd-radeon).
+
 ## First run
 
 Use Pilot only for offline single-player games without anti-cheat. Check the game's mod rules before installing. To revisit the first-launch walkthrough, open **Tour**. Use the arrow keys to move between cards and Escape to exit.
@@ -50,6 +52,43 @@ The ShortFuse and Lecram builds supply NR. A game-specific RenoDX HDR add-on is 
 - **ShortFuse** supports presets A and B. Start with B for smoother motion or try A for more reflection detail.
 - **Turkey** writes the first-pass slider value as an experimental preference. Confirm the selection under **Home → Stuffed Turkey → Neural Rendering** on each launch.
 - **Paid Lecram** requires a [matching package](PUBLIC.md#paid-lecram). See [RTX 40 settings](#paid-lecram-and-rtx-40) for multiplier controls.
+
+## NVIDIA runtime files
+
+Pilot installs **ReShade 6.8.0 with add-on support** on NVIDIA profiles that use ReShade. It installs the files and settings required by the selected engine after you review the plan. Install only one engine at a time. Some profiles need separate engine packages, including any paid add-ons.
+
+The runtime-enabled build unpacks DLSS **310.9.16**, Streamline **2.14.16**, ReShade and the matching NR runtime on startup. The source-only build expects you to supply them. The table lists each file by its original name. Optional files depend on the features you select.
+
+| File | What it does | Where to get it if missing |
+| --- | --- | --- |
+| `nvngx_dlssnr.dll` | Neural rendering. HSF alone does not need it. | **RTX 20, 30, 40** — ShortFuse’s pinned compatibility build in the [RenoDX Discord](https://discord.com/invite/renodx). It is unsigned. **RTX 50** — the NVIDIA build in [janblade’s 310.9.16 archive](https://github.com/janblade/dlssnr-runtimes/releases/tag/310.9.16). |
+| `nvngx_dlss.dll` | DLSS Super Resolution and DLAA on profiles that supply an upscaler | [NVIDIA DLSS 310.9.16](https://github.com/NVIDIA/DLSS/tree/v310.9.16/lib/Windows_x86_64/rel) |
+| `nvngx_dlssg.dll` (Optional) | DLSS Frame Generation and Multi Frame Generation | [NVIDIA DLSS 310.9.16](https://github.com/NVIDIA/DLSS/tree/v310.9.16/lib/Windows_x86_64/rel) |
+| `nvngx_dlssd.dll` (Optional) | Ray Reconstruction. Pilot keeps this in the library and leaves the game’s copy alone. | [NVIDIA DLSS 310.9.16](https://github.com/NVIDIA/DLSS/tree/v310.9.16/lib/Windows_x86_64/rel) |
+| `sl.interposer.dll`, `sl.common.dll` (Optional) | Streamline loader and shared services | [NVIDIA Streamline 2.14.16](https://github.com/NVIDIA-RTX/Streamline/releases/tag/v2.14.16), `bin/x64` |
+| `sl.dlss.dll`, `sl.dlss_g.dll`, `sl.dlss_d.dll` (Optional) | Streamline plug-ins for Super Resolution, Frame Generation and Ray Reconstruction | [Streamline 2.14.16](https://github.com/NVIDIA-RTX/Streamline/releases/tag/v2.14.16) |
+| `sl.reflex.dll`, `sl.pcl.dll`, `NvLowLatencyVk.dll` (Optional) | Reflex latency controls, latency markers and Vulkan support | [Streamline 2.14.16](https://github.com/NVIDIA-RTX/Streamline/releases/tag/v2.14.16) |
+| `sl.deepdvc.dll`, `nvngx_deepdvc.dll`, `sl.directsr.dll`, `sl.nis.dll`, `sl.nvperf.dll` (Optional) | Digital Vibrance, DirectSR, Image Scaling and performance services | [Streamline 2.14.16](https://github.com/NVIDIA-RTX/Streamline/releases/tag/v2.14.16) |
+| `nvngx_latewarp.dll` (Optional) | Reflex 2 Frame Warp for HSF. Supply separately. | The [documented 310.7.0 build](https://github.com/chasmlol/reflex2-framewarp-reshade/blob/main/docs/manual-install.md) from your installation of **THE FINALS**. |
+
+Put matching DLLs in `required files/Runtimes` and restart Pilot. For HSF Frame Warp, use **Choose DLL**. A matching hash identifies the expected build. It does not establish safety or guarantee compatibility.
+
+## AMD Radeon
+
+On a supported Radeon system, Pilot opens **DLSSNR-AMD** and hides the NVIDIA engine controls. On a mixed system Pilot prefers a supported GeForce RTX card. RDNA 4 is supported by the upstream package. RDNA 3 and 3.5 are experimental.
+
+| Game API | 64-bit | 32-bit |
+| --- | --- | --- |
+| DX9 | DXVK and local Vulkan layer | DXVK and local Vulkan layer |
+| DX10, DX11 | Native Direct3D with ReShade | Native Direct3D with ReShade |
+| DX12 | Native Direct3D with ReShade | No native support |
+| Vulkan | Local Vulkan layer | Local Vulkan layer |
+
+1. Select the game and confirm its API. OpenGL and native 32-bit DX12 are unavailable. For an existing 32-bit vkd3d-proton setup, use the Vulkan path only if the game already presents through Vulkan.
+2. Choose **Prepare and review files**. Supply your own original `nvngx_dlssnr.dll` 310.9.16 as a model source on first use. Pilot downloads the matching [TheAutomatic Windows preview](https://github.com/TheAutomatic/DLSSNR-AMD/releases/tag/v0.1.2m1) into `required files/AMD/0.1.2m1`, verifies the archive, then runs its model reader. It reads weights from the selected file without loading the DLL into the game.
+3. Check the file list and confirm installation. This integration uses the upstream ReShade 6.9.1 feeder, the standard CC_SMALL_FP8 and CC_SILVER_AARDWOLD networks and the packaged motion shaders. Optimized delta models and the alternate OptiScaler installer are outside this profile. Press **Home** in game and open **Add-ons**. **Ctrl+F11** switches networks.
+4. For [in-game benchmarking](PERFORMANCE.md#community-benchmarks), select the output resolution and capture the same scene with NR off and on. Keep generation off throughout.
+5. Close the game and select it again to restore managed files. Keep `profiles` for recovery. This package is for noncommercial use. Its original LICENSE and NOTICE accompany the AMD files.
 
 ## FG and MFG
 

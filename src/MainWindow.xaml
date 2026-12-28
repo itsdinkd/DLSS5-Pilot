@@ -159,7 +159,7 @@
       <Canvas Width="40" Height="40"><Path Data="M2 29 L14 7 H21 L9 29 Z" Fill="#7CE7C0"/><Path Data="M12 29 L24 7 H31 L19 29 Z" Fill="#7CE7C0"/><Path Data="M22 29 L34 7 H39 L27 29 Z" Fill="#4E8396"/><Path Data="M9 33 H27" Stroke="#ADEADA" StrokeThickness="2"/></Canvas>
      </Viewbox>
      <TextBlock FontSize="22" FontWeight="SemiBold" Text="{local:Label Interface.DLSS5Pilot}"/>
-     <Border Background="#23303D" CornerRadius="5" Margin="11,3,0,0" Padding="7,3"><TextBlock FontSize="11" Foreground="#B7C8D9" Text="1.4.3"/></Border>
+     <Border Background="#23303D" CornerRadius="5" Margin="11,3,0,0" Padding="7,3"><TextBlock FontSize="11" Foreground="#B7C8D9" Text="1.5.0"/></Border>
     </StackPanel>
    </DockPanel>
   </Border>
@@ -465,6 +465,15 @@
          </WrapPanel>
          <TextBlock Style="{StaticResource muted}" Text="{local:Label Capture.Cues}" Margin="0,5,0,0"/>
          <TextBlock x:Name="KeyWarning" Visibility="Collapsed" Text="{local:Label Capture.Conflict}" TextWrapping="Wrap" Foreground="#FFC687"/>
+         <TextBlock x:Name="CommunityStatus" Foreground="{StaticResource Accent}" TextWrapping="Wrap"/>
+         <StackPanel x:Name="SharePanel" Visibility="Collapsed" Margin="0,10,0,6">
+          <TextBlock Text="{local:Label Reports.Help}" Style="{StaticResource muted}" TextWrapping="Wrap"/>
+          <WrapPanel Margin="0,6,0,0">
+           <Button x:Name="UploadReport" Content="{local:Label Reports.Upload}" Click="UploadRun"/>
+           <Button x:Name="ExportReport" Content="{local:Label Reports.Export}" Style="{StaticResource link}" Click="ExportRun"/>
+          </WrapPanel>
+          <TextBlock x:Name="UploadStatus" Foreground="#FFC687" TextWrapping="Wrap"/>
+         </StackPanel>
          <TextBlock x:Name="CaptureStatus" TextWrapping="Wrap" Foreground="#FFC687"/>
         </StackPanel>
        </DockPanel>

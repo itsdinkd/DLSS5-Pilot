@@ -17,6 +17,7 @@ public partial class MainWindow
 
     void ResetCapture()
     {
+        ReportReady(null);
         liveCapture?.Cancel();
         nextCapture=CaptureStep.Baseline;
         capturedBase=capturedEngine=0;
@@ -108,6 +109,7 @@ public partial class MainWindow
         var sample=new FrameSample(capturedBase,rendered,generationKey,step==CaptureStep.Output?fps:null);
         if(!sample.Valid){CaptureStatus.Text=CText("OutsideRange");return CaptureCue.Retry;}
         StoreSample(sample);
+        if(nextCapture==CaptureStep.Baseline)ReportReady(sample);
         CaptureStatus.Text=nextCapture==CaptureStep.Baseline?CText("Saved",value):P("WriteError");
         return nextCapture==CaptureStep.Baseline?CaptureCue.Saved:CaptureCue.Retry;
     }

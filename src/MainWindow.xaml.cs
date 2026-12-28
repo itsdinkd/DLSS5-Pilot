@@ -28,7 +28,7 @@ public partial class MainWindow : Window
     static readonly string[] Apis=[Ui.Get("MainWindow.Choose"),Ui.Get("MainWindow.DX9"),Ui.Get("MainWindow.DX10"),Ui.Get("MainWindow.DX11"),Ui.Get("MainWindow.DX12"),Ui.Get("MainWindow.Vulkan"),Ui.Get("MainWindow.OpenGL")];
 
     [DllImport("dwmapi.dll")]static extern int DwmSetWindowAttribute(nint hwnd,int attr,ref int value,int size);
-    static void Chrome(Window window)
+    internal static void Chrome(Window window)
     {
         window.SourceInitialized+=(_,_)=>{int yes=1;DwmSetWindowAttribute(new WindowInteropHelper(window).Handle,20,ref yes,4);};
     }
@@ -118,6 +118,7 @@ public partial class MainWindow : Window
             NativeFg.IsChecked=g.Fg;Dlss.IsChecked=g.Dlss;
             FG.IsChecked=false;MFG.IsChecked=false;Hdr.IsChecked=false;UseBridge.IsChecked=false;hdr=null;
             Hsf.IsChecked=false;FrameWarp.IsChecked=false;warp=null;
+            if(receipt?.Choice?.Engine==Engine.Amd)receipt=receipt with {Choice=null};
             if(receipt!=null)
             {
                 if(Enum.TryParse<Api>(receipt.Api,out var a))ApiBox.SelectedIndex=(int)a;
@@ -346,7 +347,7 @@ public partial class MainWindow : Window
             Row(Current==Engine.HsfOnly?Ui.Get("MainWindow.HSFFrameGeneration013"):Ui.Get("MainWindow.DLSSNeuralRendering3109"),true);
             Row(Ui.Get("MainWindow.GameSpecificDependencies"),true);
             Estimate.Text=Ui.Get("MainWindow.SelectAGameToSee");
-            Warning.Text=Current==Engine.HsfOnly?Ui.Get("MainWindow.HSFPreviewOfflineSinglePlayer"):dfc&&!lib.Dfc7&&lib.ChickenFiles.Length==0?Ui.Get("MainWindow.ChickenRequiresTheOriginalZIP"):Ui.Get("MainWindow.RTX4090CommunityRuntimeUnsigned");
+            Warning.Text=Current==Engine.HsfOnly?Ui.Get("MainWindow.HSFPreviewOfflineSinglePlayer"):dfc&&!lib.Dfc7&&lib.ChickenFiles.Length==0?Ui.Get("MainWindow.ChickenRequiresTheOriginalZIP"):Ui.Get(series==50?"Runtime.Nvidia":"Runtime.Community");
             return;
         }
         var report=game.Reports.FirstOrDefault(x=>x.Api==SelectedApi)??game.Reports.FirstOrDefault();
@@ -376,7 +377,7 @@ public partial class MainWindow : Window
         NameGuide.Visibility=ShowIf(plan.Files.Any(a=>a.Target=="NAME_AVAILABLE.txt"));
         foreach(string s in plan.Modules)Row(s);
         if(plan.Errors.Count>0)Warning.Foreground=red;
-        Warning.Text=plan.Errors.FirstOrDefault()??plan.Notes.FirstOrDefault()??(Current==Engine.HsfOnly?Ui.Get("MainWindow.HSFPreviewOfflineSinglePlayer"):Ui.Get("MainWindow.CommunityRuntimeUnsignedSinglePlayer"));
+        Warning.Text=plan.Errors.FirstOrDefault()??plan.Notes.FirstOrDefault()??(Current==Engine.HsfOnly?Ui.Get("MainWindow.HSFPreviewOfflineSinglePlayer"):Ui.Get(series==50?"Runtime.Nvidia":"MainWindow.CommunityRuntimeUnsignedSinglePlayer"));
         Estimate.Text=plan.Files.Count>0?Ui.Get("MainWindow.0Files1MB",plan.Files.Count,$"{plan.Files.Sum(a=>a.Size)/1048576d:N1}"):Ui.Get("MainWindow.NoFilesSelected");
         Submit.IsEnabled=plan.CanInstall;
         ExportFiles.Visibility=ShowIf(plan.CanExport);
@@ -469,7 +470,7 @@ public partial class MainWindow : Window
             var g=p.S.Game;
             string details=g.Exe+"\n\n"+p.S.Label+"   ·   "+p.S.Api+"   ·   "+(g.X64?Ui.Get("MainWindow.64Bit"):Ui.Get("MainWindow.32Bit"))+
                 "\n"+string.Join("\n",p.Modules)+"\n\n"+(p.S.Engine==Engine.OptiScaler?Ui.Get("MainWindow.Strength0Scale12",p.S.Strength,p.S.Scale,p.S.Passes):"")+
-                (p.S.Engine==Engine.HsfOnly?Ui.Get("MainWindow.ThisIsTheHSFPreview"):lib.Hashes[Library.NR]==Library.OfficialNR?Ui.Get("MainWindow.IncludesTheSelectedNVIDIARuntime"):Ui.Get("MainWindow.ThisPackageIncludesTheUnsigned"))+
+                (p.S.Engine==Engine.HsfOnly?Ui.Get("MainWindow.ThisIsTheHSFPreview"):p.S.Series==50?Ui.Get("MainWindow.IncludesTheSelectedNVIDIARuntime"):Ui.Get("MainWindow.ThisPackageIncludesTheUnsigned"))+
                 Ui.Get("MainWindow.HashChecksIdentifyTheFiles")+p.Detail;
             if(!Dialog(Ui.Get("MainWindow.Install0Files",p.Files.Count),details,Ui.Get("MainWindow.InstallPackage"),Ui.Get("MainWindow.ITrustTheseFilesAnd")))return;
             Working(true,Ui.Get("MainWindow.PreparingInstallation"));
@@ -506,7 +507,7 @@ public partial class MainWindow : Window
     void LibraryInfo(object sender,RoutedEventArgs e)
     {
         if(busy)return;
-        var info=Ui.Get("MainWindow.ComponentLibraryDetails",Local.Lib,Library.CompatNR,lib.ChickenPath??Ui.Get("MainWindow.ChickenImport"),lib.Hashes.Count);
+        var info=Ui.Get("MainWindow.ComponentLibraryDetails",Local.Lib,series==50?Library.OfficialNR:Library.CompatNR,lib.ChickenPath??Ui.Get("MainWindow.ChickenImport"),lib.Hashes.Count);
         info+=Ui.Get("MainWindow.RuntimeDropFolderRequiredFiles");
         info+=Ui.Get("MainWindow.HSF013PreviewOfficial");
         if(Dialog(Ui.Get("MainWindow.ComponentLibrary"),info,Ui.Get("MainWindow.OpenFolder")))Process.Start(new ProcessStartInfo(Local.Lib){UseShellExecute=true});
@@ -586,6 +587,10 @@ static class Program
                 Console.WriteLine(probe);
                 return probe.GpuGBs>0?0:2;
             }
+            var device=GpuDevice.Current;
+            if(device.Amd)return app.Run(new RadeonWindow(device,args.Length==1?args[0]:null));
+            Directory.CreateDirectory(Local.Lib);
+            RuntimePack.Prepare(MainWindow.Series(device.Name),Local.Lib);
             w=new MainWindow();
             if(args.Length==1)w.Loaded+=async(_,_)=>await w.Pick(args[0]);
             return app.Run(w);

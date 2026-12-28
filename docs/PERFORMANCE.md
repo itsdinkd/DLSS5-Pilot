@@ -62,3 +62,16 @@ The rough reference line uses two [community RTX 4090 observations](https://www.
 - Estimated rendered FPS = 1000 / (1000 / base FPS + passes × cost in ms). Sensitivity varies the cost from 60% to 160% of the estimate. These endpoints are scenarios, not statistical confidence limits.
 
 The CPU test sums four million square roots. The RAM test copies 16 MiB 24 times. The GPU test uses the NVIDIA system CUDA driver, two 32 MiB buffers and 32 device copies after warm-up. Throughput counts payload bytes and may include cache effects. CPU and RAM scores are diagnostics. The GPU test does not run neural inference. If CUDA is unavailable, the panel keeps the 4090 reference and permits manual calibration. No games, add-ons, paid binaries or runtime DLLs from the component library are required for these workloads.
+
+## Community benchmarks
+
+On Radeon, select a managed game, pick the output resolution, and run the two steps with generation off, first without NR and then with NR. On GeForce, use the capture controls described above.
+
+A complete in-game run unlocks **Save report** and, on configured builds, **Upload to Pilot GitHub**. Synthetic hardware probes, partial captures and manually entered readings do not generate uploadable reports. Switching profiles clears the previous offer. The upload sends the same fields as the JSON export. No upload occurs just because a benchmark completed.
+
+- Pilot maps the game executable to a fixed public ID from [the benchmark catalog](../data/benchmark-games.json). Unknown games stay local. The file path, exe string, profile key, timestamps, account, computer name, raw CPU description, IP address, trace, driver log and device IDs are excluded from the report.
+- The report includes a normalized GPU model, processor family and tier, thread and memory buckets, engine and API IDs, resolution, pass count, scale, strength, generation factor, stage, feature flags and rounded baseline, rendered and output FPS. A zero output means there was no generation step. The combination can be uncommon even though direct identifiers are excluded.
+- On a configured build, Pilot requests a common estimates feed on startup without sending the selected game or hardware. Clicking upload sends the report to a relay. Only the Pilot service identity writes issues labeled **Benchmark Report**. The service does not log requests or forward client headers. Network infrastructure necessarily processes addresses, and GitHub records the issue creation time and service identity. Reports may become public.
+- The relay groups exact profile matches and returns medians after at least three distinct measurements. Repeated identical payloads count once. Runs are self-reported and may come from the same system. A closed issue stops contributing after the cache expires. Saved calibration, manual input and adjusted baselines take priority over community estimates. Without a match Pilot uses its local model.
+
+For deployment, see [the relay instructions](DEVELOPMENT.md#benchmark-relay).

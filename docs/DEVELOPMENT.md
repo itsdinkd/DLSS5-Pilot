@@ -166,3 +166,33 @@ Copy this record for each trial. Use `unknown` for unavailable measurements.
 - Restore outcome and remaining files
 - Verdict, unresolved questions and links to redacted evidence
 ```
+
+## Private runtime build
+
+A normal `.\build.ps1 -Restore -Publish` produces a source-only build. It does not embed vendor binaries. Keep the executable and matching data folder together. For a private build with reviewed local files, use PowerShell 7 and the following inputs.
+
+- Verify the cataloged `NVIDIA 310.9.16`, `Components/ReShade` and `Components/Streamline` files. Use the NVIDIA SDK release directories in the [runtime table](GUIDE.md#nvidia-runtime-files). Streamline uses the x64 production files. Keep the older `sl.latewarp.dll` and the separate optional `nvngx_latewarp.dll` out of the pack.
+- Put the verified ShortFuse copy at `required files/nvngx_dlssnr.dll` and the signed 310.9.16 NR file in `required files/Runtimes/Pilot/RTX50/`. Use the original DLL filenames. The pack script checks both hashes. The executable selects the matching one before the engine library is built.
+- Save the upstream [DLSS license](https://raw.githubusercontent.com/NVIDIA/DLSS/v310.9.16/LICENSE.txt), [Streamline license](https://raw.githubusercontent.com/NVIDIA-RTX/Streamline/v2.14.16/license.txt), [Streamline third-party notices](https://raw.githubusercontent.com/NVIDIA-RTX/Streamline/v2.14.16/3rd-party-licenses.md) and [ReShade license](https://raw.githubusercontent.com/crosire/reshade/v6.8.0/LICENSE.md) under `tools/vendor-check/` as `dlss-license.txt`, `streamline-license.txt`, `streamline-3rd-party-licenses.md` and `reshade-license.md`. Preserve original bytes.
+- For AMD package checks, place both unmodified [Windows preview ZIPs](https://github.com/TheAutomatic/DLSSNR-AMD/releases/tag/v0.1.2m1) under `required files/AMD/0.1.2m1/`. The suite checks present packages, exercises the feeder layouts and restores fixtures without invoking the model reader. These archives are independent of the NVIDIA pack.
+
+~~~powershell
+.\tools\pack-runtime.ps1
+$env:PILOT_FIXTURE_IMAGES = '1'
+.\build.ps1 -BundleRuntimes -Test -Publish
+~~~
+
+`PILOT_FIXTURE_IMAGES` directs preview images to the temporary test tree. Unset it to regenerate the tracked previews. Tests isolate the real Latewarp DLL. The public staging script checks the last source-only publish digest. Never publish the personal runtime pack as a public release without reviewing all distribution terms.
+
+## Benchmark relay
+
+Use a dedicated Pilot service identity. The desktop app never needs a GitHub login or token. GitHub [issue creation](https://docs.github.com/en/rest/issues/issues#create-an-issue) and [manual workflow dispatch](https://docs.github.com/en/rest/actions/workflows#create-a-workflow-dispatch-event) require authorization. The [Worker](../benchmarks/worker.mjs) validates submissions and makes authenticated issue requests itself. GitHub Actions is unnecessary.
+
+1. Enable Issues and create the `Benchmark Report` label in `itsdinkd/DLSS5-Pilot`. Give the service identity access to that repository. Use a fine-grained credential restricted to this repository and **Issues read and write**. Keep credentials out of Git, build flags, desktop settings and reports.
+2. Run `node benchmarks/test.mjs` with Node 24. It replaces GitHub with an in-memory fixture. No requests reach GitHub.
+3. From `benchmarks` use Wrangler on a Workers Free account. Provision `PILOT_AUTHOR` with the service account login and `PILOT_GITHUB_TOKEN` with its token using `npx wrangler secret put PILOT_AUTHOR` and `npx wrangler secret put PILOT_GITHUB_TOKEN`, then `npx wrangler deploy`. Keep observability off as configured in [wrangler.jsonc](../benchmarks/wrangler.jsonc). Do not enable request dumps, client tracking, or paid overages. Review [Workers limits](https://developers.cloudflare.com/workers/platform/limits/) before activation.
+4. Set the build environment variable `PilotReportOrigin` to the deployed HTTPS origin, with no token or path. Rebuild Pilot. Without a valid origin the app offers local JSON export and disables network submission. Confirm one synthetic report through a test deployment before enabling real submissions. Do not use personal readings for the check.
+
+`POST /v1/reports` accepts JSON up to 1,024 bytes. The relay rebuilds the payload from an exact schema and a [fixed game catalog](../data/benchmark-games.json). Only the expected account’s open, labeled, canonical issue bodies enter the feed. `GET /v1/estimates` returns groups of three or more distinct samples from up to 1,000 recent open issues. The five-minute cache and the per-location shared submission limit use no per-user keys. They reduce duplicates and traffic but cannot prevent deliberate false measurements. Close bad issues to exclude them.
+
+The v1 format uses the ordinal engine and API IDs in [Scanner.cs](../src/Scanner.cs). Append new enum values and bump the schema when IDs or measurements change. Flags use bits 0–10 for native DLSS, native FG, HSF, Frame Warp, Bridge, before SR, HDR, alternate unlocker, x64, Xbox and MFG. GPU names are reduced to the product model. Only CPU tier, bucketed thread count and bucketed RAM leave the PC. The executable and relay must use the same reviewed catalog. No raw executable names or directory names are accepted by the API.

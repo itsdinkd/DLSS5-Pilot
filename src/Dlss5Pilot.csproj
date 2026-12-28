@@ -15,9 +15,12 @@
     <Product>DLSS5 Pilot</Product>
     <RootNamespace>Dlss5Pilot</RootNamespace>
     <EnableDefaultApplicationDefinition>false</EnableDefaultApplicationDefinition>
-    <Version>1.4.3</Version>
+    <Version>1.5.0</Version>
   </PropertyGroup>
   <ItemGroup>
+    <EmbeddedResource Include="../data/benchmark-games.json" LogicalName="Pilot.games.json" />
+    <AssemblyMetadata Include="PilotReportOrigin" Value="$(PilotReportOrigin)" />
     <EmbeddedResource Include="../data/strings.json" LogicalName="Pilot.strings.json" />
+    <EmbeddedResource Include="../tools/runtime-pack.zip" LogicalName="Pilot.runtime.zip" Condition="'$(PilotRuntimePack)' == 'true'" />
   </ItemGroup>
 </Project>

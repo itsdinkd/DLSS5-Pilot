@@ -5,7 +5,7 @@ using System.Windows.Controls;
 using System.IO.Compression;
 namespace Dlss5Pilot;
 
-static class Testing
+static partial class Testing
 {
     static string? root;
     public static string? Scratch=>root;
@@ -16,6 +16,7 @@ static class Testing
         checks++;
         if(!test)throw new Exception("Check failed: "+message);
     }
+    static string PreviewFolder=>Environment.GetEnvironmentVariable("PILOT_FIXTURE_IMAGES")=="1"?Scratch!:Path.Combine(Local.Root,"tools");
     static void Snap(MainWindow w,string file)
     {
         w.Width=1150; w.Height=849;
@@ -25,7 +26,7 @@ static class Testing
         view.Measure(size);view.Arrange(new Rect(size));view.UpdateLayout();
         var bmp=new RenderTargetBitmap(1150,811,96,96,PixelFormats.Pbgra32);bmp.Render(view);
         var png=new PngBitmapEncoder();png.Frames.Add(BitmapFrame.Create(bmp));
-        using var output=File.Create(Path.Combine(Local.Root,"tools",file+".png"));png.Save(output);
+        using var output=File.Create(Path.Combine(PreviewFolder,file+".png"));png.Save(output);
     }
     public static void Run(bool quick=false)
     {
@@ -66,6 +67,7 @@ static class Testing
         string Content(Plan p,string path)=>Encoding.UTF8.GetString(p.Files.Single(a=>a.Target==path).Bytes!);
         Assert(!Build(settings with {Game=blocked}).CanInstall,"no protected install");
         Assert(!Build(settings with {Api=Api.Unknown}).CanInstall,"unresolved API");
+        VerifyNewFeatures(lib,game,old,blocked,settings,quick);
         var p=Build(settings);
         Assert(p.CanInstall,"F5: "+string.Join("|",p.Errors));
         Assert(Has(p,"nvngx.dll_dlssnr.dll")&&Has(p,"dxgi.dll")&&!Has(p,"renodx-mfgunlock.addon64"),"F5 engines");
@@ -170,7 +172,7 @@ static class Testing
         foreach(var engine in new[]{Engine.OptiScaler,Engine.Chicken,Engine.Turkey})
             Assert(!Build(withHs with {Engine=engine,Multiplier=3}).CanInstall,"HSF conflict "+engine);
         var alt=Build(withHs with {Engine=Engine.ShortFuse,NativeFg=true,FrameWarp=true});
-        if(File.Exists(Path.Combine(Local.Lib,Plan.WarpDll)))Assert(alt.CanInstall&&Has(alt,"HSF_streamline/"+Plan.WarpDll)&&!Has(alt,"renodx-mfgunlock.addon64"),"HSF replacement");
+        Assert(!alt.CanInstall&&!Has(alt,"HSF_streamline/"+Plan.WarpDll),"isolated fixture has no Latewarp runtime");
         Assert(!Has(h6,"HSF_streamline/"+Plan.WarpDll),"no unrequested warp");
         foreach(var e in new[]{Engine.Paid15,Engine.Paid16})
         {
@@ -219,7 +221,7 @@ static class Testing
         Assert(!Build(withHs with {FrameWarp=true,WarpFile=invalid}).CanInstall,"wrong Warp DLL");
         installs.AddRange([turkey,t64,hs,h6,hsSf]);
         foreach(var api in Enum.GetValues<Api>().Skip(1))
-        foreach(var engine in Enum.GetValues<Engine>())
+        foreach(var engine in Enum.GetValues<Engine>().Where(e=>e!=Engine.Amd))
         foreach(var fg in new[]{false,true})
         foreach(var multi in new[]{false,true})
         foreach(var x in new[]{old,generic})
@@ -245,7 +247,7 @@ static class Testing
         Assert(!snap.Turkey.IsEnabled&&!snap.HsfOnly.IsEnabled&&snap.Turkey.IsChecked==false&&snap.Sf.IsEnabled&&snap.F5.IsEnabled,"DX10 filters and switches selection");
         Assert(MainWindow.GetRouteBadge(snap.Sf)=="Experimental"&&MainWindow.GetRouteBadge(snap.F5)=="Experimental"&&MainWindow.GetRouteBadge(snap.Lc)=="Experimental","unverified DX10 combinations");
         Snap(snap,"api-preview");
-        foreach(var engine in Enum.GetValues<Engine>())
+        foreach(var engine in Enum.GetValues<Engine>().Where(e=>e!=Engine.Amd))
         foreach(var api in Enum.GetValues<Api>().Skip(1))
         foreach(var bits in new bool?[]{null,false,true})
         {
@@ -271,7 +273,7 @@ static class Testing
         var preview=new RenderTargetBitmap((int)Math.Ceiling(tip.ActualWidth),(int)Math.Ceiling(tip.ActualHeight),96,96,PixelFormats.Pbgra32);
         preview.Render(tip);
         var encoder=new PngBitmapEncoder();encoder.Frames.Add(BitmapFrame.Create(preview));
-        using(var stream=File.Create(Path.Combine(Local.Root,"tools","tooltip.png")))encoder.Save(stream);
+        using(var stream=File.Create(Path.Combine(PreviewFolder,"tooltip.png")))encoder.Save(stream);
         snap.ApiBox.SelectedIndex=(int)Api.OpenGL;
         Assert(snap.HsfOnly.IsEnabled&&!snap.Turkey.IsEnabled&&MainWindow.GetRouteBadge(snap.HsfOnly)=="Experimental","OpenGL filters");
         snap.ApiBox.SelectedIndex=0;
@@ -325,6 +327,7 @@ static class Testing
         try{PresentCapture.Parse(trace,49,CaptureStep.Engine);Assert(false,"wrong process");}
         catch(CaptureFailure e){Assert(e.Message=="TooShort","Missing target rejected");}
         Assert(snap.BenchButton.IsEnabled&&snap.BenchButton.ToolTip!=null,"Benchmark tooltip");
+        Assert(snap.SharePanel.Visibility==Visibility.Collapsed,"no upload before capture");
         foreach(var cue in Enum.GetValues<CaptureCue>())
         {
             var wav=MainWindow.CueWave(cue);
@@ -334,6 +337,7 @@ static class Testing
         Assert(snap.AcceptReading(CaptureStep.Engine,72)==CaptureCue.Next,"Engine signals next step");
         Assert(snap.BaseRate.Value!=100,"Incomplete capture not saved");
         Assert(snap.AcceptReading(CaptureStep.Output,309)==CaptureCue.Saved,"Last step signals save");
+        Assert(snap.SharePanel.Visibility==Visibility.Visible&&snap.ExportReport.IsEnabled,"report offered on completed capture");
         Assert(snap.AverageValue.Text.Contains("72")&&snap.OutputValue.Text.Contains("309"),"Auto-save matched readings");
         snap.ClearProfile.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         snap.ClearProfile.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
@@ -343,6 +347,7 @@ static class Testing
             snap.SampleBase.Text="100";snap.SampleEngine.Text=rate.ToString();snap.SampleOutput.Text="318";
             snap.SaveRun.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         }
+        Assert(snap.SharePanel.Visibility==Visibility.Collapsed,"manual readings are not submissions");
         Assert(snap.AverageValue.Text.Contains("71")&&snap.OutputValue.Text.Contains("318"),"Median and output");
         snap.Page.ScrollToBottom();
         Snap(snap,"calibration");

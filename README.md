@@ -11,18 +11,18 @@
 
 ## Getting started
 
-You’ll need **64-bit Windows**, a **GeForce RTX 20–50 series** GPU and the components for your chosen engine. For neural rendering, check that your NR runtime supports your GPU. HSF can run frame generation on its own.
+You’ll need **64-bit Windows**, a **GeForce RTX 20–50 series** or [supported AMD Radeon](docs/GUIDE.md#amd-radeon) GPU and the components for your chosen engine. For neural rendering, check that your NR runtime supports your GPU. HSF can run frame generation on its own.
 
-1. **Build Pilot.** Install the .NET 10 SDK and run the command below in PowerShell from the repository root. It creates a self-contained, unsigned `DLSS5 Pilot.exe`.
+1. **Build Pilot from source** if you do not already have the executable. Install the .NET 10 SDK and run the command below in PowerShell from the repository root. It creates a self-contained, unsigned `DLSS5 Pilot.exe`.
 
    ```powershell
    .\build.ps1 -Restore -Publish
    ```
 
-2. **Add your components.** This repository contains source and catalogs. Follow the [setup guide](docs/PUBLIC.md) to supply your own engine, runtimes and dependencies under `required files`. Restart Pilot after adding files.
+2. **Add your components.** The repository contains source and catalogs. A runtime-enabled executable prepares its NVIDIA files on startup. Follow the [setup guide](docs/PUBLIC.md) to supply your own engine, runtimes and dependencies under `required files`. Restart Pilot after adding files.
 3. **Keep the folders together.** Leave `data`, `required files` and `profiles` beside the executable. **Keep `profiles` across updates.** It holds your installation receipts, archived files and calibration history.
 
-## First installation
+## First installation on NVIDIA
 
 1. Close the game and drop its rendering executable onto Pilot. For [Xbox Game Pass](docs/GUIDE.md#xbox-game-pass), select the game folder instead.
 2. Confirm **Graphics API**, **Native DLSS** and **Native FG** against the settings you use in the game. Pilot’s recommendation draws on detected files and community reports.
@@ -30,6 +30,8 @@ You’ll need **64-bit Windows**, a **GeForce RTX 20–50 series** GPU and the c
 4. Launch the game normally, or use **Launch Vulkan** when offered. In a 3D scene, compare the effect on and off. **Check installation** shows file and log evidence.
 
 ## Choosing an engine
+
+The table shows the NVIDIA profiles. Radeon systems use the separate [DLSSNR-AMD setup](docs/GUIDE.md#amd-radeon) for DX9, DX10, DX11, DX12 and Vulkan.
 
 Select a graphics API to preview the choices before opening a game. **HELPER** means the engine and helper are documented together. Hover over **EXPERIMENTAL** to see what still needs testing.
 
@@ -46,9 +48,31 @@ Select a graphics API to preview the choices before opening a game. **HELPER** m
 
 The [engine guide](docs/GUIDE.md#choosing-an-engine) covers presets, supported versions, multi-frame generation (MFG) and Frame Warp.
 
+## NVIDIA runtime files
+
+Pilot installs **ReShade 6.8.0 with add-on support** on NVIDIA profiles that use ReShade. It installs the files and settings required by the selected engine after you review the plan. Install only one engine at a time. Some profiles need separate engine packages, including any paid add-ons.
+
+The runtime-enabled build unpacks DLSS **310.9.16**, Streamline **2.14.16**, ReShade and the matching NR runtime on startup. The source-only build expects you to supply them. The table lists each file by its original name. Optional files depend on the features you select.
+
+| File | What it does | Where to get it if missing |
+| --- | --- | --- |
+| `nvngx_dlssnr.dll` | Neural rendering. HSF alone does not need it. | **RTX 20, 30, 40** — ShortFuse’s pinned compatibility build in the [RenoDX Discord](https://discord.com/invite/renodx). It is unsigned. **RTX 50** — the NVIDIA build in [janblade’s 310.9.16 archive](https://github.com/janblade/dlssnr-runtimes/releases/tag/310.9.16). |
+| `nvngx_dlss.dll` | DLSS Super Resolution and DLAA on profiles that supply an upscaler | [NVIDIA DLSS 310.9.16](https://github.com/NVIDIA/DLSS/tree/v310.9.16/lib/Windows_x86_64/rel) |
+| `nvngx_dlssg.dll` (Optional) | DLSS Frame Generation and Multi Frame Generation | [NVIDIA DLSS 310.9.16](https://github.com/NVIDIA/DLSS/tree/v310.9.16/lib/Windows_x86_64/rel) |
+| `nvngx_dlssd.dll` (Optional) | Ray Reconstruction. Pilot keeps this in the library and leaves the game’s copy alone. | [NVIDIA DLSS 310.9.16](https://github.com/NVIDIA/DLSS/tree/v310.9.16/lib/Windows_x86_64/rel) |
+| `sl.interposer.dll`, `sl.common.dll` (Optional) | Streamline loader and shared services | [NVIDIA Streamline 2.14.16](https://github.com/NVIDIA-RTX/Streamline/releases/tag/v2.14.16), `bin/x64` |
+| `sl.dlss.dll`, `sl.dlss_g.dll`, `sl.dlss_d.dll` (Optional) | Streamline plug-ins for Super Resolution, Frame Generation and Ray Reconstruction | [Streamline 2.14.16](https://github.com/NVIDIA-RTX/Streamline/releases/tag/v2.14.16) |
+| `sl.reflex.dll`, `sl.pcl.dll`, `NvLowLatencyVk.dll` (Optional) | Reflex latency controls, latency markers and Vulkan support | [Streamline 2.14.16](https://github.com/NVIDIA-RTX/Streamline/releases/tag/v2.14.16) |
+| `sl.deepdvc.dll`, `nvngx_deepdvc.dll`, `sl.directsr.dll`, `sl.nis.dll`, `sl.nvperf.dll` (Optional) | Digital Vibrance, DirectSR, Image Scaling and performance services | [Streamline 2.14.16](https://github.com/NVIDIA-RTX/Streamline/releases/tag/v2.14.16) |
+| `nvngx_latewarp.dll` (Optional) | Reflex 2 Frame Warp for HSF. Supply separately. | The [documented 310.7.0 build](https://github.com/chasmlol/reflex2-framewarp-reshade/blob/main/docs/manual-install.md) from your installation of **THE FINALS**. |
+
+Put matching DLLs in `required files/Runtimes` and restart Pilot. For HSF Frame Warp, use **Choose DLL**. A matching hash identifies the expected build. It does not establish safety or guarantee compatibility.
+
 ## Measure performance
 
 Open **But Will It Run?** to estimate rendered FPS and compare NR passes. For actual measurements, [set up PresentMon](docs/PERFORMANCE.md#capture-in-game-fps) and use **Run Benchmark** or press **Ctrl+Shift+F8** in the game for each step. Return to the same scene between steps so the comparison reflects your settings.
+
+Live uploads are off in the current build. After a complete in-game benchmark, **Save report** exports anonymous JSON. **Upload to Pilot GitHub** sends it only when clicked and when a service is configured. Reports help estimate FPS for matching systems. [See what’s shared](docs/PERFORMANCE.md#community-benchmarks).
 
 ## Restore or switch engines
 
@@ -57,3 +81,23 @@ Close the game and select **Installations → Open profile → Restore original 
 ## Development
 
 See the [developer guide](docs/DEVELOPMENT.md) for build instructions and test coverage, [architecture](docs/ARCHITECTURE.md) for how Pilot selects and installs files, and the [roadmap](docs/ROADMAP.md) for proposed work.
+
+## Third-party software
+
+Pilot brings together independent rendering engines, graphics libraries, shaders and performance tools. The [third-party notices](THIRD-PARTY-NOTICES.md) credit their authors, link to the projects and explain which files and licenses belong with each package.
+
+## Cache and storage
+
+Pilot keeps its files beside `DLSS5 Pilot.exe` in a writable folder. Paths below start at that folder.
+
+| Location | Contents |
+| --- | --- |
+| `data/compatibility.json` | Local game compatibility cache. **Refresh list** replaces it. |
+| `required files/` | Engine packages, ReShade, NVIDIA 310.9.16 and `Components/Streamline`. |
+| `required files/Runtimes/Pilot/` | GPU-specific NR runtime and bundled license texts. |
+| `required files/AMD/0.1.2m1/` | Radeon archives, extracted dependencies and locally prepared model data. |
+| `profiles/` | Installation receipts, tour state and optional `errors.log`. |
+| `profiles/performance/` | Private local calibration and completed benchmark runs. |
+| `profiles/saved/` and `profiles/exports/` | Archived managed files and manually exported packages. |
+
+**Keep the entire `profiles` folder when updating.** Receipts and diagnostic logs can contain local paths. Share only the JSON produced by **Save report**. Community estimates stay in memory.

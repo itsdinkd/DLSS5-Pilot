@@ -11,7 +11,7 @@ using System.Buffers.Binary;
 
 namespace Dlss5Pilot;
 
-enum Engine { OptiScaler, ShortFuse, Lecram, Chicken, Turkey, HsfOnly, Paid15, Paid16 }
+enum Engine { OptiScaler, ShortFuse, Lecram, Chicken, Turkey, HsfOnly, Paid15, Paid16, Amd }
 enum Api { Unknown, DX9, DX10, DX11, DX12, Vulkan, OpenGL }
 record Report(string Name, string Exe, Api Api, string Engine, string Verdict, string Note,
     string AC, string Known, bool UsesDlss, bool GameFG, string Build, string Features="", string Mods="",string Slug="",

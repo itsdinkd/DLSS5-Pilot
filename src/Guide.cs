@@ -20,8 +20,8 @@ public partial class MainWindow
         Editor.IsEnabled=series>0;
         ApiBox.ItemContainerGenerator.StatusChanged+=(_,_)=>FilterApis();
         Factor.ItemContainerGenerator.StatusChanged+=(_,_)=>DisableItems(Factor,i=>!(hsfFactors&&i==0&&series==40));
-        Loaded+=async(_,_)=>{
-            var gpu=await Task.Run(Gpu);
+        Loaded+=(_,_)=>{
+            var gpu=GpuDevice.Current.Name;
             series=Series(gpu);GpuTitle.Text=gpu;GpuTitle.ToolTip=gpu;
             Editor.IsEnabled=!busy&&series>0;
             if(series==0)

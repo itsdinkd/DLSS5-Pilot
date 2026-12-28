@@ -40,6 +40,13 @@
 !/data/launchpad.json
 !/data/options.json
 !/data/strings.json
+!/data/benchmark-games.json
+!/THIRD-PARTY-NOTICES.md
+!/benchmarks/
+/benchmarks/*
+!/benchmarks/worker.mjs
+!/benchmarks/test.mjs
+!/benchmarks/wrangler.jsonc
 
 # Local working instructions, handoff and hardware logs
 /AGENTS.md

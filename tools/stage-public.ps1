@@ -3,6 +3,10 @@
 param([switch]$Preview)
 $ErrorActionPreference = 'Stop'
 $root = (Get-Item -LiteralPath (Join-Path $PSScriptRoot '..')).FullName
+$stamp = Join-Path $PSScriptRoot 'source-publish.txt'
+if (!(Test-Path -LiteralPath $stamp) -or (Get-Content -LiteralPath $stamp -Raw).Trim() -ne (Get-FileHash -LiteralPath (Join-Path $root 'DLSS5 Pilot.exe')).Hash) {
+    throw 'Public staging requires a fresh source-only publish without -BundleRuntimes.'
+}
 $files = @(
     'DLSS5 Pilot.exe'
     'data\components.json'

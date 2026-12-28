@@ -4,17 +4,17 @@
 
 ## Installing prerequisites locally
 
-Use 64-bit Windows and a GeForce RTX 20–50 series GPU. Confirm that the NR runtime supports your GPU before using neural rendering. HSF alone needs no NR runtime. Pilot is an unofficial community tool. The executable is unsigned.
+Use 64-bit Windows with a GeForce RTX 20–50 series GPU or follow the [separate AMD setup](GUIDE.md#amd-radeon). Confirm that the NR runtime supports your GPU before using neural rendering. HSF alone needs no NR runtime. Pilot is an unofficial community tool. The executable is unsigned.
 
 To build the self-contained executable from source, install the .NET 10 SDK and run `.\build.ps1 -Restore -Publish` in PowerShell from the project root.
 
 1. Use a writable folder. Keep `DLSS5 Pilot.exe`, `data`, `required files` and `profiles` together. Preserve `profiles` across updates for recovery and calibration.
-2. Put your own compatible NVIDIA DLLs in `required files\Runtimes`. Subfolders are scanned. Keep original filenames. The NR compatibility build used on the development RTX 4090 is unsigned. The optional Reflex 2 runtime is separate from the SR, FG and NR files.
+2. The private runtime build prepares [NVIDIA dependencies](GUIDE.md#nvidia-runtime-files) on startup. For a source build, put your own compatible NVIDIA DLLs in `required files\Runtimes`. Subfolders are scanned. Keep original filenames. The NR compatibility build used on the development RTX 4090 is unsigned. The optional Reflex 2 runtime is separate from the SR, FG and NR files.
 3. Obtain the selected engine and its dependencies from their publishers. Match the file paths under `required files` to the keys in `data\components.json`, `data\options.json` and `data\launchpad.json`. These catalogs contain hashes, not binaries. Typical prerequisites include ReShade with full add-on support and any shader or helper files listed in the preview.
 4. If you own a supported paid Lecram build, place its original add-on ZIP in `required files` and restart. You can also use the [extracted folders](#paid-lecram). Both paid versions are optional. Leave those cards disabled if you use a free engine.
 5. Restart after adding files. Review the selected profile. For a missing file, check the indicated relative path. For a hash mismatch, verify the release version and restore the matching original file. Never edit catalog hashes to accept a different build.
 
-Pilot does not download these prerequisites. Public redistribution of any additional component requires its own licensing review.
+The NVIDIA runtime pack is a private build option. The AMD setup downloads its separate verified Windows archive only on request. Review [third-party terms](../THIRD-PARTY-NOTICES.md) before any public distribution.
 
 ## Paid Lecram
 
@@ -31,6 +31,8 @@ The reviewed HSF ZIP matched the author’s SHA-256 digest. Chicken's files matc
 The component catalog lists [ReShade with add-on support](https://reshade.me/), [Streamline](https://github.com/NVIDIA-RTX/Streamline/releases/tag/v2.14.16), [Feeder](https://github.com/jlrouzies-fr/DLSS5-Feeder/releases/tag/v2.0.0), a [Feeder-compatible OptiScaler build](https://github.com/jlrouzies-fr/OptiScaler-DLSSNR-PreSR-Multipass/releases/tag/v0.8.93), [LumeniteFX](https://github.com/lumenitefx/LumeniteFX), [dgVoodoo](https://github.com/dege-diosg/dgVoodoo2/releases/tag/v2.87.8) and [DXVK](https://github.com/doitsujin/dxvk/releases/tag/v3.2.1). The preview identifies each selected dependency. Older API paths are experimental.
 
 ## Public staging
+
+**Use a fresh source-only publish without `-BundleRuntimes` for public staging.** The staging script copies the executable as built.
 
 From the project root, publish the reviewed Pilot build first. Check that the five JSON files contain only public catalog and compatibility data. Inspect the file list before staging.
 

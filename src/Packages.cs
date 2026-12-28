@@ -25,6 +25,7 @@ class Library
     public const string OfficialNR="2BC19BC09A7B89DD44F73E2AC0108FCC586E2154BDD0830F242F4F040E28789F";
     public const string CompatNR="CDFA6C1EC784867182164C7836F324F087B5C9F374D0C9FE46F54999FEABF3ED";
     public bool Launchpad;
+    readonly Dictionary<string,string> nrFiles=new(StringComparer.Ordinal);
     readonly Dictionary<string,string> runtimeFiles=new(StringComparer.OrdinalIgnoreCase);
     public string? WarpRuntime=>runtimeFiles.GetValueOrDefault(Plan.WarpDll);
     public readonly PaidLibrary Paid=new();
@@ -37,7 +38,7 @@ class Library
     public Library()
     {
         var file=Path.Combine(Local.Data,"components.json");
-        if(Local.Hash(file)!="11F1D5B8097B85FCB47A0693A3E7C5F5EA447D88233A49AB8E17E9FCA39FE514")
+        if(Local.Hash(file)!="786304388DD8DE526CEB9EC81AD9DB92802B12E43D4F13C64FD430725887A7EA")
             throw new IOException(Ui.Get("Packages.TheBuiltInLibraryManifest"));
         Hashes=JsonSerializer.Deserialize<Dictionary<string,string>>(File.ReadAllText(file))!;
         string options=Path.Combine(Local.Data,"options.json");
@@ -59,24 +60,48 @@ class Library
             foreach(var path in Directory.EnumerateFiles(drop,"*.dll",opt).Order(StringComparer.OrdinalIgnoreCase))
             {
                 var name=Path.GetFileName(path);
-                if(name.Equals(Plan.WarpDll,StringComparison.OrdinalIgnoreCase)){runtimeFiles.TryAdd(Plan.WarpDll,path);continue;}
+                if(name.Equals(Plan.WarpDll,StringComparison.OrdinalIgnoreCase)){if(Testing.Scratch==null)runtimeFiles.TryAdd(Plan.WarpDll,path);continue;}
                 if(!name.StartsWith("nvngx_",StringComparison.OrdinalIgnoreCase)&&!name.StartsWith("sl.",StringComparison.OrdinalIgnoreCase))continue;
+                if(name.Equals(NR,StringComparison.OrdinalIgnoreCase))
+                {
+                    var nr=Local.Hash(path);
+                    if(nr is OfficialNR or CompatNR)nrFiles.TryAdd(nr,Path.GetRelativePath(Local.Lib,path));
+                    continue;
+                }
                 var keys=Hashes.Keys.Where(k=>Path.GetFileName(k).Equals(name,StringComparison.OrdinalIgnoreCase)).ToArray();
                 if(keys.Length==0)continue;
                 var hash=Local.Hash(path);
                 foreach(var key in keys)
-                    if(Hashes[key]==hash || key==NR&&hash==OfficialNR)
+                    if(Hashes[key]==hash)
                     {
                         if(runtimeFiles.TryAdd(key,Path.GetRelativePath(Local.Lib,path)))Hashes[key]=hash;
                     }
             }
         }
+        if(File.Exists(Path.Combine(Local.Lib,NR)) && nrFiles.Count<2)
+        {
+            var nr=Local.Hash(Path.Combine(Local.Lib,NR));
+            if(nr is OfficialNR or CompatNR)nrFiles.TryAdd(nr,NR);
+        }
         DiscoverChicken();
+    }
+    internal Asset Neural(int series,string? target)
+    {
+        var pin=series==50?OfficialNR:CompatNR;
+        if(series is not (20 or 30 or 40 or 50)||!nrFiles.TryGetValue(pin,out var file))
+            throw new IOException(Ui.Get(series==50?"Runtime.Need50":"Runtime.NeedCommunity"));
+        return new(target??NR,file,pin,new FileInfo(Local.In(Local.Lib,file)).Length);
     }
     public Asset Get(string source,string? target=null)
     {
         if(!Hashes.TryGetValue(source,out var hash))throw new IOException(Ui.Get("Packages.MissingComponentEntryFor")+source);
         source=runtimeFiles.GetValueOrDefault(source,source);
+        // The SDK and Streamline bundles contain byte-identical NGX files. Store one copy.
+        if(source.StartsWith(C+"Streamline/nvngx_dlss",StringComparison.Ordinal)&&source.EndsWith(".dll"))
+        {
+            var sdk=SDK+Path.GetFileName(source);
+            if(Hashes.GetValueOrDefault(sdk)==hash&&File.Exists(Local.In(Local.Lib,sdk)))source=sdk;
+        }
         var file=new FileInfo(Local.In(Local.Lib,source));
         if(!file.Exists)throw new IOException(Ui.Get("Packages.MissingFromRequiredFiles")+source);
         return new(target??file.Name,source,hash,file.Length);
@@ -179,20 +204,20 @@ record Settings(Game Game, Engine Engine, Api Api, bool NativeDlss, bool NativeF
     public bool UseGeneration => InjectFg || Mfg;
     public bool UseHsf => Engine==Engine.HsfOnly || Hsf;
     public int Factor => Mfg?Multiplier:2;
-    public string Label => Engine switch{Engine.OptiScaler=>"OptiScaler",Engine.ShortFuse=>"RenoDX · ShortFuse",Engine.Lecram=>"RenoDX · Lecram",Engine.Turkey=>"Stuffed Turkey",Engine.Paid15=>"Lecram 15.6.84 (Paid)",Engine.Paid16=>"Lecram 16.0.0-beta.7 (Paid)",Engine.HsfOnly=>"HSF only",_=>"Deep Fried Chicken"};
+    public string Label => Engine switch{Engine.Amd=>"DLSSNR-AMD",Engine.OptiScaler=>"OptiScaler",Engine.ShortFuse=>"RenoDX · ShortFuse",Engine.Lecram=>"RenoDX · Lecram",Engine.Turkey=>"Stuffed Turkey",Engine.Paid15=>"Lecram 15.6.84 (Paid)",Engine.Paid16=>"Lecram 16.0.0-beta.7 (Paid)",Engine.HsfOnly=>"HSF only",_=>"Deep Fried Chicken"};
 }
 
-partial class Plan(Settings settings, Library library)
+partial class Plan(Settings settings, Library? library)
 {
     public readonly Settings S=settings;
-    readonly Library lib=library;
+    Library lib=>library??throw new InvalidOperationException();
     public List<Asset> Files=[];
     public List<string> Notes=[], Errors=[], Modules=[];
     public string Instructions="";
     public bool VkLayer;
     public bool IsHosted;
     public bool CanInstall => Errors.Count==0 && Files.Count>0;
-    public bool CanExport => CanInstall && !S.Paid && S.Engine is not (Engine.Chicken or Engine.Turkey) && !S.UseHsf;
+    public bool CanExport => CanInstall && !S.Paid && S.Engine is not (Engine.Chicken or Engine.Turkey or Engine.Amd) && !S.UseHsf;
     public string Detail => string.Join("\n\n",Errors.Concat(Notes).Append(Instructions).Where(x=>x!=""))+
         "\n\n"+string.Join("\n",Files.Select(a=>$"{a.Target}    ←    {a.Source}"));
     public void Add(Asset file)
@@ -200,7 +225,7 @@ partial class Plan(Settings settings, Library library)
         if(Files.Any(a=>a.Target.Equals(file.Target,StringComparison.OrdinalIgnoreCase)))throw new IOException(Ui.Get("Packages.DuplicateFileTarget")+file.Target);
         Files.Add(file);
     }
-    void FileFrom(string from,string? to=null) => Add(lib.Get(from,to));
+    void FileFrom(string from,string? to=null) => Add(from==Library.NR?lib.Neural(S.Series,to):lib.Get(from,to));
     void C(string from,string? to=null) => FileFrom(Library.C+from,to);
     void Tree(string src,string dest,Func<string,bool>? allow=null)
     {
@@ -225,12 +250,12 @@ partial class Plan(Settings settings, Library library)
         bool x64=g.X64, opt=S.Engine==Engine.OptiScaler, sf=S.Engine==Engine.ShortFuse, dfc=S.Engine==Engine.Chicken;
         var api=S.Api;
         if(g.Block!=""){Errors.Add(Ui.Get("Packages.InstallationUnavailable")+g.Block+Ui.Get("Packages.KeepThisGameUnmodified"));return;}
-        if(S.Series!=40&&S.Engine!=Engine.HsfOnly)Notes.Add(Ui.Get("Packages.CheckThatTheSelectedNR"));
+        if(S.Engine==Engine.Amd)throw new InvalidOperationException(Ui.Get("Radeon.Unsupported"));
+        if(S.Series is 20 or 30&&S.Engine!=Engine.HsfOnly)Notes.Add(Ui.Get("Packages.CheckThatTheSelectedNR"));
         if(g.XboxPackage!=null)
             Notes.Add(Ui.Get("Packages.XboxWinGDK")+g.XboxPackage+Ui.Get("Packages.VerifyTheAPIAndNative"));
         if(existing){Errors.Add(Ui.Get("Packages.ThisGameHasAnInstallation"));return;}
         if(api==Api.Unknown){Errors.Add(Ui.Get("Packages.SelectTheRenderingAPIUsed"));return;}
-        if(S.Engine!=Engine.HsfOnly&&lib.Hashes[Library.NR]==Library.OfficialNR&&S.Series!=50){Errors.Add(Ui.Get("Packages.TheSuppliedNVIDIANRRuntime"));return;}
         if(S.Series is not (20 or 30 or 40 or 50)){Errors.Add(Ui.Get("Packages.OnlyNVIDIARTX2030"));return;}
         if(g.ReportApis.Length>0&&!g.ReportApis.Contains(api)){Errors.Add(Ui.Get("Packages.SelectAGraphicsAPIListed"));return;}
         if(api==Api.OpenGL && (S.Mfg || S.AddFg&&!S.UseHsf)){Errors.Add(Ui.Get("Packages.OpenGLPermitsOnlyHSF2"));return;}
@@ -304,7 +329,7 @@ partial class Plan(Settings settings, Library library)
         }
         if(api==Api.DX10)Notes.Add(Ui.Get("Packages.DX10UsesASeparateD3D11"));
         FileFrom(Library.NR,host+Library.NR);
-        Modules.Add(Ui.Get("Packages.DLSSNR310916"));
+        Modules.Add(Ui.Get(S.Series==50?"Runtime.Nvidia":"Runtime.Community"));
         if(!native||bridge ||feeder)
         {
             FileFrom(Library.SDK+"nvngx_dlss.dll",host+"nvngx_dlss.dll");
@@ -346,7 +371,7 @@ partial class Plan(Settings settings, Library library)
             if(S.Engine==Engine.Lecram)
             {
                 Modules.Add(Ui.Get("Packages.LecramV108"));
-                FileFrom("Lecram DLSS5 NR/renodx-dlss5 (1).addon64",host+"renodx-dlss5.addon64");
+                FileFrom("Lecram DLSS5 NR/renodx-dlss5.addon64",host+"renodx-dlss5.addon64");
                 consumer.Set("RenoDX.DLSS5","EnableHooks",2);
                 consumer.Set("RenoDX.DLSS5","NeuralUplift",1);
                 if(bridge&&api==Api.DX11)consumer.Set("RenoDX.DLSS5","DX11Source","foreign");
@@ -387,7 +412,7 @@ partial class Plan(Settings settings, Library library)
         bool x64=S.Game.X64;
         string prefix=lib.DfcRoot+(x64?"64-bit/":"32-bit/");
         Modules.Add(Ui.Get("Packages.DeepFriedChicken70"));
-        Modules.Add(Ui.Get("Packages.DLSSNR310916"));
+        Modules.Add(Ui.Get(S.Series==50?"Runtime.Nvidia":"Runtime.Community"));
         FileFrom(Library.NR,"DeepFriedChicken/"+Library.NR);
         if(!native){FileFrom(Library.SDK+"nvngx_dlss.dll");Modules.Add(Ui.Get("Packages.NVIDIASuperResolution"));}
         var ini=ReShade(S.Api);
@@ -469,7 +494,7 @@ partial class Plan(Settings settings, Library library)
             ini.Set("FrameGen","FGOutput",add&&xe?"xefg":add?"dlssg":"nofg");
             ini.Set("FrameGen","External",S.NativeFg&&!multi);
             if(add)ini.Set("FrameGen","FGNvngxReplacement","None");
-            ini.Set("MFGUnlock","RTX40",multi&&!xe);
+            ini.Set("MFGUnlock","RTX40",S.Series==40&&multi&&!xe);
             ini.Set("MFGUnlock","RTX2030",false);
             ini.Set("MFGUnlock","XeFG",multi&&xe);
             if(add||multi)
@@ -554,7 +579,7 @@ partial class Plan(Settings settings, Library library)
         Notes.Add(Ui.Get("Packages.VerifyTheHDRModMatches"));
     }
     public static bool IsConflict(string name)=>Regex.IsMatch(name,
-        @"^(renodx-dlss.*|deep-fried-chicken|stuffed-turkey|hsf|dlss5-.*|alexs-toolkit|renodx-mfgunlock)\.addon(64|32)$|^(OptiScaler\.ini|OptiScaler\.dll|ReShade\.ini|dxgi\.dll|d3d9\.dll|d3d11\.dll|d3d12\.dll|version\.dll|winmm\.dll|dinput8\.dll|opengl32\.dll|vulkan-1\.dll|nvngx_dlssnr\.dll|ReShade(32|64)\.dll)$",RegexOptions.IgnoreCase);
+        @"^(dlssnr_amd|renodx-dlss.*|deep-fried-chicken|stuffed-turkey|hsf|dlss5-.*|alexs-toolkit|renodx-mfgunlock)\.addon(64|32)$|^(OptiScaler\.ini|OptiScaler\.dll|ReShade\.ini|dxgi\.dll|d3d9\.dll|d3d11\.dll|d3d12\.dll|version\.dll|winmm\.dll|dinput8\.dll|opengl32\.dll|vulkan-1\.dll|nvngx_dlssnr\.dll|ReShade(32|64)\.dll)$",RegexOptions.IgnoreCase);
     void CheckConflicts()
     {
         var dir=S.Game.Folder;

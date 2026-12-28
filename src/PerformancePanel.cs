@@ -4,7 +4,7 @@ namespace Dlss5Pilot;
 
 public partial class MainWindow
 {
-    static readonly (int W,int H)[] Sizes=[(1280,720),(1920,1080),(2560,1440),(3440,1440),(3840,2160),(5120,1440),(7680,4320)];
+    internal static readonly (int W,int H)[] Sizes=[(1280,720),(1920,1080),(2560,1440),(3440,1440),(3840,2160),(5120,1440),(7680,4320)];
     static readonly int[] Goals=[60,75,90,100,120,144,165,180,240,360];
     Hardware hardware=Testing.Scratch==null?Hardware.Read():new("Example processor",16,32,18);
     Probe? probe;
@@ -18,6 +18,7 @@ public partial class MainWindow
     void InitPerformance()
     {
         InitCapture();
+        InitReports();
         PixelSize.ItemsSource=Sizes.Select(s=>$"{s.W} × {s.H}").ToArray();
         PixelSize.SelectedIndex=2;
         FpsGoal.ItemsSource=Goals.Select(n=>P("Fps",n)).ToArray();
@@ -67,6 +68,8 @@ public partial class MainWindow
         bool manual=MFG.IsChecked==true&&Factor.Visibility!=Visibility.Visible;
         int factor=MFG.IsChecked==true?(manual?1:Multiplier):FG.IsChecked==true?2:1;
         SyncProfile(w,h,passes,factor);
+        profile=MatchProfile(w,h,passes,factor);
+        if(pending!=null&&pending.Profile!=profile)ReportReady(null);
         scenarioGame=game?.Exe;
         ResumeButton.Visibility=ShowIf(!usingSamples&&calibration?.Samples.Length>0);
         double fps=usingSamples?calibration!.Baseline:BaseRate.Value;
@@ -91,7 +94,15 @@ public partial class MainWindow
             result=new(profile.Rendered,runs.Min(x=>x.Rendered),runs.Max(x=>x.Rendered),measuredOutput??profile.Rendered*factor);
             cost=nr?profile.Delta/passes:0;
         }
-        BaseLabel.Text=P(example?"Example":"Fps",fps.ToString("0.##"));
+        var match=example&&!usingSamples&&!projected&&MeasuredCost.Value==0&&!manual&&profile!=null
+            ?community.FirstOrDefault(x=>x.Profile==profile):null;
+        if(match!=null)
+        {
+            fps=match.Base;
+            result=new(match.Rendered,match.Rendered,match.Rendered,match.Output>0?match.Output:match.Rendered*factor);
+            cost=nr?(1000/result.Average-1000/fps)/passes:0;
+        }
+        BaseLabel.Text=P(example&&match==null?"Example":"Fps",fps.ToString("0.##"));
         AverageValue.Text=P("Fps",result.Average.ToString("F0"));
         AverageDetail.Text=usingSamples?P("Observed",result.Low.ToString("0.#"),result.High.ToString("0.#")):nr?P("Range",result.Low.ToString("F0"),result.High.ToString("F0")):P("BaseOnly");
         CostValue.Text=nr?P("Ms",(passes*cost).ToString("F1")):"—";
@@ -108,7 +119,7 @@ public partial class MainWindow
         RamDetail.Text=hardware.Total>0?P("Free",hardware.Free.ToString("F1")):P("Unknown");
         // Compare like-for-like displayed values, including generated output when available.
         double displayed=Math.Round(result.Output);
-        bool below=!example&&!manual&&displayed<target;
+        bool below=(!example||match!=null)&&!manual&&displayed<target;
         OutputBadge.Visibility=ShowIf(below);
         OutputTile.BorderBrush=below?orange:Ink("#2D3844");
         OutputTile.ToolTip=below?P("Shortfall",displayed,target,target-displayed):P("OutputTip");
@@ -117,6 +128,12 @@ public partial class MainWindow
         NrDetails.Visibility=ShowIf(nr);
         CostLabel.Text=usingSamples?P("Median"):MeasuredCost.Value>0?P("Ms",MeasuredCost.Value.ToString("F1")):P("Auto");
         PassRates.Text=usingSamples||projected?P(projected?"ProjectedRuns":"MeasuredRuns",passes,result.Average.ToString("0.#")):string.Join("       ",Enumerable.Range(1,3).Select(i=>P("Pass",i,FrameEstimate.For(fps,cost,i,1).Average.ToString("F0"))));
+        if(match!=null)
+        {
+            AverageDetail.Text=CostDetail.Text=ProfileStatus.Text=R("Source",match.Count);
+            PassRates.Text=R("Estimate");
+            if(match.Output>0)OutputDetail.Text=R("Source",match.Count);
+        }
         bool gl=SelectedApi==Api.OpenGL;
         bool native=NativeFg.IsChecked==true||((Current is Engine.Paid15 or Engine.Paid16)&&game?.OffersFg(SelectedApi)==true);
         bool two=hsfFactors?gl||series!=40:FG.IsEnabled||native;

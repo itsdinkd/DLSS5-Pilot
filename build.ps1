@@ -1,4 +1,4 @@
-param([switch]$Restore,[switch]$Test,[switch]$Publish)
+param([switch]$Restore,[switch]$Test,[switch]$Publish,[switch]$BundleRuntimes)
 $ErrorActionPreference='Stop'
 Set-Location -LiteralPath $PSScriptRoot
 $env:DOTNET_CLI_HOME=Join-Path $PSScriptRoot 'tools\home'
@@ -12,14 +12,17 @@ if($Restore){
   if($LASTEXITCODE){exit $LASTEXITCODE}
   if(!$Test -and !$Publish){exit 0}
 }
-& $dotnet build src/Dlss5Pilot.csproj --configuration Release --no-restore --nologo
+$pack = "-p:PilotRuntimePack=$($BundleRuntimes.IsPresent)"
+& $dotnet build $pack src/Dlss5Pilot.csproj --configuration Release --no-restore --nologo
 if($LASTEXITCODE){exit $LASTEXITCODE}
 if($Test){
   & $dotnet '.\src\bin\Release\net10.0-windows\win-x64\DLSS5 Pilot.dll' --self-test $PSScriptRoot
   if($LASTEXITCODE){exit $LASTEXITCODE}
 }
 if($Publish){
-  & $dotnet publish src/Dlss5Pilot.csproj --no-restore --configuration Release --output '.\tools\publish'
+  & $dotnet publish $pack src/Dlss5Pilot.csproj --no-restore --configuration Release --output '.\tools\publish'
   if($LASTEXITCODE){exit $LASTEXITCODE}
   Copy-Item -LiteralPath '.\tools\publish\DLSS5 Pilot.exe' -Destination '.\DLSS5 Pilot.exe'
+  $publicHash=if ($BundleRuntimes) { 'PRIVATE' } else { (Get-FileHash -LiteralPath '.\DLSS5 Pilot.exe').Hash }
+  Set-Content -LiteralPath '.\tools\source-publish.txt' -Value $publicHash -Encoding ascii
 }
