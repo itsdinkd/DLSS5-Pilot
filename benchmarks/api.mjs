@@ -52,24 +52,47 @@ async function estimates(db) {
     FROM ranked WHERE n>=3 GROUP BY profile ORDER BY n DESC,profile LIMIT 3500`).all()
   return reply(results.map(({profile,...row})=>({Profile:JSON.parse(profile),...row})),200,300)
 }
-const row=({id,payload,title})=>({id,title,report:JSON.parse(payload)})
+// Display fixtures live only in memory. They are never inserted into reports or read by estimates().
+function example(id,changes,Base,Rendered,Output=0){
+  const Profile={Gpu:'RTX4090',Cpu:'Ryzen7',Threads:16,Ram:32,Api:4,Width:2560,Height:1440,
+    Passes:1,Scale:100,Strength:0,Flags:256,Factor:1,Stage:0,OS:11,...changes}
+  const report=sanitize({Profile,Base,Rendered,Output})
+  return {id:'sample-'+id,title:describe(report),game:Profile.Game,engine:Profile.Engine,api:Profile.Api,
+    payload:JSON.stringify(report)}
+}
+const samples=[
+  example(1,{Game:'alanwake2-dx12',Engine:7,Flags:259,Factor:2,Width:3840,Height:2160},82,61,110),
+  example(2,{Game:'bg3-vulkan',Engine:8,Api:5,Gpu:'RX9070XT',Strength:80,Scale:75},139,102),
+  example(3,{Game:'cyberpunk2077-dx12',Engine:0,Gpu:'RTX4080Super',Cpu:'Core9',Threads:32,Ram:64,
+    Flags:289,Scale:75,Strength:60,Factor:2},113,79,143),
+  example(4,{Game:'subnautica-dx11',Engine:8,Api:3,Gpu:'RX7900XTX',Cpu:'Ryzen9',Threads:32,Flags:259,
+    Passes:2,Strength:85,OS:10,Width:1920,Height:1080},152,91)
+]
+const sampleJson=JSON.stringify(samples)
+const row=({id,payload,title})=>({id,title,report:JSON.parse(payload),...(typeof id==='string'?{sample:true}:{})})
 async function list(url,db){
-  const where=[],args=[]
+  // Only the website opts in. Union before filtering and pagination so the A–Z order stays stable.
+  const show=url.searchParams.get('samples')==='1'
+  const from=show?` FROM (SELECT id,title,game,engine,api,payload FROM reports UNION ALL
+    SELECT value->>'id', value->>'title', value->>'game', value->>'engine', value->>'api', value->>'payload'
+    FROM json_each(?))`:' FROM reports'
+  const source=show?[sampleJson]:[]
+  const where=[],args=[...source]
   for(const key of ['game','engine','api']){
     const value=url.searchParams.get(key)
     if(!value)continue
     if(key==='game'?!Object.hasOwn(gamesById,value):!/^\d$/.test(value))return fail(400)
     where.push(key+'=?')
-    args.push(value)
+    args.push(key==='game'?value:Number(value))
   }
   const q=url.searchParams.get('q')?.trim().slice(0,70)
   if(q){where.push('instr(lower(title),lower(?))>0');args.push(q)}
   const part=where.length?' WHERE '+where.join(' AND '):''
   const offset=Math.min(1e7,Math.max(0,Number(url.searchParams.get('offset'))|0))
   const [count,page,filters]=await db.batch([
-    db.prepare('SELECT count(*) AS total FROM reports'+part).bind(...args),
-    db.prepare('SELECT id,title,payload FROM reports'+part+' ORDER BY title COLLATE NOCASE,id LIMIT 25 OFFSET ?').bind(...args,offset),
-    db.prepare('SELECT DISTINCT game FROM reports')
+    db.prepare('SELECT count(*) AS total'+from+part).bind(...args),
+    db.prepare('SELECT id,title,payload'+from+part+' ORDER BY title COLLATE NOCASE,id LIMIT 25 OFFSET ?').bind(...args,offset),
+    db.prepare('SELECT DISTINCT game'+from).bind(...source)
   ])
   return reply({total:count.results[0].total,rows:page.results.map(row),games:filters.results.map(r=>r.game)})
 }
@@ -79,6 +102,10 @@ export async function api(request,db){
     if(request.method==='GET'){
       if(path==='/v1/estimates')return await estimates(db)
       if(path==='/v1/reports')return await list(url,db)
+      if(path.startsWith('/v1/reports/sample-')){
+        const hit=samples.find(s=>path==='/v1/reports/'+s.id)
+        return hit?reply(row(hit)):fail(404)
+      }
       if(/^\/v1\/reports\/[1-9]\d{0,9}$/.test(path)){
         const hit=await db.prepare('SELECT id,title,payload FROM reports WHERE id=?').bind(Number(path.split('/').pop())).first()
         return hit?reply(row(hit)):fail(404)

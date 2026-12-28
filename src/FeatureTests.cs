@@ -18,10 +18,20 @@ static partial class Testing
             amd.GeForceEngines.Visibility==Visibility.Collapsed&&amd.GenCard.Visibility==Visibility.Collapsed&&
             amd.NativeBox.Visibility==Visibility.Collapsed&&amd.PreSr.Visibility==Visibility.Collapsed&&
             amd.ApiBox.Items.Count==6&&amd.GpuValue.Text==gpu.Name,"Radeon-only controls");
+        Assert(amd.CompatibilityHeading.Visibility==Visibility.Collapsed&&amd.Verdict.Visibility==Visibility.Collapsed&&
+            amd.Note.Visibility==Visibility.Collapsed&&amd.ReportButton.Visibility==Visibility.Collapsed&&
+            amd.SearchApi.Visibility==Visibility.Collapsed&&amd.CacheInfo.Visibility==Visibility.Collapsed&&
+            amd.ApiBox.Visibility==Visibility.Visible,"Radeon API selector only");
         amd.ShowGame(blocked);
+        Assert(amd.Warning.Text.Contains(blocked.Block),"Radeon protected-game reason remains visible");
         Assert(!amd.Submit.IsEnabled&&!amd.BenchButton.IsEnabled&&!amd.CalibrateButton.IsEnabled,"AMD protected game");
         amd.ShowGame(old with {Api=Api.DX12});
         Assert(!amd.Submit.IsEnabled&&amd.ApiBox.SelectedIndex==0,"AMD x86 DX12");
+        var limited=game with {Reports=[game.Reports[0] with {Api=Api.DX12}]};
+        amd.ShowGame(limited);
+        amd.ApiBox.SelectedIndex=(int)Api.Vulkan;
+        Assert(amd.ApiBox.SelectedIndex==(int)Api.Vulkan&&amd.Submit.IsEnabled&&amd.BenchButton.IsEnabled&&
+            amd.ReportButton.Visibility==Visibility.Collapsed,"Radeon ignores GeForce report restrictions");
         amd.ShowGame(game);
         Assert(amd.Submit.IsEnabled&&amd.BenchButton.IsEnabled&&amd.CalibrateButton.IsEnabled&&
             amd.SharePanel.Visibility==Visibility.Collapsed&&amd.RenoMode.IsChecked==true&&amd.SmallModel.IsChecked==true,"AMD initial profile");
@@ -57,6 +67,10 @@ static partial class Testing
         var geForce=new MainWindow();
         Assert(geForce.RadeonModes.Visibility==Visibility.Collapsed&&geForce.RadeonOptions.Visibility==Visibility.Collapsed&&
             geForce.RadeonPassLabel.Visibility==Visibility.Collapsed,"Radeon controls hidden on GeForce");
+        geForce.ShowGame(limited);
+        geForce.ApiBox.SelectedIndex=(int)Api.Vulkan;
+        Assert(geForce.CompatibilityHeading.Visibility==Visibility.Visible&&geForce.ReportButton.Visibility==Visibility.Visible&&
+            geForce.ApiBox.SelectedIndex==(int)Api.DX12,"GeForce retains reported API restrictions");
         geForce.Close();
         var tuning=new RadeonTuning(false,true,2,75,80);
         var ini=tuning.Configure("[Network]\nModel = CC_SMALL_FP8\n[RenoDX]\nEnabled = 1\n[DlssNr]\nWorkingScale=1.000");

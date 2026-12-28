@@ -220,7 +220,7 @@ static partial class Scanner
         Table(headers.PEHeader.DelayImportTableDirectory,32,4);
         return(headers.CoffHeader.Machine==Machine.Amd64,set);
     }
-    public static Game Analyze(string input, Compatibility db)
+    public static Game Analyze(string input, Compatibility db,bool radeon=false)
     {
         string exe=Locate(input),dir=Path.GetDirectoryName(exe)!,name=Path.GetFileName(exe);
         if(!File.Exists(exe)||!name.EndsWith(".exe",StringComparison.OrdinalIgnoreCase))throw new IOException(Ui.Get("Scanner.TheSelectedExecutableCouldNot"));
@@ -240,6 +240,8 @@ static partial class Scanner
         bool related=subGdk&&reports.Length==0;
         if(related)reports=db.Match("Subnautica2-Win64-Shipping.exe");
         string block=reports.FirstOrDefault(r=>r.AC.Length>0)?.AC??"";
+        // Keep anti-cheat restrictions on every GPU. Community engine reports cannot select a Radeon API.
+        if(radeon)reports=[];
         if(Regex.IsMatch(name,@"^(cod|cod22|cod23|cod24|cod25|cod26|sp26-cod|modernwarfare4?|warzone|bootstrapper|valorant.*|FortniteClient.*|cs2|RainbowSix.*|r5apex.*|GTA5_Enhanced_BE|GTAOnline|destiny2|Overwatch|TslGame|eldenring|start_protected_game)\.exe$",RegexOptions.IgnoreCase) ||
             Regex.IsMatch(exe,@"[\\/]Call of Duty(?:[® ]|[\\/])",RegexOptions.IgnoreCase))block=Ui.Get("Scanner.ProtectedTitle");
         if(Regex.IsMatch(name,@"^(victory|gta6|gtavi)\.exe$",RegexOptions.IgnoreCase))block=Ui.Get("Scanner.UnverifiedPCRelease");

@@ -159,7 +159,7 @@
       <Canvas Width="40" Height="40"><Path Data="M2 29 L14 7 H21 L9 29 Z" Fill="#7CE7C0"/><Path Data="M12 29 L24 7 H31 L19 29 Z" Fill="#7CE7C0"/><Path Data="M22 29 L34 7 H39 L27 29 Z" Fill="#4E8396"/><Path Data="M9 33 H27" Stroke="#ADEADA" StrokeThickness="2"/></Canvas>
      </Viewbox>
      <TextBlock FontSize="22" FontWeight="SemiBold" Text="{local:Label Interface.DLSS5Pilot}"/>
-     <Border Background="#23303D" CornerRadius="5" Margin="11,3,0,0" Padding="7,3"><TextBlock FontSize="11" Foreground="#B7C8D9" Text="1.5.1"/></Border>
+     <Border Background="#23303D" CornerRadius="5" Margin="11,3,0,0" Padding="7,3"><TextBlock FontSize="11" Foreground="#B7C8D9" Text="1.5.2"/></Border>
     </StackPanel>
    </DockPanel>
   </Border>
@@ -334,7 +334,7 @@
      <StackPanel Grid.Column="2">
       <Border x:Name="CompatCard" Style="{StaticResource card}">
        <StackPanel>
-        <DockPanel>
+        <DockPanel x:Name="CompatibilityHeading">
          <Button DockPanel.Dock="Right" Style="{StaticResource link}" x:Name="RefreshButton" Content="{local:Label Interface.RefreshList}" Click="RefreshDb"/>
           <TextBlock Style="{StaticResource h}" Text="{local:Label Interface.Compatibility}"/>
         </DockPanel>
@@ -343,7 +343,7 @@
         <Button x:Name="ReportButton" Visibility="Collapsed" Content="{local:Label Interface.ViewCommunityReport}" Click="ReportClick" Style="{StaticResource link}" HorizontalAlignment="Left" Margin="-4,0,0,7"/>
         <DockPanel>
          <TextBlock DockPanel.Dock="Right" Margin="10,0,0,0" x:Name="Bitness" Style="{StaticResource muted}" Text="—"/>
-         <TextBlock DockPanel.Dock="Left" Text="{local:Label Interface.GraphicsAPI}" Margin="0,0,12,0"/>
+         <TextBlock x:Name="ApiCaption" DockPanel.Dock="Left" Text="{local:Label Interface.GraphicsAPI}" Margin="0,0,12,0"/>
          <ComboBox x:Name="ApiBox" SelectionChanged="Changed"/>
         </DockPanel>
         <Button x:Name="SearchApi" Click="SearchApiClick" Style="{StaticResource link}" Content="{local:Label Interface.SearchGoogleForSupportedAPIs}" HorizontalAlignment="Left" Margin="0,8,0,0"/>

@@ -84,7 +84,7 @@ On a supported Radeon system, Pilot shows **DLSSNR-AMD** in the main window and 
 | DX12 | Native Direct3D with ReShade | No native support |
 | Vulkan | Local Vulkan layer | Local Vulkan layer |
 
-1. Select the game and confirm its API. OpenGL and native 32-bit DX12 are unavailable. For an existing 32-bit vkd3d-proton setup, use the Vulkan path only if the game already presents through Vulkan.
+1. Choose the API the game uses under **Graphics API**. Pilot can suggest an API from local game files. GeForce compatibility reports do not limit Radeon choices. OpenGL and native 32-bit DX12 are unavailable. For an existing 32-bit vkd3d-proton setup, use the Vulkan path only if the game already presents through Vulkan.
 2. Choose **RenoDX** for RenoDX-style processing or **Original** for DLSSNR-AMD’s own processing. Both use the same ReShade feeder. Start with **Small FP8** and one full-resolution pass. To compare **Silver Aardwold**, keep the scene and other settings the same.
 3. **Balanced** uses 75% model resolution and 80% strength. **Performance** uses 50% resolution and 70% strength. For a custom profile, choose 33–100% resolution, 0–100% strength and 1–3 passes. Lower model resolution first if the game slows down.
 4. Select **View Files** for a preview or **Review installation** to prepare and confirm the package. Supply your own original `nvngx_dlssnr.dll` 310.9.16 as a model source on first use. Pilot downloads the matching [TheAutomatic Windows preview](https://github.com/TheAutomatic/DLSSNR-AMD/releases/tag/v0.1.2m1) into `required files/AMD/0.1.2m1`, verifies the archive, then runs its model reader. It reads weights from the selected file without loading the DLL into the game.

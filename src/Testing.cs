@@ -56,6 +56,8 @@ static partial class Testing
         string x86=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.SystemX86),"where.exe");
         var exe=Fixture(x64,"Subnautica2/Binaries/Win64/Subnautica2-Win64-Shipping.exe");
         var game=Scanner.Analyze(exe,db);
+        var radeonScan=Scanner.Analyze(exe,db,radeon:true);
+        Assert(radeonScan.Reports.Length==0&&radeonScan.Api==Api.DX12,"Radeon scans independently of engine reports");
         Assert(game.X64 && game.Dlss && game.Fg && game.Api==Api.DX12,"Subnautica profile");
         var old=Scanner.Analyze(Fixture(x86,"oldgame/DemoOriginal.exe"),db);
         Assert(!old.X64,"x86 architecture");

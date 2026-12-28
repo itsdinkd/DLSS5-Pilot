@@ -105,10 +105,10 @@ public partial class MainWindow : Window
     public async Task Pick(string path)
     {
         if(busy)return;
-        Working(true,Ui.Get("MainWindow.CheckingTheExecutableAndMatching"));
+        Working(true,IsRadeon?A("Scanning"):Ui.Get("MainWindow.CheckingTheExecutableAndMatching"));
         try
         {
-            var selected=await Task.Run(()=>Scanner.Analyze(path,db));
+            var selected=await Task.Run(()=>Scanner.Analyze(path,db,IsRadeon));
             ShowGame(selected);
             Working(false,game!.Block!=""?Ui.Get("MainWindow.ProtectedOrUnsupportedGame"):receipt!=null?Ui.Get("MainWindow.ManagedInstallationSelected"):Ui.Get("MainWindow.ScannedLocally")+game.Source+Ui.Get("MainWindow.VerifyDetectedSettings"));
         }
@@ -439,6 +439,7 @@ public partial class MainWindow : Window
     }
     async void RefreshDb(object sender,RoutedEventArgs e)
     {
+        if(IsRadeon)return;
         Working(true,Ui.Get("MainWindow.RefreshingThePublicCompatibilityList"));
         try
         {
@@ -447,7 +448,7 @@ public partial class MainWindow : Window
             {
                 game=await Task.Run(()=>Scanner.Analyze(game.Exe,db));
                 if(receipt==null&&game.ReportApis.Length>0&&!game.ReportApis.Contains(SelectedApi))
-                    ApiBox.SelectedIndex=IsRadeon&&game.Api>Api.Vulkan?0:(int)game.Api;
+                    ApiBox.SelectedIndex=(int)game.Api;
             }
             RenderPlan();Working(false,Ui.Get("MainWindow.RefreshedFromDlss5CompatPages"));
         }
@@ -478,7 +479,7 @@ public partial class MainWindow : Window
     void ReportClick(object sender,RoutedEventArgs e)
     {
         if(game==null)return;
-        if(IsRadeon){RadeonReport();return;}
+        if(IsRadeon)return;
         string details=string.Join("\n\n",game.Reports.Select(r=>Ui.Get("MainWindow.ReportDetails",r.Name,r.Api,r.Engine,r.Verdict,r.Build,r.Note,r.Known,(r.AC==""?Ui.Get("MainWindow.NoneListed"):r.AC),(r.UsesDlss?Ui.Get("MainWindow.Yes"):Ui.Get("MainWindow.Unknown")),(r.GameFG?Ui.Get("MainWindow.Yes"):Ui.Get("MainWindow.Unknown")))+(Current is Engine.Paid15 or Engine.Paid16?Ui.Get("MainWindow.ReportedFeatureInputs")+r.Features:"")+Ui.Get("MainWindow.ModsThatRanWellWith")+(r.Mods==""?Ui.Get("MainWindow.NoneReported"):r.Mods)));
         string match=game.RelatedReport?Ui.Get("MainWindow.RelatedWin64ReportFor")+game.Reports[0].Exe+Ui.Get("MainWindow.XboxCompatibilityIsUnconfirmed"):Ui.Get("MainWindow.MatchedLocallyByExecutableName");
         var report=game.Reports.FirstOrDefault(x=>x.Api==SelectedApi)??game.Reports.First();
@@ -523,7 +524,7 @@ public partial class MainWindow : Window
             var progress=new Progress<string>(Tell);
             string result=await Task.Run(()=>Install.Restore(exe,progress));
             receipt=null;
-            if(File.Exists(exe))ShowGame(await Task.Run(()=>Scanner.Analyze(exe,db)));
+            if(File.Exists(exe))ShowGame(await Task.Run(()=>Scanner.Analyze(exe,db,IsRadeon)));
             else {game=null;GameName.Text=Ui.Get("Interface.ChooseAGame");ExePath.Text=Ui.Get("MainWindow.DropAGameExecutableHere");RenderPlan();}
             Working(false,result);Dialog(Ui.Get("MainWindow.RestoreComplete"),result);
         }

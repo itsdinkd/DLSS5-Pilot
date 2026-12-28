@@ -82,8 +82,13 @@ public partial class MainWindow
     }
     void FilterApis()
     {
+        if(IsRadeon)
+        {
+            DisableItems(ApiBox,i=>game?.X64!=false||i!=(int)Api.DX12);
+            return;
+        }
         var options=game?.ReportApis??[];
-        DisableItems(ApiBox,i=>(options.Length==0||options.Contains((Api)i))&&!(IsRadeon&&game?.X64==false&&i==(int)Api.DX12));
+        DisableItems(ApiBox,i=>options.Length==0||options.Contains((Api)i));
     }
     void RefreshExtras()
     {

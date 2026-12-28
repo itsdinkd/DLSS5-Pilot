@@ -16,6 +16,9 @@ public partial class MainWindow
     void InitRadeon()
     {
         Title=A("Title");
+        CompatibilityHeading.Visibility=Verdict.Visibility=Note.Visibility=ReportButton.Visibility=
+            SearchApi.Visibility=CacheInfo.Visibility=Visibility.Collapsed;
+        ApiCaption.Style=(Style)FindResource("h");
         GpuTitle.Text=radeon!.Name;
         GeForceEngines.Visibility=GenCard.Visibility=NativeBox.Visibility=PreSr.Visibility=
             NameGuide.Visibility=ExportFiles.Visibility=Issue.Visibility=Visibility.Collapsed;
@@ -74,15 +77,6 @@ public partial class MainWindow
         Tuning.Text=A("Tuning",Passes.SelectedItem!,t.Scale,t.Strength);
         FlowHelp.Text=A("Flow");
         ShowTags(A("Tags",mode,model));
-        SearchApi.Visibility=ShowIf(game is {ReportApis.Length:0,Block:""}&&!managed);
-        ReportButton.Visibility=ShowIf(game?.Reports.Length>0);
-        CacheInfo.Text=db.Count==0?Ui.Get("MainWindow.LocalLookupUnavailable"):Ui.Get("MainWindow.CompatibilityData0Reports",$"{db.Count:N0}");
-        Verdict.Text=game==null?Ui.Get("MainWindow.WaitingForAGame"):game.Block!=""?Ui.Get("MainWindow.Blocked")+game.Block:
-            game.RelatedReport?Ui.Get("MainWindow.XboxWinGDKNoExactReport"):eligible?A("Available",SelectedApi):A("Unconfirmed");
-        Verdict.Foreground=game?.Block.Length>0?red:eligible||game==null?Accent:orange;
-        Note.Text=game==null?A("Browse"):game.Block!=""?Ui.Get("MainWindow.ProtectedOrUnsupportedGame"):
-            !SupportedGpu?A("Unsupported"):eligible?A("Verify"):A("Choose");
-
         Packages.Children.Clear();
         PackageTitle.Text=managed?Ui.Get("MainWindow.Installation"):Ui.Get("Interface.InstallPreview");
         Restore.Visibility=ShowIf(managed);
@@ -96,10 +90,17 @@ public partial class MainWindow
             Warning.Text=r.Complete?r.Instructions:Ui.Get("MainWindow.InterruptedInstallUseRestoreTo");
             return;
         }
+        if(game is {Block.Length:>0})
+        {
+            Warning.Foreground=red;
+            Warning.Text=Ui.Get("MainWindow.Blocked")+game.Block;
+            Estimate.Text="";
+            return;
+        }
         Row(A("Engine",Radeon.Release,mode),!eligible);
         Row(A("FeederRoute",SelectedApi switch{Api.DX9=>A("Dxvk"),Api.Vulkan=>A("Layer"),Api.Unknown=>A("Feeder"),_=>A("Dxgi")}),!eligible);
         Row(A("Model",model,Passes.SelectedItem!),!eligible);
-        Warning.Text=A("FirstUse");
+        Warning.Text=game!=null&&!eligible?A("Choose"):A("FirstUse");
         Estimate.Text=game==null?Ui.Get("MainWindow.SelectAGameToSee"):eligible?A("Preview"):"";
     }
 
@@ -148,18 +149,9 @@ public partial class MainWindow
         }
         catch(Exception ex){Error(ex);}
     }
-    void RadeonReport()
-    {
-        if(game is not {Reports.Length:>0} g)return;
-        var report=g.Reports.FirstOrDefault(r=>r.Api==SelectedApi)??g.Reports[0];
-        string details=A("Verify")+"\n\n"+string.Join("\n",g.Reports.Select(r=>A("Report",r.Name,r.Api)).Distinct());
-        if(Dialog(Ui.Get("MainWindow.CommunityReport"),details,Ui.Get("MainWindow.OpenCompatibilitySite")))
-            Process.Start(new ProcessStartInfo(ReportUrl(report)){UseShellExecute=true});
-    }
-
     (FrameworkElement Element,string Title,string Body)[] RadeonTour()=>[
         (TargetCard,Ui.Get("Tour.GameTitle"),Ui.Get("Tour.GameBody")),
-        (CompatCard,Ui.Get("Tour.CompatibilityTitle"),A("TourApi")),
+        (CompatCard,Ui.Get("Interface.GraphicsAPI"),A("TourApi")),
         (RenoMode,A("Reno"),A("RenoGuide")),
         (ClassicMode,A("Classic"),A("ClassicGuide")),
         (Preset,A("Preset"),A("TourPreset")),

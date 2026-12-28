@@ -84,8 +84,7 @@ internal static class Radeon
         "2B41C888CF4155B8958C665BA64018AB0BD25C85FC71A2B6DB86D0D04D1F7FBD";
     internal static bool ModelsReady()=>new[]{Small,Silver}.All(n=>File.Exists(Local.In(Root,n))&&Local.Hash(Local.In(Root,n))==ModelHash(n));
     internal static bool Supported(Game game,Api api,int rdna)=>rdna is 3 or 4 && game.Block=="" &&
-        (api is Api.DX9 or Api.DX10 or Api.DX11 or Api.Vulkan || api==Api.DX12&&game.X64) &&
-        (game.ReportApis.Length==0||game.ReportApis.Contains(api));
+        (api is Api.DX9 or Api.DX10 or Api.DX11 or Api.Vulkan || api==Api.DX12&&game.X64);
 
     internal static async Task Download(bool x64)
     {
