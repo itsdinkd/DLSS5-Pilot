@@ -56,7 +56,7 @@ The checked workspace uses 64-bit Windows, PowerShell 7.6.9 and .NET SDK 10.0.40
 .\build.ps1 -Test
 ```
 
-The full suite expects the local component library, catalogs, compatibility data and both Windows architectures of `where.exe`. A source-only copy can compile after restore but lacks the package inputs. Keep personal binaries and active profiles out of shared source archives.
+The full suite expects the non-Lecram components, the RTX 50 runtime at `required files/Runtimes/Pilot/RTX50/nvngx_dlssnr.dll`, catalogs, compatibility data and both Windows architectures of `where.exe`. Allow several GB of temporary disk space. A source-only copy can compile after restore but lacks the package inputs. Keep personal binaries and active profiles out of shared source archives.
 
 **Publish after the tests pass.** Close Pilot first. The command writes to `tools\publish` and replaces the executable in the workspace root. Preserve the previous build and matching catalogs if a rollback may be needed.
 
@@ -88,6 +88,7 @@ The normal app resolves its library relative to the executable. A binary launche
 ### What the suite exercises
 
 - [Testing.Run](../src/Testing.cs) creates `tools/test-<guid>/`, copies x86 and x64 stand-ins and redirects test receipts into that directory. It never launches those stand-ins. Successful runs remove their temporary tree. A failed assertion can leave a directory for inspection.
+- [TestLibrary.cs](../src/TestLibrary.cs) stages named non-Lecram inputs into the temporary library for both self-tests and previews. It creates the free Lecram files, an extracted v15 folder and a v16 ZIP from inert text. No Lecram download or purchase is required for testing. Both versions must pass, and the suite checks rejection of swapped hosts and test files under production hashes. These tests exercise package handling and restore, not the vendor binaries.
 - The planning matrix covers six graphics APIs × eight engine choices × two architectures × four FG/MFG combinations, or **384 cases** with the native feature flags off. Separate cases cover selected native, HSF, Bridge, Frame Warp and rejected combinations.
 - The suite checks all loaded catalog entries. It also exercises a corrupted asset, an existing loader, export, diagnostics, preservation of edits, an unrelated save and restore. It writes off-screen PNGs under `tools/`. Their game paths and GPU labels are test data.
 - The 1.1 baseline is **1,084 checks** and **11 install/restore scenarios** with the supplied library. Check counts can change as inputs and assertions change. Review the reasons for any drop in coverage.

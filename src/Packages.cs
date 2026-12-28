@@ -28,28 +28,35 @@ class Library
     readonly Dictionary<string,string> nrFiles=new(StringComparer.Ordinal);
     readonly Dictionary<string,string> runtimeFiles=new(StringComparer.OrdinalIgnoreCase);
     public string? WarpRuntime=>runtimeFiles.GetValueOrDefault(Plan.WarpDll);
-    public readonly PaidLibrary Paid=new();
+    public readonly PaidLibrary Paid=Testing.Scratch==null?new():Testing.PaidFixtures();
     public string? ChickenPath;
     public const string DfcManifest="BACF853E489549832968ACD42A9F30126025FE94BE1ED34D2B57158D4809CDC6";
     public string? DfcRoot;
     public bool Dfc7 => DfcRoot!=null;
     public Asset[] ChickenFiles=[];
     public string ChickenError="";
-    public Library()
+    internal static Dictionary<string,string> ReadCatalog(out Dictionary<string,string> shadersCatalog)
     {
         var file=Path.Combine(Local.Data,"components.json");
         if(Local.Hash(file)!="786304388DD8DE526CEB9EC81AD9DB92802B12E43D4F13C64FD430725887A7EA")
             throw new IOException(Ui.Get("Packages.TheBuiltInLibraryManifest"));
-        Hashes=JsonSerializer.Deserialize<Dictionary<string,string>>(File.ReadAllText(file))!;
+        var hashes=JsonSerializer.Deserialize<Dictionary<string,string>>(File.ReadAllText(file))!;
         string options=Path.Combine(Local.Data,"options.json");
         if(Local.Hash(options)!="64A4F2E4F5ADD5C989C8137A828942D3A415B7D512962F9C62A8DCCDD71BB99B")
             throw new IOException(Ui.Get("Packages.TheOptionalPackageListChanged"));
-        foreach(var a in JsonSerializer.Deserialize<Dictionary<string,string>>(File.ReadAllText(options))!)Hashes.Add(a.Key,a.Value);
-        if(Hashes[NR]!=CompatNR)throw new IOException(Ui.Get("Packages.TheRTX4090RuntimeDoes"));
+        foreach(var a in JsonSerializer.Deserialize<Dictionary<string,string>>(File.ReadAllText(options))!)hashes.Add(a.Key,a.Value);
+        if(hashes[NR]!=CompatNR)throw new IOException(Ui.Get("Packages.TheRTX4090RuntimeDoes"));
         string shaders=Path.Combine(Local.Data,"launchpad.json");
-        if(File.Exists(shaders)&&Local.Hash(shaders)=="98B561BC4AAECB44397DD63415F6F13818B2CFEA6C69AD9924ACD8E77E479605")
+        shadersCatalog=File.Exists(shaders)&&Local.Hash(shaders)=="98B561BC4AAECB44397DD63415F6F13818B2CFEA6C69AD9924ACD8E77E479605"
+            ?JsonSerializer.Deserialize<Dictionary<string,string>>(File.ReadAllText(shaders))!:[];
+        return hashes;
+    }
+    public Library()
+    {
+        Hashes=ReadCatalog(out var manifest);
+        if(Testing.Scratch!=null)Testing.UseFreeFixtures(Hashes);
+        if(manifest.Count>0)
         {
-            var manifest=JsonSerializer.Deserialize<Dictionary<string,string>>(File.ReadAllText(shaders))!;
             Launchpad=manifest.All(kv=>File.Exists(Local.In(Local.Lib,kv.Key)));
             if(Launchpad)foreach(var kv in manifest)Hashes.Add(kv.Key,kv.Value);
         }

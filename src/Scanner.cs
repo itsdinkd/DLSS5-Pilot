@@ -32,7 +32,7 @@ record Game(string Exe, bool X64, Api Api, bool Dlss, bool Fg, string Block, Rep
 static class Local
 {
     public static string Root = Path.TrimEndingDirectorySeparator(AppContext.BaseDirectory);
-    public static string Lib => Path.Combine(Root, "required files");
+    public static string Lib => Path.Combine(Testing.Scratch??Root, "required files");
     public static string Data => Path.Combine(Root, "data");
     public static string State => Path.Combine(Testing.Scratch??Root, "profiles");
     public static readonly JsonSerializerOptions Json = new() { WriteIndented = true };

@@ -1,0 +1,90 @@
+using System.IO.Compression;
+
+namespace Dlss5Pilot;
+
+static partial class Testing
+{
+    const string Host="dlss5-nr-host/nr-host64.exe";
+    const string Free="Lecram DLSS5 NR/";
+    static string Marker(Engine engine,string name)=>$"Pilot inert test data / {engine} / {name}";
+    static string Digest(Engine engine,string name)=>
+        Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(Marker(engine,name))));
+
+    internal static PaidLibrary PaidFixtures()
+    {
+        if(!IsFixture(Local.Lib))throw new InvalidOperationException();
+        return new(new[]{Engine.Paid15,Engine.Paid16}.ToDictionary(e=>e,
+            e=>PaidLibrary.Names(e).ToDictionary(name=>name,name=>Digest(e,name))));
+    }
+
+    internal static void UseFreeFixtures(Dictionary<string,string> hashes)
+    {
+        if(!IsFixture(Local.Lib))throw new InvalidOperationException();
+        foreach(var name in hashes.Keys.Where(k=>k.StartsWith(Free,StringComparison.Ordinal)).ToArray())
+            hashes[name]=Digest(Engine.Lecram,name);
+    }
+
+    static void PrepareLibrary(bool quick)
+    {
+        Assert(IsFixture(Local.Lib)&&!Directory.Exists(Local.Lib),"isolated component library");
+        string Destination(string name)
+        {
+            var path=Local.In(Local.Lib,name);
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            return path;
+        }
+
+        // Exercise both discovery paths. The ordinary release digests must reject these text files.
+        string folder=PaidLibrary.Folder(Engine.Paid15)+"/";
+        foreach(var name in PaidLibrary.Names(Engine.Paid15))
+            File.WriteAllText(Destination(folder+name),Marker(Engine.Paid15,name));
+        using(var zip=ZipFile.Open(Destination("fixture-v16.zip"),ZipArchiveMode.Create))
+        {
+            foreach(var name in PaidLibrary.Names(Engine.Paid16))
+            {
+                using var stream=zip.CreateEntry("v16/"+name).Open();
+                stream.Write(Encoding.UTF8.GetBytes(Marker(Engine.Paid16,name)));
+            }
+        }
+        var normal=new PaidLibrary();
+        Assert(!normal.Has(Engine.Paid15)&&!normal.Has(Engine.Paid16),"release pins reject test data");
+        var host=Destination(folder+Host);
+        File.WriteAllText(host,Marker(Engine.Paid16,Host));
+        var mixed=PaidFixtures();
+        Assert(!mixed.Has(Engine.Paid15)&&mixed.Has(Engine.Paid16),"reject mixed hosts");
+        File.WriteAllText(host,Marker(Engine.Paid15,Host));
+
+        // Only named non-Lecram inputs are read. Never enumerate the user's library or its ZIPs.
+        var source=Local.In(Local.Root,"required files");
+        bool Stage(string name)
+        {
+            if(name.Contains("Lecram",StringComparison.OrdinalIgnoreCase)||
+                name.Contains("nr-host",StringComparison.OrdinalIgnoreCase)||
+                name.Contains("latewarp",StringComparison.OrdinalIgnoreCase))
+                throw new InvalidDataException(name);
+            var path=Local.In(source,name);
+            if(!File.Exists(path))return false;
+            File.Copy(path,Destination(name));
+            return true;
+        }
+        var catalog=Library.ReadCatalog(out var shaders);
+        foreach(var name in catalog.Keys.Concat(shaders.Keys))
+        {
+            if(name.StartsWith(Free,StringComparison.Ordinal))
+                File.WriteAllText(Destination(name),Marker(Engine.Lecram,name));
+            else Stage(name);
+        }
+        Stage(RuntimePack.Official);
+        Stage("MFG Unlocker/MFGUnlocker-v1.8.2.zip");
+        const string chicken="Deep Fried Chicken v7.0.1/payload/";
+        const string manifest=chicken+"dfc-payload.json";
+        if(Stage(manifest))
+        {
+            Assert(Local.Hash(Destination(manifest))==Library.DfcManifest,"Chicken manifest");
+            using var doc=JsonDocument.Parse(File.ReadAllBytes(Destination(manifest)));
+            foreach(var file in doc.RootElement.GetProperty("files").EnumerateObject())Stage(chicken+file.Name);
+        }
+        if(!quick)
+            foreach(bool x64 in new[]{false,true})Stage("AMD/"+Radeon.Release+"/"+Radeon.Archive(x64));
+    }
+}

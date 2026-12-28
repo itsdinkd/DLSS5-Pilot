@@ -13,13 +13,15 @@
 
 You’ll need **64-bit Windows**, a **GeForce RTX 20–50 series** or [supported AMD Radeon](docs/GUIDE.md#amd-radeon) GPU and the components for your chosen engine. For neural rendering, check that your NR runtime supports your GPU. HSF can run frame generation on its own.
 
-1. **Build Pilot from source** if you do not already have the executable. Install the .NET 10 SDK and run the command below in PowerShell from the repository root. It creates a self-contained, unsigned `DLSS5 Pilot.exe`.
+1. **Download the Windows x64 ZIP** from [GitHub Releases](https://github.com/itsdinkd/DLSS5-Pilot/releases/latest) and extract the entire archive to a writable folder. Launch `DLSS5 Pilot.exe` from there. The executable is self-contained and unsigned.
+
+   To build it yourself, install the .NET 10 SDK and run this command in PowerShell from the repository root.
 
    ```powershell
    .\build.ps1 -Restore -Publish
    ```
 
-2. **Add your components.** The repository contains source and catalogs. A runtime-enabled executable prepares its NVIDIA files on startup. Follow the [setup guide](docs/PUBLIC.md) to supply your own engine, runtimes and dependencies under `required files`. Restart Pilot after adding files.
+2. **Add your components.** The public ZIP includes Pilot and its catalogs. NVIDIA runtimes, ReShade for GeForce and third-party engines are supplied separately. Follow the [setup guide](docs/PUBLIC.md) to supply your own engine, runtimes and dependencies under `required files`. Restart Pilot after adding files.
 3. **Keep the folders together.** Leave `data`, `required files` and `profiles` beside the executable. **Keep `profiles` across updates.** It holds your installation receipts, archived files and calibration history.
 
 ## First installation on NVIDIA
@@ -63,7 +65,7 @@ Keep each release’s `dlss5-nr.build.json` and `dlss5-nr-host/` together at the
 
 Pilot installs **ReShade 6.8.0 with add-on support** on NVIDIA profiles that use ReShade. It installs the files and settings required by the selected engine after you review the plan. Install only one engine at a time. Some profiles need separate engine packages, including any paid add-ons.
 
-The runtime-enabled build unpacks DLSS **310.9.16**, Streamline **2.14.16**, ReShade and the matching NR runtime on startup. The source-only build expects you to supply them. The table lists each file by its original name. Optional files depend on the features you select.
+The public release requires you to supply these files. The private runtime-enabled build unpacks DLSS **310.9.16**, Streamline **2.14.16**, ReShade and the matching NR runtime on startup. The table lists each file by its original name. Optional files depend on the features you select.
 
 | File | What it does | Where to get it if missing |
 | --- | --- | --- |

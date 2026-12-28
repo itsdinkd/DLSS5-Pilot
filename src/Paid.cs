@@ -4,7 +4,7 @@ namespace Dlss5Pilot;
 // Only file names and release digests belong in the app. Owners supply the packages.
 sealed class PaidLibrary
 {
-    static readonly Dictionary<Engine,Dictionary<string,string>> pins=new(){
+    static readonly Dictionary<Engine,Dictionary<string,string>> releases=new(){
         [Engine.Paid15]=new(){
             ["INSTALL.txt"]="D4877924BC540C9D4BB3D0239078CC0FDB388997560CE4A0A0C8C3E0305827AE",
             ["THIRD-PARTY-NOTICES.txt"]="D680079A02D5F1F23F955309C0810C59BE6F316344EB21EEEC8F4D2402365508",
@@ -37,8 +37,12 @@ sealed class PaidLibrary
     };
     public bool Has(Engine e)=>found.ContainsKey(e);
     public Asset[] Files(Engine e)=>found.TryGetValue(e,out var files)?files:throw new IOException(Ui.Get("Paid.AddYourMatchingDLSS5NR",Folder(e)));
-    public PaidLibrary()
+    internal static IEnumerable<string> Names(Engine engine)=>releases[engine].Keys;
+    readonly Dictionary<Engine,Dictionary<string,string>> pins;
+    public PaidLibrary():this(releases){}
+    internal PaidLibrary(Dictionary<Engine,Dictionary<string,string>> pins)
     {
+        this.pins=pins;
         var opt=new EnumerationOptions{RecurseSubdirectories=true,MaxRecursionDepth=3,IgnoreInaccessible=true,AttributesToSkip=FileAttributes.ReparsePoint};
         foreach(var build in Directory.EnumerateFiles(Local.Lib,"dlss5-nr.build.json",opt))
         {

@@ -6,10 +6,12 @@
 
 Use 64-bit Windows with a GeForce RTX 20–50 series GPU or follow the [separate AMD setup](GUIDE.md#amd-radeon). Confirm that the NR runtime supports your GPU before using neural rendering. HSF alone needs no NR runtime. Pilot is an unofficial community tool. The executable is unsigned.
 
+Download the Windows x64 ZIP from [GitHub Releases](https://github.com/itsdinkd/DLSS5-Pilot/releases/latest) and extract it before launching Pilot. The public ZIP contains no vendor runtimes or paid add-ons.
+
 To build the self-contained executable from source, install the .NET 10 SDK and run `.\build.ps1 -Restore -Publish` in PowerShell from the project root.
 
 1. Use a writable folder. Keep `DLSS5 Pilot.exe`, `data`, `required files` and `profiles` together. Preserve `profiles` across updates for recovery and calibration.
-2. The private runtime build prepares [NVIDIA dependencies](GUIDE.md#nvidia-runtime-files) on startup. For a source build, put your own compatible NVIDIA DLLs in `required files\Runtimes`. Subfolders are scanned. Keep original filenames. The NR compatibility build used on the development RTX 4090 is unsigned. The optional Reflex 2 runtime is separate from the SR, FG and NR files.
+2. The private runtime build prepares [NVIDIA dependencies](GUIDE.md#nvidia-runtime-files) on startup. For the public ZIP or a source build, put your own compatible NVIDIA DLLs in `required files\Runtimes`. Subfolders are scanned. Keep original filenames. The NR compatibility build used on the development RTX 4090 is unsigned. The optional Reflex 2 runtime is separate from the SR, FG and NR files.
 3. Obtain the selected engine and its dependencies from their publishers. Match the file paths under `required files` to the keys in `data\components.json`, `data\options.json` and `data\launchpad.json`. These catalogs contain hashes, not binaries. Typical prerequisites include ReShade with full add-on support and any shader or helper files listed in the preview.
 4. If you own a supported paid Lecram build, place its original add-on ZIP in `required files` and restart. You can also use the [extracted folders](#paid-lecram). Both paid versions are optional. Leave those cards disabled if you use a free engine.
 5. Restart after adding files. Review the selected profile. For a missing file, check the indicated relative path. For a hash mismatch, verify the release version and restore the matching original file. Never edit catalog hashes to accept a different build.

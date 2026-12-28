@@ -70,7 +70,7 @@ Keep each release’s `dlss5-nr.build.json` and `dlss5-nr-host/` together at the
 
 Pilot installs **ReShade 6.8.0 with add-on support** on NVIDIA profiles that use ReShade. It installs the files and settings required by the selected engine after you review the plan. Install only one engine at a time. Some profiles need separate engine packages, including any paid add-ons.
 
-The runtime-enabled build unpacks DLSS **310.9.16**, Streamline **2.14.16**, ReShade and the matching NR runtime on startup. The source-only build expects you to supply them. The table lists each file by its original name. Optional files depend on the features you select.
+The public release requires you to supply these files. The private runtime-enabled build unpacks DLSS **310.9.16**, Streamline **2.14.16**, ReShade and the matching NR runtime on startup. The table lists each file by its original name. Optional files depend on the features you select.
 
 | File | What it does | Where to get it if missing |
 | --- | --- | --- |

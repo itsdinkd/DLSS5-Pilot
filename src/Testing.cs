@@ -32,6 +32,7 @@ static partial class Testing
     {
         root=Path.Combine(Local.Root,"tools","test-"+Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(root);
+        PrepareLibrary(quick);
         var strings=Path.Combine(root,"strings.json");
         File.WriteAllText(strings,"""{"Tour":{"GameTitle":"My tour","Counter":"{0}"},"Engines":{"Paid16Title":"Alpha custom"}}""");
         Ui.Reload(strings);
@@ -178,7 +179,7 @@ static partial class Testing
         Assert(!Has(h6,"HSF_streamline/"+Plan.WarpDll),"no unrequested warp");
         foreach(var e in new[]{Engine.Paid15,Engine.Paid16})
         {
-            if(!lib.Paid.Has(e))continue;
+            Assert(lib.Paid.Has(e),"required paid fixture "+e);
             var paid=Build(settings with {Engine=e,Mfg=false});
             var altReport=game.Reports.First() with {Api=Api.DX12,Unlock=false,Unlocker=true};
             var both=game with {Reports=[altReport,altReport with {Unlock=true}]};
@@ -231,7 +232,7 @@ static partial class Testing
             var q=Build(simple with {Game=x,Api=api,Engine=engine,AddFg=fg,Mfg=multi});
             bool valid=engine switch{
                 Engine.Turkey=>api is not (Api.DX10 or Api.OpenGL),
-                Engine.Paid15 or Engine.Paid16=>lib.Paid.Has(engine)&&(!(fg||multi)||x.X64&&(api==Api.DX12||multi&&api is Api.DX11 or Api.Vulkan)),
+                Engine.Paid15 or Engine.Paid16=>(!(fg||multi)||x.X64&&(api==Api.DX12||multi&&api is Api.DX11 or Api.Vulkan)),
                 Engine.HsfOnly=>!(api==Api.OpenGL&&multi)&&(fg||multi)&&api!=Api.DX10&&(x.X64||api!=Api.DX12),
                 Engine.Chicken when lib.Dfc7=>api!=Api.OpenGL||!(fg||multi),
                 _=>!(fg||multi)||api is Api.DX9 or Api.DX11||(x.X64 && api is Api.DX12 or Api.Vulkan)
@@ -453,6 +454,8 @@ static partial class Testing
             Console.WriteLine("Testing "+q.S.Label+" "+q.S.Api+" ("+q.Files.Count+" files)");
             var r=Install.Apply(q);
             Assert(Install.Read(r.Exe)!.Complete,"commit");
+            if(q.S.Paid)
+                Assert(File.ReadAllText(Local.In(q.S.Game.Folder,Host))==Marker(q.S.Engine,Host),"installed inert host "+q.S.Engine);
             string diagnostic=Install.Diagnostics(r);
             Assert(diagnostic.Contains("All managed"),"verified");
             bool only=q.S.Engine==Engine.HsfOnly;
