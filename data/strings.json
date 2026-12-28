@@ -163,9 +163,9 @@
     "HsfTitle": "HSF Only",
     "HsfBody": "HSF adds FG to games without it and unlocks MFG without a separate unlocker. Use HSF Monitor to compare real and generated FPS. Turn off native FG first. On supported DX12 games, try Reflex 2.",
     "Paid15Title": "DLSS5 NR · Lecram · Paid",
-    "Paid15Body": "This is a paid, optional release. This stable version includes its own motion detection and host. Supply the matching add-on ZIP in required files. Home opens NR and Shift+Home opens ReShade.",
+    "Paid15Body": "For v15.6.84, put your complete purchase in required files\\{0} beside Pilot. Keep the host folder intact and restart Pilot. Home opens NR and Shift+Home opens ReShade.",
     "Paid16Title": "DLSS5 NR · Lecram 16 · Paid Beta",
-    "Paid16Body": "Press Home for Lecram’s Look editor and Frame Warp settings. Shift+Home opens the regular ReShade menu. Enable native FG in the game first if offered.",
+    "Paid16Body": "For v16.0.0-beta.7, put your complete purchase in required files\\{0} beside Pilot. Keep its own host folder intact and restart Pilot. Home opens the Look editor and Frame Warp settings. Shift+Home opens ReShade.",
     "GenerationTitle": "Frame Generation",
     "GenerationBody": "Add FG supplies missing generation. MFG requests a higher multiplier. Run one provider at a time. With HSF, switch off in-game FG and check the actual frame counters.",
     "ReviewTitle": "Review Before Installing",
@@ -420,7 +420,7 @@
     "TurkeyProxyNames": "Turkey proxy names"
   },
   "Guide": {
-    "OptionalPaidDLSS5NRBuild": "Optional paid DLSS5 NR build. Put your matching add-on ZIP or extracted release in required files, then restart. Free engines are also good choices.",
+    "OptionalPaidDLSS5NRBuild": "Supply your purchased add-on in required files\\{0} beside Pilot. Keep its dlss5-nr-host folder intact and restart Pilot. See Paid add-on setup for details.",
     "OnlyNVIDIAGeForceRTX20": "Only NVIDIA GeForce RTX 20, 30, 40 and 50 series are supported. No supported GPU was detected. Check your NVIDIA driver and restart.",
     "ChooseOneEnginePaidProfiles": "Choose one engine. Paid profiles are optional.",
     "ChickenSuppliesMotionAndIts": "Chicken supplies motion and its own legacy helper.",
@@ -621,7 +621,7 @@
     "RestoreComplete": "Restore complete",
     "StartedTheSelectedGameWith": "Started the selected game with its local Vulkan layer.",
     "ComponentLibraryDetails": "Package folder\n{0}\n\nNVIDIA DLSS SDK 310.9.16   •   SR, RR and FG\nStreamline 2.14.16   •   production x64\n310.9.16 NR   •   ShortFuse (RTX 20–40) or NVIDIA (RTX 50)\nSHA-256  {1}\n\nOptiScaler F5 0.1.43   •   OptiScaler NR host 0.8.93\nReShade 6.8.0 Add-on   •   ShortFuse Presets A / B   •   Lecram 10.8\nDeep Fried Chicken   •   {2}\n\nDLSS5-Feeder 2.0.0   •   Bridge 1.4.12   •   MFG Unlock 2.1.1\nDXVK 3.2.1   •   dgVoodoo 2.87.8   •   LumeniteFX\n\n{3} pinned library files. Installed files are verified during submission.\n\nCommunity reports from https://dlss5-compat.pages.dev/ are matched by executable name. They are indicative only and may refer to newer builds of another engine. Use Refresh list to update the local cache. No executable is uploaded.",
-    "RuntimeDropFolderRequiredFiles": "\n\nRuntime drop folder   •   required files\\Runtimes (restart after adding DLLs)\nPaid add-ons   •   drop matching ZIPs in required files and restart",
+    "RuntimeDropFolderRequiredFiles": "\n\nRuntime drop folder   •   required files\\Runtimes (restart after adding DLLs)",
     "HSF013PreviewOfficial": "\n\nHSF 0.13 preview   •   official release ZIP checked\nStuffed Turkey 0.700.75   •   personal copy\nOptional Frame Warp   •   requires a local NVIDIA 310.7.0 runtime",
     "ComponentLibrary": "Component library",
     "Installations": "Installations",
@@ -812,7 +812,12 @@
     "ExistingFileWouldConflict": "Existing file would conflict • "
   },
   "Paid": {
-    "AddYourMatchingDLSS5NR": "Add your matching DLSS5 NR add-on ZIP to required files and restart.",
+    "Setup": "Paid add-on setup",
+    "Found": "Package recognized",
+    "Missing": "Missing or incomplete",
+    "PackagePath": "{0}\n{1}",
+    "SetupDetails": "Lecram v15 and v16 are optional purchases. Pilot does not supply the paid add-ons or nr-host64.exe. Your files stay on this PC.\n\nChoose Open folder to create both empty folders if needed and open required files. Extract only the version you own into its matching folder.\n\nv15.6.84\n{0}\n\nv16.0.0-beta.7\n{1}\n\nKeep dlss5-nr.build.json and the dlss5-nr-host folder together at the top level of each release. You can also place the original add-on ZIP directly in required files. Restart Pilot after adding files.\n\nIf Windows blocks a file, leave it quarantined and contact the author. Never substitute a host from another version.",
+    "AddYourMatchingDLSS5NR": "Place your complete purchased add-on in required files\\{0} beside Pilot and restart.",
     "DifferentAddOnBuild": "Different add-on build",
     "PaidNRUsesItsOwn": "Paid NR uses its own host, motion and frame generation.",
     "UseNativeFGInGame": "NR generation requires x64 DX12 and RTX 40 or 50. RTX 40 unlockers require x64 DX11, DX12 or Vulkan. Check the active multiplier in game.",

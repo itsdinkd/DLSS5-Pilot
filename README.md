@@ -43,10 +43,21 @@ Select a graphics API to preview the choices before opening a game. **HELPER** m
 | Deep Fried Chicken | Start here for older games without DLSS, especially DX10 or 32-bit games. | Home |
 | Stuffed Turkey | Adjust scaling, NR and FG together. Enable NR each time you launch. | Home → Stuffed Turkey |
 | HSF only | Add frame generation without an NR runtime. | Home → HSF |
-| [DLSS5 NR by Lecram v15](https://dlss5nr.pages.dev/) **(Paid, Optional)** | Like ShortFuse, the stable v15 release uses ReShade. It works with or without native FG on DX12 and Vulkan and includes a host for older APIs and 32-bit games. On supported RTX 40 setups, Pilot can request up to 6× MFG with a compatible unlocker.<br><br>To use this engine with Pilot, purchase it from the author and supply the files. | Home for NR<br>Shift+Home for ReShade |
-| [DLSS5 NR by Lecram v16](https://dlss5nr.pages.dev/) **(Paid, Optional)** | The v16 beta includes the v15 features and adds Reflex 2 (Frame Warp) with native FG on DX12 and Vulkan.<br><br>To use this engine with Pilot, purchase it from the author and supply the files. | Home for NR<br>Shift+Home for ReShade |
+| [DLSS5 NR by Lecram v15](https://dlss5nr.pages.dev/) **(Paid, Optional)** | Like ShortFuse, the stable v15 release uses ReShade. It works with or without native FG on DX12 and Vulkan and includes a host for older APIs and 32-bit games. On supported RTX 40 setups, Pilot can request up to 6× MFG with a compatible unlocker.<br><br>See [paid Lecram setup](#paid-lecram-setup). | Home for NR<br>Shift+Home for ReShade |
+| [DLSS5 NR by Lecram v16](https://dlss5nr.pages.dev/) **(Paid, Optional)** | The v16 beta includes the v15 features and adds Reflex 2 (Frame Warp) with native FG on DX12 and Vulkan.<br><br>See [paid Lecram setup](#paid-lecram-setup). | Home for NR<br>Shift+Home for ReShade |
 
 The [engine guide](docs/GUIDE.md#choosing-an-engine) covers presets, supported versions, multi-frame generation (MFG) and Frame Warp.
+
+## Paid Lecram setup
+
+Pilot does not include or download Lecram’s paid add-ons or their `nr-host64.exe` files. If you own a supported version, select **Paid add-on setup → Open folder** on the GeForce screen. Extract the complete add-on into the matching folder beside `DLSS5 Pilot.exe`.
+
+| Purchased version | Folder |
+| --- | --- |
+| Lecram v15.6.84 | `required files/Lecram Paid DLSS5 NR v15/` |
+| Lecram v16.0.0-beta.7 | `required files/Lecram Paid DLSS5 NR v16/` |
+
+Keep each release’s `dlss5-nr.build.json` and `dlss5-nr-host/` together at the top of its folder. You can also put the original add-on ZIP directly in `required files/`. Restart Pilot after adding files. See the [setup guide](docs/GUIDE.md#paid-lecram-setup) if the engine stays disabled.
 
 ## NVIDIA runtime files
 

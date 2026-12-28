@@ -18,7 +18,7 @@ The NVIDIA runtime pack is a private build option. The AMD setup downloads its s
 
 ## Paid Lecram
 
-For [Lecram](https://dlss5nr.pages.dev/), extract your purchase into `required files/Lecram Paid DLSS5 NR v15/` or `required files/Lecram Paid DLSS5 NR v16/`. To update, replace the contents of the matching folder and restart Pilot. Check the first heading in `RELEASE-NOTES.md` for the exact version. Pilot also accepts the original ZIP under `required files/`. Only builds with matching file hashes are recognized.
+The public package contains empty folders for both [paid Lecram versions](GUIDE.md#paid-lecram-setup). It includes neither paid host. On GeForce, choose **Paid add-on setup → Open folder** and extract your purchase into `required files/Lecram Paid DLSS5 NR v15/` or `required files/Lecram Paid DLSS5 NR v16/`. To update, replace the contents of the matching folder and restart Pilot. Check the first heading in `RELEASE-NOTES.md` for the exact version. Pilot also accepts the original ZIP under `required files/`. Only builds with matching file hashes are recognized.
 
 ## Component versions and verification
 

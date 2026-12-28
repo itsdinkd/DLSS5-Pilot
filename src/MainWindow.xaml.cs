@@ -536,12 +536,29 @@ public partial class MainWindow : Window
         try{Install.LaunchVulkan(receipt);Tell(Ui.Get("MainWindow.StartedTheSelectedGameWith"));}
         catch(Exception ex){Error(ex);}
     }
+    internal string PaidSetupText()
+    {
+        string RowFor(Engine e)=>Ui.Get("Paid.PackagePath",Path.Combine(Local.Lib,PaidLibrary.Folder(e)),
+            Ui.Get(lib.Paid.Has(e)?"Paid.Found":"Paid.Missing"));
+        return Ui.Get("Paid.SetupDetails",RowFor(Engine.Paid15),RowFor(Engine.Paid16));
+    }
+    void PaidSetupClick(object sender,RoutedEventArgs e)
+    {
+        if(IsRadeon||busy||!Dialog(Ui.Get("Paid.Setup"),PaidSetupText(),Ui.Get("MainWindow.OpenFolder")))return;
+        try
+        {
+            foreach(var engine in new[]{Engine.Paid15,Engine.Paid16})
+                Directory.CreateDirectory(Local.In(Local.Lib,PaidLibrary.Folder(engine)));
+            Process.Start(new ProcessStartInfo(Local.Lib){UseShellExecute=true});
+        }
+        catch(Exception ex){Error(ex);}
+    }
     void LibraryInfo(object sender,RoutedEventArgs e)
     {
         if(busy)return;
         if(IsRadeon){RadeonLibrary();return;}
         var info=Ui.Get("MainWindow.ComponentLibraryDetails",Local.Lib,series==50?Library.OfficialNR:Library.CompatNR,lib.ChickenPath??Ui.Get("MainWindow.ChickenImport"),lib.Hashes.Count);
-        info+=Ui.Get("MainWindow.RuntimeDropFolderRequiredFiles");
+        info+=Ui.Get("MainWindow.RuntimeDropFolderRequiredFiles")+"\n\n"+PaidSetupText();
         info+=Ui.Get("MainWindow.HSF013PreviewOfficial");
         if(Dialog(Ui.Get("MainWindow.ComponentLibrary"),info,Ui.Get("MainWindow.OpenFolder")))Process.Start(new ProcessStartInfo(Local.Lib){UseShellExecute=true});
     }

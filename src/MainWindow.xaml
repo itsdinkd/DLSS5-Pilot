@@ -159,7 +159,7 @@
       <Canvas Width="40" Height="40"><Path Data="M2 29 L14 7 H21 L9 29 Z" Fill="#7CE7C0"/><Path Data="M12 29 L24 7 H31 L19 29 Z" Fill="#7CE7C0"/><Path Data="M22 29 L34 7 H39 L27 29 Z" Fill="#4E8396"/><Path Data="M9 33 H27" Stroke="#ADEADA" StrokeThickness="2"/></Canvas>
      </Viewbox>
      <TextBlock FontSize="22" FontWeight="SemiBold" Text="{local:Label Interface.DLSS5Pilot}"/>
-     <Border Background="#23303D" CornerRadius="5" Margin="11,3,0,0" Padding="7,3"><TextBlock FontSize="11" Foreground="#B7C8D9" Text="1.5.2"/></Border>
+     <Border Background="#23303D" CornerRadius="5" Margin="11,3,0,0" Padding="7,3"><TextBlock FontSize="11" Foreground="#B7C8D9" Text="1.5.3"/></Border>
     </StackPanel>
    </DockPanel>
   </Border>
@@ -229,6 +229,7 @@
           <StackPanel><TextBlock FontWeight="SemiBold" TextWrapping="Wrap" Text="{local:Label Engines.Paid16Title}"/><TextBlock Style="{StaticResource muted}" Text="{local:Label Engines.Paid16Subtitle}" Margin="0,3,0,0"/></StackPanel>
          </RadioButton>
          <StackPanel Grid.Row="4" Grid.Column="4" Margin="7,0,0,0" VerticalAlignment="Center">
+          <Button x:Name="PaidSetup" Click="PaidSetupClick" HorizontalAlignment="Left" Style="{StaticResource link}" Content="{local:Label Paid.Setup}"/>
           <TextBlock x:Name="Advice" Style="{StaticResource muted}" FontSize="12"/>
           <Button Click="JumpToGuide" HorizontalAlignment="Left" Style="{StaticResource link}" Margin="0,4,0,0" Content="{local:Label EngineGuide.Jump}"/>
           <Button Click="JumpToPerformance" HorizontalAlignment="Left" Style="{StaticResource link}" Content="{local:Label Performance.Title}"/>

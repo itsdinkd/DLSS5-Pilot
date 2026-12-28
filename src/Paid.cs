@@ -29,8 +29,14 @@ sealed class PaidLibrary
         },
     };
     readonly Dictionary<Engine,Asset[]> found=[];
+    internal static string Folder(Engine e)=>e switch
+    {
+        Engine.Paid15=>"Lecram Paid DLSS5 NR v15",
+        Engine.Paid16=>"Lecram Paid DLSS5 NR v16",
+        _=>throw new ArgumentOutOfRangeException(nameof(e))
+    };
     public bool Has(Engine e)=>found.ContainsKey(e);
-    public Asset[] Files(Engine e)=>found.TryGetValue(e,out var files)?files:throw new IOException(Ui.Get("Paid.AddYourMatchingDLSS5NR"));
+    public Asset[] Files(Engine e)=>found.TryGetValue(e,out var files)?files:throw new IOException(Ui.Get("Paid.AddYourMatchingDLSS5NR",Folder(e)));
     public PaidLibrary()
     {
         var opt=new EnumerationOptions{RecurseSubdirectories=true,MaxRecursionDepth=3,IgnoreInaccessible=true,AttributesToSkip=FileAttributes.ReparsePoint};

@@ -12,6 +12,17 @@ if($Restore){
   if($LASTEXITCODE){exit $LASTEXITCODE}
   if(!$Test -and !$Publish){exit 0}
 }
+if($BundleRuntimes){
+  # Paid hosts belong only to user-supplied add-ons, even in a private runtime build.
+  $archive=[IO.Compression.ZipFile]::OpenRead((Join-Path $PSScriptRoot 'tools\runtime-pack.zip'))
+  try {
+    foreach($entry in $archive.Entries){
+      if($entry.FullName -match '(^|[\\/])(nr-host64\.exe$|dlss5-nr-host[\\/]|Lecram Paid DLSS5 NR v1[56][\\/])'){
+        throw 'Paid Lecram files cannot be embedded in Pilot. Rebuild the runtime pack.'
+      }
+    }
+  } finally { $archive.Dispose() }
+}
 $pack = "-p:PilotRuntimePack=$($BundleRuntimes.IsPresent)"
 & $dotnet build $pack src/Dlss5Pilot.csproj --configuration Release --no-restore --nologo
 if($LASTEXITCODE){exit $LASTEXITCODE}

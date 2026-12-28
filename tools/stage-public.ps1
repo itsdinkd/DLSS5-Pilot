@@ -23,6 +23,8 @@ $dirs = @(
     'required files\NVIDIA 310.9.16'
     'required files\ShortFuse DLSS5'
     'required files\Lecram DLSS5 NR'
+    'required files\Lecram Paid DLSS5 NR v15'
+    'required files\Lecram Paid DLSS5 NR v16'
 )
 foreach ($relative in @('data') + $files) {
     $item = Get-Item -LiteralPath (Join-Path $root $relative)

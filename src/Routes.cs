@@ -71,7 +71,7 @@ public partial class MainWindow
                 };
                 if(detail!=null)tip+=" "+Ui.Get("Routes."+detail);
             }
-            if(engine is Engine.Paid15 or Engine.Paid16)tip=(Ui.Get("Guide.OptionalPaidDLSS5NRBuild")+" "+tip).Trim();
+            if(engine is Engine.Paid15 or Engine.Paid16)tip=(Ui.Get("Guide.OptionalPaidDLSS5NRBuild",PaidLibrary.Folder(engine))+" "+tip).Trim();
             tile.ToolTip=tip==""?null:tip;
         }
         if(receipt!=null||!choices.Any(x=>x.tile.IsChecked==true&&!x.tile.IsEnabled))return;

@@ -44,14 +44,27 @@ The Win64 community report is only a related reference for the WinGDK build. Ver
 | Deep Fried Chicken 7.0.1 (`required files/Deep Fried Chicken v7.0.1/README.txt`) | First choice for old games without DLSS, particularly DX10 or 32-bit. Provides motion inputs, its own 32-bit bridge and FG. | Home. Check DFC_Universal_Feed for x86. Use borderless or windowed for FG. |
 | Stuffed Turkey 0.700.75 (`required files/Stuffed Turkey v0.0700.75/README.txt`) | Separate ReShade engine for SR, downscale, NR and FG. DX9 uses TurkeyVK and the local Vulkan layer. The folder name differs from the embedded file version. DX10 and OpenGL are unverified and disabled here. | Open Home → Stuffed Turkey and arm NR **each launch**. Start with Before FrameGen. The StuffedTurkey effect shows the HUD. Choose the multiplier manually and check BASE / GEN / TOTAL. |
 | [HSF only 0.13](https://github.com/Capt-Hunter/HSF/releases/tag/v0.13) | Test added frame generation independently, without an NR runtime. | Home → HSF. Verify FRAME GEN, motion, depth and actual FPS. |
-| [DLSS5 NR by Lecram v15](https://dlss5nr.pages.dev/) **(Paid, Optional)** | Like ShortFuse, the stable v15 release (15.6.84) uses ReShade. It works with or without native FG on DX12 and Vulkan and includes a host for older APIs and 32-bit games. On supported RTX 40 setups, Pilot can request up to 6× MFG with a compatible unlocker.<br><br>To use this engine with Pilot, purchase it from the author and supply the files. | Home for NR<br>Shift+Home for ReShade |
-| [DLSS5 NR by Lecram v16](https://dlss5nr.pages.dev/) **(Paid, Optional)** | The v16 beta (16.0.0-beta.7) includes the v15 features and adds Reflex 2 (Frame Warp) with native FG on DX12 and Vulkan. Lecram manages setup under **Home → Frame gen**.<br><br>To use this engine with Pilot, purchase it from the author and supply the files. | Home for NR<br>Shift+Home for ReShade |
+| [DLSS5 NR by Lecram v15](https://dlss5nr.pages.dev/) **(Paid, Optional)** | Like ShortFuse, the stable v15 release (15.6.84) uses ReShade. It works with or without native FG on DX12 and Vulkan and includes a host for older APIs and 32-bit games. On supported RTX 40 setups, Pilot can request up to 6× MFG with a compatible unlocker.<br><br>See [paid Lecram setup](#paid-lecram-setup). | Home for NR<br>Shift+Home for ReShade |
+| [DLSS5 NR by Lecram v16](https://dlss5nr.pages.dev/) **(Paid, Optional)** | The v16 beta (16.0.0-beta.7) includes the v15 features and adds Reflex 2 (Frame Warp) with native FG on DX12 and Vulkan. Lecram manages setup under **Home → Frame gen**.<br><br>See [paid Lecram setup](#paid-lecram-setup). | Home for NR<br>Shift+Home for ReShade |
 
 The ShortFuse and Lecram builds supply NR. A game-specific RenoDX HDR add-on is a separate optional file for those x64 DX12 profiles. Install only a trusted add-on for the exact game. Use the game’s own settings or ReShade for non-OptiScaler profiles.
 
 - **ShortFuse** supports presets A and B. Start with B for smoother motion or try A for more reflection detail.
 - **Turkey** writes the first-pass slider value as an experimental preference. Confirm the selection under **Home → Stuffed Turkey → Neural Rendering** on each launch.
-- **Paid Lecram** requires a [matching package](PUBLIC.md#paid-lecram). See [RTX 40 settings](#paid-lecram-and-rtx-40) for multiplier controls.
+- **Paid Lecram** requires a [matching package](#paid-lecram-setup). See [RTX 40 settings](#paid-lecram-and-rtx-40) for multiplier controls.
+
+## Paid Lecram setup
+
+Pilot does not include or download Lecram’s paid add-ons or their `nr-host64.exe` files. If you own a supported version, select **Paid add-on setup → Open folder** on the GeForce screen. Extract the complete add-on into the matching folder beside `DLSS5 Pilot.exe`.
+
+| Purchased version | Folder |
+| --- | --- |
+| Lecram v15.6.84 | `required files/Lecram Paid DLSS5 NR v15/` |
+| Lecram v16.0.0-beta.7 | `required files/Lecram Paid DLSS5 NR v16/` |
+
+Keep each release’s `dlss5-nr.build.json` and `dlss5-nr-host/` together at the top of its folder. You can also put the original add-on ZIP directly in `required files/`. Restart Pilot after adding files.
+
+**Paid add-on setup** and **Library** show the full paths and whether Pilot recognized each release. A disabled card can mean the package is missing, incomplete or from a different build. Check the version in `RELEASE-NOTES.md`. Keep the host supplied with that exact version. If security software blocks a file, leave it quarantined and contact the author. No paid files need to be uploaded to Pilot or GitHub.
 
 ## NVIDIA runtime files
 
