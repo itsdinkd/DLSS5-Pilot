@@ -56,7 +56,7 @@ The checked workspace uses 64-bit Windows, PowerShell 7.6.9 and .NET SDK 10.0.40
 .\build.ps1 -Test
 ```
 
-The full suite expects the non-Lecram components, the RTX 50 runtime at `required files/Runtimes/Pilot/RTX50/nvngx_dlssnr.dll`, catalogs, compatibility data and both Windows architectures of `where.exe`. Allow several GB of temporary disk space. A source-only copy can compile after restore but lacks the package inputs. Keep personal binaries and active profiles out of shared source archives.
+The full suite expects the non-Lecram components, the RTX 50 runtime at `required/Runtimes/Pilot/RTX50/nvngx_dlssnr.dll`, catalogs, compatibility data and both Windows architectures of `where.exe`. Allow several GB of temporary disk space. A source-only copy can compile after restore but lacks the package inputs. Keep personal binaries and active profiles out of shared source archives.
 
 **Publish after the tests pass.** Close Pilot first. The command writes to `tools\publish` and replaces the executable in the workspace root. Preserve the previous build and matching catalogs if a rollback may be needed.
 
@@ -137,7 +137,7 @@ These read-only commands show the current catalog digests and NVIDIA signatures.
 
 ```powershell
 Get-FileHash -Algorithm SHA256 -LiteralPath 'data\components.json','data\options.json'
-Get-ChildItem -LiteralPath 'required files\NVIDIA 310.9.16' -File |
+Get-ChildItem -LiteralPath 'required\NVIDIA' -File |
     Get-AuthenticodeSignature |
     Select-Object Path, Status, SignerCertificate
 ```
@@ -172,10 +172,10 @@ Copy this record for each trial. Use `unknown` for unavailable measurements.
 
 A normal `.\build.ps1 -Restore -Publish` produces a source-only build. It does not embed vendor binaries. Keep the executable and matching data folder together. For runtime builds with reviewed local files, use PowerShell 7 and the following inputs.
 
-- Verify the cataloged `NVIDIA 310.9.16`, `Components/ReShade` and `Components/Streamline` files. Use the NVIDIA SDK release directories in the [runtime table](GUIDE.md#nvidia-runtime-files). Streamline uses the x64 production files. Keep the older `sl.latewarp.dll` and the separate optional `nvngx_latewarp.dll` out of the pack.
-- Place the signed 310.9.16 NR file in `required files/Runtimes/Pilot/RTX50/`. Only private `-BundleRuntimes` builds also embed the verified ShortFuse copy from `required files/nvngx_dlssnr.dll`. Public builds fetch the pinned ShortFuse archive on RTX 20–40 when needed. To test the download offline, save the [original archive](https://github.com/janblade/dlssnr-runtimes/releases/tag/310.9.16) as `tools/vendor-check/nvngx_dlssnr_310.9.16-shortfuse.zip`.
+- Verify the cataloged `NVIDIA`, `Components/ReShade` and `Components/Streamline` files. Use the NVIDIA SDK release directories in the [runtime table](GUIDE.md#nvidia-runtime-files). Streamline uses the x64 production files. Keep the older `sl.latewarp.dll` and the separate optional `nvngx_latewarp.dll` out of the pack.
+- Place the signed 310.9.16 NR file in `required/Runtimes/Pilot/RTX50/`. Only private `-BundleRuntimes` builds also embed the verified ShortFuse copy from `required/nvngx_dlssnr.dll`. Public builds fetch the pinned ShortFuse archive on RTX 20–40 when needed. To test the download offline, save the [original archive](https://github.com/janblade/dlssnr-runtimes/releases/tag/310.9.16) as `tools/vendor-check/nvngx_dlssnr_310.9.16-shortfuse.zip`.
 - Save the upstream [DLSS license](https://raw.githubusercontent.com/NVIDIA/DLSS/v310.9.16/LICENSE.txt), [Streamline license](https://raw.githubusercontent.com/NVIDIA-RTX/Streamline/v2.14.16/license.txt), [Streamline third-party notices](https://raw.githubusercontent.com/NVIDIA-RTX/Streamline/v2.14.16/3rd-party-licenses.md) and [ReShade license](https://raw.githubusercontent.com/crosire/reshade/v6.8.0/LICENSE.md) under `tools/vendor-check/` as `dlss-license.txt`, `streamline-license.txt`, `streamline-3rd-party-licenses.md` and `reshade-license.md`. Preserve original bytes. Public builds also read the two Nsight licenses from the original Streamline 2.14.16 release ZIP at `tools/vendor-check/streamline.zip`.
-- For AMD package checks, place both unmodified [Windows preview ZIPs](https://github.com/TheAutomatic/DLSSNR-AMD/releases/tag/v0.1.2m1) under `required files/AMD/0.1.2m1/`. The suite checks present packages, exercises the feeder layouts and restores fixtures without invoking the model reader. These archives are independent of the NVIDIA pack.
+- For AMD package checks, place both unmodified [Windows preview ZIPs](https://github.com/TheAutomatic/DLSSNR-AMD/releases/tag/v0.1.2m1) under `required/AMD/0.1.2m1/`. The suite checks present packages, exercises the feeder layouts and restores fixtures without invoking the model reader. These archives are independent of the NVIDIA pack.
 
 ~~~powershell
 $env:PILOT_FIXTURE_IMAGES = '1'

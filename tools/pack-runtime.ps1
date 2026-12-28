@@ -1,9 +1,9 @@
 # Only pinned catalog files. Never wildcard the local library.
 param([switch]$Public)
 $ErrorActionPreference = 'Stop'
-$root = Join-Path $PSScriptRoot '..\required files'
+$root = Join-Path $PSScriptRoot '..\required'
 $cache = Join-Path $PSScriptRoot 'vendor-check'
-if ((Get-FileHash -LiteralPath "$PSScriptRoot\..\data\components.json").Hash -ne '786304388DD8DE526CEB9EC81AD9DB92802B12E43D4F13C64FD430725887A7EA') { throw 'Unreviewed component catalog.' }
+if ((Get-FileHash -LiteralPath "$PSScriptRoot\..\data\components.json").Hash -ne 'ED5A2A3D431B0A89E08D945D055E204A0E9CF703F16EE87A01A6EB45E57FC6C9') { throw 'Unreviewed component catalog.' }
 $catalog = Get-Content "$PSScriptRoot\..\data\components.json" -Raw | ConvertFrom-Json
 $outFile = Join-Path $PSScriptRoot $(if($Public){'public-runtime-pack.zip'}else{'runtime-pack.zip'})
 $archive = "$outFile.$([guid]::NewGuid().ToString('N')).part"
@@ -21,7 +21,7 @@ function Add-PilotEntry($file,$name,$digest) {
 try {
     foreach ($entry in $catalog.PSObject.Properties) {
         $name=$entry.Name
-        if ($name -match '^NVIDIA 310\.9\.16/|^Components/ReShade/|^Components/Streamline/(?!nvngx_dlss|sl\.latewarp)' -or $name -eq 'Components/Streamline/nvngx_dlss.license.txt') {
+        if ($name -match '^NVIDIA/|^Components/ReShade/|^Components/Streamline/(?!nvngx_dlss|sl\.latewarp)' -or $name -eq 'Components/Streamline/nvngx_dlss.license.txt') {
             Add-PilotEntry (Join-Path $root $name) $name $entry.Value
         }
     }

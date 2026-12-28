@@ -130,7 +130,7 @@ static partial class Testing
             EngineSetup.Import(package,fixtureZip,testRoot,default);
             Assert(File.ReadAllText(path)=="user","leave existing files intact");
         }
-        var turkey=Local.In(Local.Root,"required files/"+Library.TurkeyDir+EngineSetup.TurkeyFile);
+        var turkey=Local.In(Local.Root,"required/"+Library.TurkeyDir+EngineSetup.TurkeyFile);
         if(File.Exists(turkey))
         {
             EngineSetup.ImportLocal(turkey,testRoot,default);
@@ -138,7 +138,7 @@ static partial class Testing
         }
         foreach(var pkg in EngineSetup.Sources(false).Where(p=>!p.Name.Contains("Lecram")))
         {
-            string local=Path.Combine(Local.Root,"required files","Packages",Path.GetFileName(pkg.Url));
+            string local=Path.Combine(Local.Root,"required","Packages",Path.GetFileName(pkg.Url));
             if(!File.Exists(local)||pkg.Name is "ShortFuse")continue;
             using var input=File.OpenRead(local);
             EngineSetup.Import(pkg,input,testRoot,default);

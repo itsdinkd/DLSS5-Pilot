@@ -1,4 +1,5 @@
 * text=auto
 data/*.json -text
+data/options.json whitespace=cr-at-eol
 data/components.json whitespace=cr-at-eol
 *.png binary

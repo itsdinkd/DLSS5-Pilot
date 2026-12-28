@@ -36,7 +36,7 @@ partial class Plan
             return;
         }
 
-        const string archive="MFG Unlocker/MFGUnlocker-v1.8.2.zip";
+        const string archive="MFG/MFGUnlocker-v1.8.2.zip";
         const string digest="B8CD74E4AED75478E0A93E81E66C26FCB3E4EE22EA4533E3D95DF4B2F16C1A35";
         string path=Local.In(Local.Lib,archive);
         if(!File.Exists(path))throw new IOException(Ui.Get("Unlock.Missing",archive));

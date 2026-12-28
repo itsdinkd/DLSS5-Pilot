@@ -5,7 +5,7 @@ namespace Dlss5Pilot;
 static partial class Testing
 {
     const string Host="dlss5-nr-host/nr-host64.exe";
-    const string Free="Lecram DLSS5 NR/";
+    const string Free="Lecram/";
     static string Marker(Engine engine,string name)=>$"Pilot inert test data / {engine} / {name}";
     static string Digest(Engine engine,string name)=>
         Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(Marker(engine,name))));
@@ -27,6 +27,15 @@ static partial class Testing
     static void PrepareLibrary(bool quick)
     {
         Assert(IsFixture(Local.Lib)&&!Directory.Exists(Local.Lib),"isolated component library");
+        string upgrade=Path.Combine(Scratch!,"upgrade");
+        string prior=Directory.CreateDirectory(Path.Combine(upgrade,"required files","Deep Fried Chicken v7.0.1")).FullName;
+        File.WriteAllText(Path.Combine(prior,"dummy"),"fixture");
+        Local.PrepareLibrary(upgrade);
+        Assert(File.Exists(Path.Combine(upgrade,"required","DFC","dummy")),"upgrade legacy package");
+        Directory.CreateDirectory(prior);
+        File.WriteAllText(Path.Combine(prior,"dummy"),"keep");
+        Local.PrepareLibrary(upgrade);
+        Assert(File.ReadAllText(Path.Combine(prior,"dummy"))=="keep"&&File.ReadAllText(Path.Combine(upgrade,"required","DFC","dummy"))=="fixture","upgrade preserves conflicts");
         string Destination(string name)
         {
             var path=Local.In(Local.Lib,name);
@@ -55,7 +64,7 @@ static partial class Testing
         File.WriteAllText(host,Marker(Engine.Paid15,Host));
 
         // Only named non-Lecram inputs are read. Never enumerate the user's library or its ZIPs.
-        var source=Local.In(Local.Root,"required files");
+        var source=Local.In(Local.Root,"required");
         bool Stage(string name)
         {
             if(name.Contains("Lecram",StringComparison.OrdinalIgnoreCase)||
@@ -75,8 +84,8 @@ static partial class Testing
             else Stage(name);
         }
         Stage(RuntimePack.Official);
-        Stage("MFG Unlocker/MFGUnlocker-v1.8.2.zip");
-        const string chicken="Deep Fried Chicken v7.0.1/payload/";
+        Stage("MFG/MFGUnlocker-v1.8.2.zip");
+        const string chicken="DFC/payload/";
         const string manifest=chicken+"dfc-payload.json";
         if(Stage(manifest))
         {

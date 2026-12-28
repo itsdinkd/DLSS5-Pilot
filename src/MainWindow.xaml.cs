@@ -79,7 +79,7 @@ public partial class MainWindow : Window
             var progress=new Progress<string>(name=>Tell(Ui.Get("Runtime.EngineProgress",name)));
             var failed=await Task.Run(()=>EngineSetup.Prepare(Local.Lib,IsRadeon,progress,stop.Token));
             if(!IsVisible)return;
-            if(!IsRadeon){lib.RefreshShaders();if(!lib.Dfc7&&File.Exists(Local.In(Local.Lib,"Deep Fried Chicken v7.0.1/payload/dfc-payload.json")))lib.DiscoverChicken();}
+            if(!IsRadeon){lib.RefreshShaders();if(!lib.Dfc7&&File.Exists(Local.In(Local.Lib,"DFC/payload/dfc-payload.json")))lib.DiscoverChicken();}
             RenderPlan();
             if(failed.Length>0)Tell(Ui.Get("Runtime.EngineFailed",string.Join(", ",failed)));
             else if(Status.Text!=Ui.Get("Interface.ReadyOfflineSinglePlayerGames"))Tell(Ui.Get("Runtime.EngineDone"));
@@ -725,7 +725,7 @@ static class Program
             }
             var device=GpuDevice.Current;
 
-            Directory.CreateDirectory(Local.Lib);
+            Local.PrepareLibrary(Local.Root);
             if(device.Amd||MainWindow.Series(device.Name)>0)RuntimePack.PrepareOffline(device.Amd,Local.Lib);
             bool fetch=!device.Amd&&RuntimePack.Prepare(MainWindow.Series(device.Name),Local.Lib);
             w=new MainWindow(device);

@@ -41,8 +41,8 @@ The Win64 community report is only a related reference for the WinGDK build. Ver
 | [OptiScaler F5 0.1.43](https://github.com/janblade/OptiScaler-F5-DLSSNR-Multipass/releases/tag/v0.1.43) | First choice for a modern x64 DX12 game. DX11, Vulkan and older titles depend on the selected input path. | Pilot presets, then Insert. Balanced uses 60% strength, 75% working resolution and one pass before SR. |
 | RenoDX ShortFuse | Preset A/B build for x64 DX12 with native DLSS. Other paths use a separate experimental D3D12 host. | Home for ReShade. Tune the add-on in its host when using a helper. |
 | RenoDX Lecram 10.8 | A ReShade alternative with optional [Bridge](https://github.com/NIGos/dlss5-bridge/releases/tag/v1.4.12) for native DX11/Vulkan. | Home. The Feeder menu uses Alt+C where available. |
-| Deep Fried Chicken 7.0.1 (`required files/Deep Fried Chicken v7.0.1/README.txt`) | First choice for old games without DLSS, particularly DX10 or 32-bit. Provides motion inputs, its own 32-bit bridge and FG. | Home. Check DFC_Universal_Feed for x86. Use borderless or windowed for FG. |
-| Stuffed Turkey 0.700.75 (`required files/Stuffed Turkey v0.0700.75/README.txt`) | Separate ReShade engine for SR, downscale, NR and FG. DX9 uses TurkeyVK and the local Vulkan layer. The folder name differs from the embedded file version. DX10 and OpenGL are unverified and disabled here. | Open Home → Stuffed Turkey and arm NR **each launch**. Start with Before FrameGen. The StuffedTurkey effect shows the HUD. Choose the multiplier manually and check BASE / GEN / TOTAL. |
+| Deep Fried Chicken 7.0.1 (`required/DFC/README.txt`) | First choice for old games without DLSS, particularly DX10 or 32-bit. Provides motion inputs, its own 32-bit bridge and FG. | Home. Check DFC_Universal_Feed for x86. Use borderless or windowed for FG. |
+| Stuffed Turkey 0.700.75 (`required/Turkey/README.txt`) | Separate ReShade engine for SR, downscale, NR and FG. DX9 uses TurkeyVK and the local Vulkan layer. The folder name differs from the embedded file version. DX10 and OpenGL are unverified and disabled here. | Open Home → Stuffed Turkey and arm NR **each launch**. Start with Before FrameGen. The StuffedTurkey effect shows the HUD. Choose the multiplier manually and check BASE / GEN / TOTAL. |
 | [HSF only 0.13](https://github.com/Capt-Hunter/HSF/releases/tag/v0.13) | Test added frame generation independently, without an NR runtime. | Home → HSF. Verify FRAME GEN, motion, depth and actual FPS. |
 | [DLSS5 NR by Lecram v15](https://dlss5nr.pages.dev/) **(Paid, Optional)** | Like ShortFuse, the stable v15 release (15.6.84) uses ReShade. It works with or without native FG on DX12 and Vulkan and includes a host for older APIs and 32-bit games. On supported RTX 40 setups, Pilot can request up to 6× MFG with a compatible unlocker.<br><br>See [paid Lecram setup](#paid-lecram-setup). | Home for NR<br>Shift+Home for ReShade |
 | [DLSS5 NR by Lecram v16](https://dlss5nr.pages.dev/) **(Paid, Optional)** | The v16 beta (16.0.0-beta.7) includes the v15 features and adds Reflex 2 (Frame Warp) with native FG on DX12 and Vulkan. Lecram manages setup under **Home → Frame gen**.<br><br>See [paid Lecram setup](#paid-lecram-setup). | Home for NR<br>Shift+Home for ReShade |
@@ -57,7 +57,9 @@ The ShortFuse and Lecram builds supply NR. A game-specific RenoDX HDR add-on is 
 
 On GeForce, the Windows release prepares OptiScaler F5 and its legacy host, RenoDX ShortFuse, free Lecram 10.8, HSF, Feeder, Bridge, MFG helpers, DXVK, dgVoodoo, LumeniteFX and iMMERSE. Pilot verifies downloaded files against its catalog. The first setup can download several hundred MB. Leave Pilot open until setup finishes. Restart to retry missing files. PresentMon is prepared automatically for both GPU families.
 
-**Deep Fried Chicken and Stuffed Turkey** use original Discord releases. When Chicken is missing, **Download at DFC's Discord** beside the engine selector opens the [release channel](https://discord.com/channels/1543931653976498207/1543936250657120366) for server members. Hover over the link for the installation path. Copy the author's fresh attachment link, select the engine and click **Use Discord link from clipboard**. Pilot downloads and verifies the files without storing the link. Alternatively, drop the original archive onto Pilot or put it directly under `required files` and restart.
+**Upgrading to 1.5.7** — Extract the ZIP beside your existing executable. On first start Pilot moves packages from `required files/` into `required/` and shortens the folder names. If a destination already exists, Pilot leaves the old item in place. Keep your `profiles/` folder.
+
+**Deep Fried Chicken and Stuffed Turkey** use original Discord releases. When Chicken is missing, **Download at DFC's Discord** beside the engine selector opens the [release channel](https://discord.com/channels/1543931653976498207/1543936250657120366) for server members. Hover over the link for the installation path. Copy the author's fresh attachment link, select the engine and click **Use Discord link from clipboard**. Pilot downloads and verifies the files without storing the link. Alternatively, drop the original archive onto Pilot or put it directly under `required` and restart.
 
 | Engine | Original archive |
 | --- | --- |
@@ -72,10 +74,10 @@ Pilot does not include or download Lecram’s paid add-ons or their `nr-host64.e
 
 | Purchased version | Folder |
 | --- | --- |
-| Lecram v15.6.84 | `required files/Lecram Paid DLSS5 NR v15/` |
-| Lecram v16.0.0-beta.7 | `required files/Lecram Paid DLSS5 NR v16/` |
+| Lecram v15.6.84 | `required/Lecram15/` |
+| Lecram v16.0.0-beta.7 | `required/Lecram16/` |
 
-Keep each release’s `dlss5-nr.build.json` and `dlss5-nr-host/` together at the top of its folder. You can also put the original add-on ZIP directly in `required files/`. Restart Pilot after adding files.
+Keep each release’s `dlss5-nr.build.json` and `dlss5-nr-host/` together at the top of its folder. You can also put the original add-on ZIP directly in `required/`. Restart Pilot after adding files.
 
 **Paid add-on setup** and **Library** show the full paths and whether Pilot recognized each release. A disabled card can mean the package is missing, incomplete or from a different build. Check the version in `RELEASE-NOTES.md`. Keep the host supplied with that exact version. If security software blocks a file, leave it quarantined and contact the author. No paid files need to be uploaded to Pilot or GitHub.
 
@@ -83,7 +85,7 @@ Keep each release’s `dlss5-nr.build.json` and `dlss5-nr-host/` together at the
 
 Pilot installs **ReShade 6.8.0 with add-on support** on NVIDIA profiles that use ReShade. It installs the files and settings required by the selected engine after you review the plan. Install only one engine at a time. Paid add-ons and optional Latewarp are separate.
 
-Starting with **v1.5.5**, the public Windows executable unpacks NVIDIA DLSS **310.9.16** (Super Resolution, Ray Reconstruction and Frame Generation), Streamline **2.14.16** and ReShade **6.8.0** into `required files` on GeForce startup. Pilot leaves existing files alone. Game installation still requires your approval.
+Starting with **v1.5.5**, the public Windows executable unpacks NVIDIA DLSS **310.9.16** (Super Resolution, Ray Reconstruction and Frame Generation), Streamline **2.14.16** and ReShade **6.8.0** into `required` on GeForce startup. Pilot leaves existing files alone. Game installation still requires your approval.
 
 - **RTX 50** uses the embedded NVIDIA-signed neural rendering runtime offline.
 - **RTX 20, 30 and 40** automatically download the unsigned ShortFuse compatibility build from [janblade’s release](https://github.com/janblade/dlssnr-runtimes/releases/tag/310.9.16) if a matching local copy is missing. Pilot checks the 198 MB ZIP and the extracted DLL against pinned SHA-256 hashes before storing it. Restart to retry a failed download or use the manual sources below.
@@ -101,7 +103,7 @@ Starting with **v1.5.5**, the public Windows executable unpacks NVIDIA DLSS **31
 | `sl.deepdvc.dll`, `nvngx_deepdvc.dll`, `sl.directsr.dll`, `sl.nis.dll`, `sl.nvperf.dll` (Optional) | Digital Vibrance, DirectSR, Image Scaling and performance services | [Streamline 2.14.16](https://github.com/NVIDIA-RTX/Streamline/releases/tag/v2.14.16) |
 | `nvngx_latewarp.dll` (Optional) | Reflex 2 Frame Warp for HSF. Supply separately. | The [documented 310.7.0 build](https://github.com/chasmlol/reflex2-framewarp-reshade/blob/main/docs/manual-install.md) from your installation of **THE FINALS**. |
 
-For manual setup, put matching DLLs in `required files/Runtimes` and restart Pilot. For HSF Frame Warp, use **Choose DLL**. A matching hash identifies the expected build. It does not establish safety or guarantee compatibility.
+For manual setup, put matching DLLs in `required/Runtimes` and restart Pilot. For HSF Frame Warp, use **Choose DLL**. A matching hash identifies the expected build. It does not establish safety or guarantee compatibility.
 
 ## AMD Radeon
 
@@ -117,7 +119,7 @@ On a supported Radeon system, Pilot shows **DLSSNR-AMD** in the main window and 
 1. Choose the API the game uses under **Graphics API**. Pilot can suggest an API from local game files. GeForce compatibility reports do not limit Radeon choices. OpenGL and native 32-bit DX12 are unavailable. For an existing 32-bit vkd3d-proton setup, use the Vulkan path only if the game already presents through Vulkan.
 2. Choose **RenoDX** for RenoDX-style processing or **Original** for DLSSNR-AMD’s own processing. Both use the same ReShade feeder. Start with **Small FP8** and one full-resolution pass. To compare **Silver Aardwold**, keep the scene and other settings the same.
 3. **Balanced** uses 75% model resolution and 80% strength. **Performance** uses 50% resolution and 70% strength. For a custom profile, choose 33–100% resolution, 0–100% strength and 1–3 passes. Lower model resolution first if the game slows down.
-4. Select **View Files** for a preview or **Review installation** to prepare and confirm the package. The release uses its bundled, verified model source automatically. A source build without a runtime pack prompts for an original `nvngx_dlssnr.dll` 310.9.16 instead. Pilot downloads the matching [TheAutomatic Windows preview](https://github.com/TheAutomatic/DLSSNR-AMD/releases/tag/v0.1.2m1) into `required files/AMD/0.1.2m1`, verifies the archive, then runs its model reader. The reader extracts model data without installing the source DLL in the game.
+4. Select **View Files** for a preview or **Review installation** to prepare and confirm the package. The release uses its bundled, verified model source automatically. A source build without a runtime pack prompts for an original `nvngx_dlssnr.dll` 310.9.16 instead. Pilot downloads the matching [TheAutomatic Windows preview](https://github.com/TheAutomatic/DLSSNR-AMD/releases/tag/v0.1.2m1) into `required/AMD/0.1.2m1`, verifies the archive, then runs its model reader. The reader extracts model data without installing the source DLL in the game.
 5. Check the file list and confirm installation. This integration uses the upstream ReShade 6.9.1 feeder, the standard CC_SMALL_FP8 and CC_SILVER_AARDWOLD networks and the packaged motion shaders. Optimized delta models and the alternate OptiScaler installer are outside this profile. Press **Home** in game and open **Add-ons**. **Ctrl+F11** switches networks. In RenoDX mode, **F6** toggles NR for the current session.
 6. In **But Will It Run?**, choose your output resolution and target FPS. Use [Run Benchmark](PERFORMANCE.md#capture-in-game-fps) or **Ctrl+Shift+F8** to capture the same scene before and after enabling NR, keeping frame generation off. If the game offers its own generation, choose the matching 2×, 3× or 4× setting in Pilot and turn it on in game for the third reading. This choice only changes estimates and capture steps. Pilot installs no generator for Radeon.
 7. Close the game and use **Installations** to check or restore managed files. Restore before switching Pilot profiles. Keep `profiles` for recovery. This package is for noncommercial use. Its original LICENSE and NOTICE accompany the AMD files.
@@ -133,7 +135,7 @@ On a supported Radeon system, Pilot shows **DLSSNR-AMD** in the main window and 
 
 ## Paid Lecram and RTX 40
 
-For 64-bit DX11, DX12 and Vulkan, **MFG Unlocked** supports requests from 3× through 6× for paid Lecram v15 and v16. Pilot hides the multiplier when it must be set entirely in game. Pilot looks for successful mod entries for the selected API. It prefers MFG Unlock 2.1.1 (ReShade add-on), including for untested games. Only a report listing MFG Unlocker without MFG Unlock selects [MFG Unlocker 1.8.2](https://github.com/dashdogy/MFG-Unlocker/releases/tag/v1.8.2). Pilot fetches the original ZIP into `required files/MFG Unlocker`. Use Backspace to set the multiplier with this alternative. An amber notice indicates no successful entry for the selected API. A related Win64 report retains its mod result with a separate Game Pass caveat. A community report cannot confirm the exact GPU, mod version or combination.
+For 64-bit DX11, DX12 and Vulkan, **MFG Unlocked** supports requests from 3× through 6× for paid Lecram v15 and v16. Pilot hides the multiplier when it must be set entirely in game. Pilot looks for successful mod entries for the selected API. It prefers MFG Unlock 2.1.1 (ReShade add-on), including for untested games. Only a report listing MFG Unlocker without MFG Unlock selects [MFG Unlocker 1.8.2](https://github.com/dashdogy/MFG-Unlocker/releases/tag/v1.8.2). Pilot fetches the original ZIP into `required/MFG`. Use Backspace to set the multiplier with this alternative. An amber notice indicates no successful entry for the selected API. A related Win64 report retains its mod result with a separate Game Pass caveat. A community report cannot confirm the exact GPU, mod version or combination.
 
 If the game offers native FG, enable it in the game's graphics settings. Leave NR Frame Generation off. Pilot prioritizes native FG and keeps the RTX 40 unlocker available on supported routes. A related Win64 report triggers the same precaution with a Game Pass reminder. Without native FG, NR can supply generation on DX12 and the external provider handles DX11 or Vulkan. HSF is a separate option with its own MFG unlock and Monitor. It can add FG where absent.
 
@@ -141,7 +143,7 @@ If the game offers native FG, enable it in the game's graphics settings. Leave N
 
 **Paid Lecram v16** manages its own setup. The checked, disabled indicator means Pilot leaves the Frame Warp setting and Latewarp DLL alone. Check **Home → Frame gen** for availability. With native FG, v16 supports Frame Warp on DX12 and Vulkan.
 
-**HSF** offers manual setup for **x64 DX12 with active native DLSS**. Keep ReLimiter off. Select **Prepare Reflex 2 Frame Warp** and **Choose DLL** or put your own NVIDIA `nvngx_latewarp.dll` in `required files`. This file is separate from the DLSS 310.9.16 SDK. Pilot recognizes the [documented 310.7.0 build from THE FINALS](https://github.com/chasmlol/reflex2-framewarp-reshade/blob/main/docs/manual-install.md). The HSF archive does not contain it.
+**HSF** offers manual setup for **x64 DX12 with active native DLSS**. Keep ReLimiter off. Select **Prepare Reflex 2 Frame Warp** and **Choose DLL** or put your own NVIDIA `nvngx_latewarp.dll` in `required`. This file is separate from the DLSS 310.9.16 SDK. Pilot recognizes the [documented 310.7.0 build from THE FINALS](https://github.com/chasmlol/reflex2-framewarp-reshade/blob/main/docs/manual-install.md). The HSF archive does not contain it.
 
 HSF starts with Reflex 2 off. Restart the game if prompted and enable **REFLEX 2 BETA** in HSF. Watch for HUD movement and smearing at the edges. As described in the [HSF installer guide](https://github.com/Capt-Hunter/HSF/blob/main/docs/installers.md), HSF may make a second copy in a game runtime folder. Its log identifies that location. Pilot does not remove this extra copy automatically. Preserve any file originally supplied by the game.
 

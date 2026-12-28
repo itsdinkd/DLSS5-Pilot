@@ -1,8 +1,8 @@
 # For developers who have verified fresh upstream archives. Never run on game files.
 $ErrorActionPreference = 'Stop'
-$root = (Resolve-Path -LiteralPath "$PSScriptRoot\..\required files").Path
+$root = (Resolve-Path -LiteralPath "$PSScriptRoot\..\required").Path
 $catalog = [ordered]@{}
-$folders = @('NVIDIA 310.9.16','ShortFuse DLSS5','Lecram DLSS5 NR','Components')
+$folders = @('NVIDIA','ShortFuse','Lecram','Components')
 $files = foreach($d in $folders){Get-ChildItem -LiteralPath (Join-Path $root $d) -File -Recurse}
 $files += Get-Item -LiteralPath "$root\nvngx_dlssnr.dll","$root\Packages\dlss5-bridge.addon64","$root\Packages\renodx-mfgunlock.addon64"
 foreach($f in ($files | Sort-Object FullName)){

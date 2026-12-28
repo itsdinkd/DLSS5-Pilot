@@ -22,7 +22,7 @@ You’ll need **64-bit Windows**, a **GeForce RTX 20–50 series** or [supported
    ```
 
 2. **Add your components.** Launch Pilot with internet access. It [prepares engine files](#engine-setup) in the background. Wait for setup to finish before reviewing a game.
-3. **Keep the folders together.** Leave `data`, `required files` and `profiles` beside the executable. **Keep `profiles` across updates.** It holds your installation receipts, archived files and calibration history.
+3. **Keep the folders together.** Leave `data`, `required` and `profiles` beside the executable. **Keep `profiles` across updates.** It holds your installation receipts, archived files and calibration history.
 
 ## First installation on NVIDIA
 
@@ -54,7 +54,9 @@ The [engine guide](docs/GUIDE.md#choosing-an-engine) covers presets, supported v
 
 On GeForce, the Windows release prepares OptiScaler F5 and its legacy host, RenoDX ShortFuse, free Lecram 10.8, HSF, Feeder, Bridge, MFG helpers, DXVK, dgVoodoo, LumeniteFX and iMMERSE. Pilot verifies downloaded files against its catalog. The first setup can download several hundred MB. Leave Pilot open until setup finishes. Restart to retry missing files. PresentMon is prepared automatically for both GPU families.
 
-**Deep Fried Chicken and Stuffed Turkey** use original Discord releases. When Chicken is missing, **Download at DFC's Discord** beside the engine selector opens the [release channel](https://discord.com/channels/1543931653976498207/1543936250657120366) for server members. Hover over the link for the installation path. Copy the author's fresh attachment link, select the engine and click **Use Discord link from clipboard**. Pilot downloads and verifies the files without storing the link. Alternatively, drop the original archive onto Pilot or put it directly under `required files` and restart.
+**Upgrading to 1.5.7** — Extract the ZIP beside your existing executable. On first start Pilot moves packages from `required files/` into `required/` and shortens the folder names. If a destination already exists, Pilot leaves the old item in place. Keep your `profiles/` folder.
+
+**Deep Fried Chicken and Stuffed Turkey** use original Discord releases. When Chicken is missing, **Download at DFC's Discord** beside the engine selector opens the [release channel](https://discord.com/channels/1543931653976498207/1543936250657120366) for server members. Hover over the link for the installation path. Copy the author's fresh attachment link, select the engine and click **Use Discord link from clipboard**. Pilot downloads and verifies the files without storing the link. Alternatively, drop the original archive onto Pilot or put it directly under `required` and restart.
 
 | Engine | Original archive |
 | --- | --- |
@@ -69,16 +71,16 @@ Pilot does not include or download Lecram’s paid add-ons or their `nr-host64.e
 
 | Purchased version | Folder |
 | --- | --- |
-| Lecram v15.6.84 | `required files/Lecram Paid DLSS5 NR v15/` |
-| Lecram v16.0.0-beta.7 | `required files/Lecram Paid DLSS5 NR v16/` |
+| Lecram v15.6.84 | `required/Lecram15/` |
+| Lecram v16.0.0-beta.7 | `required/Lecram16/` |
 
-Keep each release’s `dlss5-nr.build.json` and `dlss5-nr-host/` together at the top of its folder. You can also put the original add-on ZIP directly in `required files/`. Restart Pilot after adding files. See the [setup guide](docs/GUIDE.md#paid-lecram-setup) if the engine stays disabled.
+Keep each release’s `dlss5-nr.build.json` and `dlss5-nr-host/` together at the top of its folder. You can also put the original add-on ZIP directly in `required/`. Restart Pilot after adding files. See the [setup guide](docs/GUIDE.md#paid-lecram-setup) if the engine stays disabled.
 
 ## NVIDIA runtime files
 
 Pilot installs **ReShade 6.8.0 with add-on support** on NVIDIA profiles that use ReShade. It installs the files and settings required by the selected engine after you review the plan. Install only one engine at a time. Paid add-ons and optional Latewarp are separate.
 
-Starting with **v1.5.5**, the public Windows executable unpacks NVIDIA DLSS **310.9.16** (Super Resolution, Ray Reconstruction and Frame Generation), Streamline **2.14.16** and ReShade **6.8.0** into `required files` on GeForce startup. Pilot leaves existing files alone. Game installation still requires your approval.
+Starting with **v1.5.5**, the public Windows executable unpacks NVIDIA DLSS **310.9.16** (Super Resolution, Ray Reconstruction and Frame Generation), Streamline **2.14.16** and ReShade **6.8.0** into `required` on GeForce startup. Pilot leaves existing files alone. Game installation still requires your approval.
 
 - **RTX 50** uses the embedded NVIDIA-signed neural rendering runtime offline.
 - **RTX 20, 30 and 40** automatically download the unsigned ShortFuse compatibility build from [janblade’s release](https://github.com/janblade/dlssnr-runtimes/releases/tag/310.9.16) if a matching local copy is missing. Pilot checks the 198 MB ZIP and the extracted DLL against pinned SHA-256 hashes before storing it. Restart to retry a failed download or use the manual sources below.
@@ -96,7 +98,7 @@ Starting with **v1.5.5**, the public Windows executable unpacks NVIDIA DLSS **31
 | `sl.deepdvc.dll`, `nvngx_deepdvc.dll`, `sl.directsr.dll`, `sl.nis.dll`, `sl.nvperf.dll` (Optional) | Digital Vibrance, DirectSR, Image Scaling and performance services | [Streamline 2.14.16](https://github.com/NVIDIA-RTX/Streamline/releases/tag/v2.14.16) |
 | `nvngx_latewarp.dll` (Optional) | Reflex 2 Frame Warp for HSF. Supply separately. | The [documented 310.7.0 build](https://github.com/chasmlol/reflex2-framewarp-reshade/blob/main/docs/manual-install.md) from your installation of **THE FINALS**. |
 
-For manual setup, put matching DLLs in `required files/Runtimes` and restart Pilot. For HSF Frame Warp, use **Choose DLL**. A matching hash identifies the expected build. It does not establish safety or guarantee compatibility.
+For manual setup, put matching DLLs in `required/Runtimes` and restart Pilot. For HSF Frame Warp, use **Choose DLL**. A matching hash identifies the expected build. It does not establish safety or guarantee compatibility.
 
 ## Measure performance
 
@@ -123,9 +125,9 @@ Pilot keeps its files beside `DLSS5 Pilot.exe` in a writable folder. Paths below
 | Location | Contents |
 | --- | --- |
 | `data/compatibility.json` | Local game compatibility cache. **Refresh list** replaces it. |
-| `required files/` | Engine packages, ReShade, NVIDIA 310.9.16 and `Components/Streamline`. |
-| `required files/Runtimes/Pilot/` | GPU-specific NR runtime and bundled license texts. |
-| `required files/AMD/0.1.2m1/` | Radeon archives, extracted dependencies and locally prepared model data. |
+| `required/` | Engine packages, ReShade, NVIDIA 310.9.16 and `Components/Streamline`. |
+| `required/Runtimes/Pilot/` | GPU-specific NR runtime and bundled license texts. |
+| `required/AMD/0.1.2m1/` | Radeon archives, extracted dependencies and locally prepared model data. |
 | `profiles/` | Installation receipts, tour state and optional `errors.log`. |
 | `profiles/performance/` | Private local calibration and completed benchmark runs. |
 | `profiles/saved/` and `profiles/exports/` | Archived managed files and manually exported packages. |

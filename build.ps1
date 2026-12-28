@@ -29,7 +29,7 @@ if($BundleRuntimes){
   $archive=[IO.Compression.ZipFile]::OpenRead((Join-Path $PSScriptRoot 'tools\runtime-pack.zip'))
   try {
     foreach($entry in $archive.Entries){
-      if($entry.FullName -match '(^|[\\/])(nr-host64\.exe$|dlss5-nr-host[\\/]|Lecram Paid DLSS5 NR v1[56][\\/])'){
+      if($entry.FullName -match '(^|[\\/])(nr-host64\.exe$|dlss5-nr-host[\\/]|(?:Lecram Paid DLSS5 NR v|Lecram)1[56][\\/])'){
         throw 'Paid Lecram files cannot be embedded in Pilot. Rebuild the runtime pack.'
       }
     }

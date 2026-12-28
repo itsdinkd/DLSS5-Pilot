@@ -20,8 +20,8 @@ record Asset(string Target,string Source,string Hash,long Size,byte[]? Bytes=nul
 class Library
 {
     public readonly Dictionary<string,string> Hashes;
-    public const string NR="nvngx_dlssnr.dll", SDK="NVIDIA 310.9.16/", C="Components/";
-    public const string HsfDir="HSF v0.13/official/", TurkeyDir="Stuffed Turkey v0.0700.75/";
+    public const string NR="nvngx_dlssnr.dll", SDK="NVIDIA/", C="Components/";
+    public const string HsfDir="HSF/official/", TurkeyDir="Turkey/";
     public const string OfficialNR="2BC19BC09A7B89DD44F73E2AC0108FCC586E2154BDD0830F242F4F040E28789F";
     public const string CompatNR="CDFA6C1EC784867182164C7836F324F087B5C9F374D0C9FE46F54999FEABF3ED";
     public bool Launchpad;
@@ -38,11 +38,11 @@ class Library
     internal static Dictionary<string,string> ReadCatalog(out Dictionary<string,string> shadersCatalog)
     {
         var file=Path.Combine(Local.Data,"components.json");
-        if(Local.Hash(file)!="786304388DD8DE526CEB9EC81AD9DB92802B12E43D4F13C64FD430725887A7EA")
+        if(Local.Hash(file)!="ED5A2A3D431B0A89E08D945D055E204A0E9CF703F16EE87A01A6EB45E57FC6C9")
             throw new IOException(Ui.Get("Packages.TheBuiltInLibraryManifest"));
         var hashes=JsonSerializer.Deserialize<Dictionary<string,string>>(File.ReadAllText(file))!;
         string options=Path.Combine(Local.Data,"options.json");
-        if(Local.Hash(options)!="64A4F2E4F5ADD5C989C8137A828942D3A415B7D512962F9C62A8DCCDD71BB99B")
+        if(Local.Hash(options)!="3117D9FAE517FE32CE054527EE8E586AD9A5582B217DB3FAFC0894095EAE1A74")
             throw new IOException(Ui.Get("Packages.TheOptionalPackageListChanged"));
         foreach(var a in JsonSerializer.Deserialize<Dictionary<string,string>>(File.ReadAllText(options))!)hashes.Add(a.Key,a.Value);
         if(hashes[NR]!=CompatNR)throw new IOException(Ui.Get("Packages.TheRTX4090RuntimeDoes"));
@@ -377,7 +377,7 @@ partial class Plan(Settings settings, Library? library)
             if(sf)
             {
                 Modules.Add(Ui.Get("Packages.ShortFusePresetsAB"));
-                FileFrom("ShortFuse DLSS5/renodx-dlss.addon64",host+"renodx-dlss.addon64");
+                FileFrom("ShortFuse/renodx-dlss.addon64",host+"renodx-dlss.addon64");
                 if(sfHost)consumer.Set("ADDON","AddonPath",@".\");
                 consumer.Set("RENODX-DLSS","DirectNeuralRenderingHookStage",2);
                 consumer.Set("RENODX-DLSS","OptionsMode",0);
@@ -385,7 +385,7 @@ partial class Plan(Settings settings, Library? library)
             if(S.Engine==Engine.Lecram)
             {
                 Modules.Add(Ui.Get("Packages.LecramV108"));
-                FileFrom("Lecram DLSS5 NR/renodx-dlss5.addon64",host+"renodx-dlss5.addon64");
+                FileFrom("Lecram/renodx-dlss5.addon64",host+"renodx-dlss5.addon64");
                 consumer.Set("RenoDX.DLSS5","EnableHooks",2);
                 consumer.Set("RenoDX.DLSS5","NeuralUplift",1);
                 if(bridge&&api==Api.DX11)consumer.Set("RenoDX.DLSS5","DX11Source","foreign");

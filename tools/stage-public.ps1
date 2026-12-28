@@ -16,17 +16,7 @@ $files = @(
     'data\launchpad.json'
     'data\compatibility.json'
 )
-$dirs = @(
-    'data'
-    'required files\Runtimes'
-    'required files\Components'
-    'required files\Packages'
-    'required files\NVIDIA 310.9.16'
-    'required files\ShortFuse DLSS5'
-    'required files\Lecram DLSS5 NR'
-    'required files\Lecram Paid DLSS5 NR v15'
-    'required files\Lecram Paid DLSS5 NR v16'
-)
+$dirs = @('data','required')
 foreach ($relative in @('data') + $files) {
     $item = Get-Item -LiteralPath (Join-Path $root $relative)
     if (($item.Attributes -band [IO.FileAttributes]::ReparsePoint) -or

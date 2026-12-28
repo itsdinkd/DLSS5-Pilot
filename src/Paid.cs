@@ -31,8 +31,8 @@ sealed class PaidLibrary
     readonly Dictionary<Engine,Asset[]> found=[];
     internal static string Folder(Engine e)=>e switch
     {
-        Engine.Paid15=>"Lecram Paid DLSS5 NR v15",
-        Engine.Paid16=>"Lecram Paid DLSS5 NR v16",
+        Engine.Paid15=>"Lecram15",
+        Engine.Paid16=>"Lecram16",
         _=>throw new ArgumentOutOfRangeException(nameof(e))
     };
     public bool Has(Engine e)=>found.ContainsKey(e);

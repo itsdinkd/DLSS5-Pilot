@@ -32,7 +32,38 @@ record Game(string Exe, bool X64, Api Api, bool Dlss, bool Fg, string Block, Rep
 static class Local
 {
     public static string Root = Path.TrimEndingDirectorySeparator(AppContext.BaseDirectory);
-    public static string Lib => Path.Combine(Testing.Scratch??Root, "required files");
+    public static string Lib => Path.Combine(Testing.Scratch??Root, "required");
+    internal static void PrepareLibrary(string root)
+    {
+        string current=In(root,"required"), legacy=In(root,"required files");
+        Directory.CreateDirectory(current);
+        if(!Directory.Exists(legacy))return;
+        var names=new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["Deep Fried Chicken v7.0.1"]="DFC",
+            ["Stuffed Turkey v0.0700.75"]="Turkey",
+            ["Lecram Paid DLSS5 NR v15"]="Lecram15",
+            ["Lecram Paid DLSS5 NR v16"]="Lecram16",
+            ["Lecram DLSS5 NR"]="Lecram",
+            ["ShortFuse DLSS5"]="ShortFuse",
+            ["NVIDIA 310.9.16"]="NVIDIA",
+            ["HSF v0.13"]="HSF",
+            ["MFG Unlocker"]="MFG",
+        };
+        // Upgrade only top-level items. Never merge folders or overwrite a newer package.
+        foreach(var path in Directory.GetFileSystemEntries(legacy))
+        {
+            string name=Path.GetFileName(path);
+            if(!names.ContainsKey(name)&&name is not ("AMD" or "Components" or "Packages" or "Runtimes" or "PresentMon")&&
+                !Regex.IsMatch(name,@"^(?:nvngx_[\w.]+\.dll|ReShade_Setup_[\w.]+\.exe|.+\.(zip|7z))$",RegexOptions.IgnoreCase))continue;
+            if(File.GetAttributes(path).HasFlag(FileAttributes.ReparsePoint))continue;
+            string target=In(current,names.GetValueOrDefault(name,name));
+            if(File.Exists(target)||Directory.Exists(target))continue;
+            if(Directory.Exists(path))Directory.Move(path,target);
+            else File.Move(path,target);
+        }
+        if(!Directory.EnumerateFileSystemEntries(legacy).Any())Directory.Delete(legacy);
+    }
     public static string Data => Path.Combine(Root, "data");
     public static string State => Path.Combine(Testing.Scratch??Root, "profiles");
     public static readonly JsonSerializerOptions Json = new() { WriteIndented = true };

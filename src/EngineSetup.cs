@@ -7,7 +7,7 @@ namespace Dlss5Pilot;
 internal static class EngineSetup
 {
     const string Releases="https://github.com/";
-    const string Alternate="MFG Unlocker/MFGUnlocker-v1.8.2.zip";
+    const string Alternate="MFG/MFGUnlocker-v1.8.2.zip";
     const string AlternateHash="B8CD74E4AED75478E0A93E81E66C26FCB3E4EE22EA4533E3D95DF4B2F16C1A35";
     internal record Package(string Name,string Url,Dictionary<string,string> Files,bool Raw=false);
     internal static IEnumerable<Package> Sources(bool amd)
@@ -22,8 +22,8 @@ internal static class EngineSetup
         yield return Group("F5",Releases+"janblade/OptiScaler-F5-DLSSNR-Multipass/releases/download/v0.1.43/v0.1.43-Optiscaler-F5.zip","Components/F5/");
         yield return Group("Feeder",Releases+"jlrouzies-fr/DLSS5-Feeder/releases/download/v2.0.0/DLSS5-Feeder-2.0.0.zip","Components/Feeder/");
         yield return Group("HSF",Releases+"Capt-Hunter/HSF/releases/download/v0.13/HSF-0.13.zip",Library.HsfDir);
-        yield return Group("ShortFuse",Releases+"RankFTW/rhi-repo/releases/download/renodx-dlss-SF-26.1025.0009/renodx-dlss_SF_26.1025.0009.zip","ShortFuse DLSS5/");
-        yield return Group("Lecram 10.8",Releases+"RankFTW/rhi-repo/releases/download/renodx-dlss5-10.8.0/renodx-dlss5_10.8.0.zip","Lecram DLSS5 NR/renodx-dlss5.addon64");
+        yield return Group("ShortFuse",Releases+"RankFTW/rhi-repo/releases/download/renodx-dlss-SF-26.1025.0009/renodx-dlss_SF_26.1025.0009.zip","ShortFuse/");
+        yield return Group("Lecram 10.8",Releases+"RankFTW/rhi-repo/releases/download/renodx-dlss5-10.8.0/renodx-dlss5_10.8.0.zip","Lecram/renodx-dlss5.addon64");
         yield return Group("Bridge",Releases+"NIGos/dlss5-bridge/releases/download/v1.4.12/dlss5-bridge.addon64","Packages/dlss5-bridge.addon64",true);
         yield return Group("MFG Unlock",Releases+"mavismmg/MFGAdaUnlock-RenoDx/releases/download/2.1.1/renodx-mfgunlock.addon64","Packages/renodx-mfgunlock.addon64",true);
         yield return Group("MFG x86",Releases+"mavismmg/MFGAdaUnlock-RenoDx/releases/download/2.1.1/mfgunlock-32bit.zip","Components/MFG32/");
@@ -97,7 +97,7 @@ internal static class EngineSetup
         }
         else
         {
-            const string folder="Deep Fried Chicken v7.0.1/";
+            const string folder="DFC/";
             using var archive=new ZipArchive(file,ZipArchiveMode.Read,true);
             var list=archive.Entries.FirstOrDefault(e=>e.Name=="dfc-payload.json"&&e.Length<65536)??throw new InvalidDataException();
             using var input=list.Open();
@@ -124,7 +124,7 @@ internal static class EngineSetup
             {
                 var path=Local.In(root,name);
                 if(!File.Exists(path))continue;
-                var marker=name==ChickenFile?"Deep Fried Chicken v7.0.1/payload/dfc-payload.json":Library.TurkeyDir+"README.txt";
+                var marker=name==ChickenFile?"DFC/payload/dfc-payload.json":Library.TurkeyDir+"README.txt";
                 if(File.Exists(Local.In(root,marker)))continue;
                 progress.Report(name);
                 try{ImportLocal(path,root,token);}

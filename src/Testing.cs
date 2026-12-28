@@ -195,7 +195,7 @@ static partial class Testing
             Assert(!UnlockChoice.For(generic,Api.DX12).Reported&&!UnlockChoice.For(both,Api.Vulkan).Reported,"missing mod or different API");
             var relatedChoice=UnlockChoice.For(both with {RelatedReport=true},Api.DX12);
             Assert(relatedChoice.Reported&&relatedChoice.Related&&!relatedChoice.Dash,"related report retains successful mod evidence");
-            if(File.Exists(Path.Combine(Local.Lib,"MFG Unlocker","MFGUnlocker-v1.8.2.zip")))
+            if(File.Exists(Path.Combine(Local.Lib,"MFG","MFGUnlocker-v1.8.2.zip")))
             {
                 var dash=Build(settings with {Game=game with {Reports=[altReport]},Engine=e});
                 Assert(dash.CanInstall&&!Has(dash,"renodx-mfgunlock.addon64")&&dash.Files.Any(f=>f.Source.EndsWith("/MFGUnlocker.dll"))&&!Has(dash,"RTXMFG-Streamline/sl.interposer.dll"),"alternate only");

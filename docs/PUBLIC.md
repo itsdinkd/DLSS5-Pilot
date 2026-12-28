@@ -10,23 +10,23 @@ Download the Windows x64 ZIP from [GitHub Releases](https://github.com/itsdinkd/
 
 To build the self-contained executable from source, install the .NET 10 SDK and run `.\build.ps1 -Restore -Publish` in PowerShell from the project root.
 
-1. Use a writable folder. Keep `DLSS5 Pilot.exe`, `data`, `required files` and `profiles` together. Preserve `profiles` across updates for recovery and calibration.
-2. Run Pilot. On GeForce, Pilot prepares the [NVIDIA dependencies](GUIDE.md#nvidia-runtime-files) automatically. RTX 50 uses the embedded signed NR runtime. On RTX 20–40, the first launch downloads the matching unsigned ShortFuse DLL from GitHub if needed. For offline or source builds, place compatible DLLs under `required files/Runtimes` and restart. Keep the original filenames.
+1. Use a writable folder. Keep `DLSS5 Pilot.exe`, `data`, `required` and `profiles` together. Preserve `profiles` across updates for recovery and calibration.
+2. Run Pilot. On GeForce, Pilot prepares the [NVIDIA dependencies](GUIDE.md#nvidia-runtime-files) automatically. RTX 50 uses the embedded signed NR runtime. On RTX 20–40, the first launch downloads the matching unsigned ShortFuse DLL from GitHub if needed. For offline or source builds, place compatible DLLs under `required/Runtimes` and restart. Keep the original filenames.
 3. Wait for [engine setup](GUIDE.md#engine-setup). For the two Discord releases, use a fresh attachment link or drop the matching archive onto Pilot. Source builds without a runtime pack require manual setup using the relative paths in the catalogs.
-4. If you own a supported paid Lecram build, place its original add-on ZIP in `required files` and restart. You can also use the [extracted folders](#paid-lecram). Both paid versions are optional. Leave those cards disabled if you use a free engine.
+4. If you own a supported paid Lecram build, place its original add-on ZIP in `required` and restart. You can also use the [extracted folders](#paid-lecram). Both paid versions are optional. Leave those cards disabled if you use a free engine.
 5. Restart after adding files. Review the selected profile. For a missing file, check the indicated relative path. For a hash mismatch, verify the release version and restore the matching original file. Never edit catalog hashes to accept a different build.
 
 Radeon skips the NVIDIA runtime pack. The AMD setup downloads its separate verified Windows archive only on request. Review [third-party terms](../THIRD-PARTY-NOTICES.md) before any public distribution.
 
 ## Paid Lecram
 
-The public package contains empty folders for both [paid Lecram versions](GUIDE.md#paid-lecram-setup). It includes neither paid host. On GeForce, choose **Paid add-on setup → Open folder** and extract your purchase into `required files/Lecram Paid DLSS5 NR v15/` or `required files/Lecram Paid DLSS5 NR v16/`. To update, replace the contents of the matching folder and restart Pilot. Check the first heading in `RELEASE-NOTES.md` for the exact version. Pilot also accepts the original ZIP under `required files/`. Only builds with matching file hashes are recognized.
+Pilot uses separate folders for both [paid Lecram versions](GUIDE.md#paid-lecram-setup). It includes neither paid host. On GeForce, choose **Paid add-on setup → Open folder** and extract your purchase into `required/Lecram15/` or `required/Lecram16/`. To update, replace the contents of the matching folder and restart Pilot. Check the first heading in `RELEASE-NOTES.md` for the exact version. Pilot also accepts the original ZIP under `required/`. Only builds with matching file hashes are recognized.
 
 ## Component versions and verification
 
-Pilot searches nested folders under `required files/Runtimes` for original names and reviewed hashes. A matching local copy takes priority over legacy paths. Pilot excludes the older Streamline 2.12 Latewarp plug-in. See [Frame Warp](GUIDE.md#reflex-2-frame-warp-beta) for the separate HSF option.
+Pilot searches nested folders under `required/Runtimes` for original names and reviewed hashes. A matching local copy takes priority over legacy paths. Pilot excludes the older Streamline 2.12 Latewarp plug-in. See [Frame Warp](GUIDE.md#reflex-2-frame-warp-beta) for the separate HSF option.
 
-[NVIDIA’s 310.9.16 release](https://github.com/NVIDIA/DLSS/tree/v310.9.16/lib/Windows_x86_64/rel) provides the signed SR, Ray Reconstruction and FG binaries for `required files/NVIDIA 310.9.16/`. Pilot catalogs Ray Reconstruction and leaves the game's implementation alone. Matching a hash identifies a build. It cannot establish safety or official hardware support.
+[NVIDIA’s 310.9.16 release](https://github.com/NVIDIA/DLSS/tree/v310.9.16/lib/Windows_x86_64/rel) provides the signed SR, Ray Reconstruction and FG binaries for `required/NVIDIA/`. Pilot catalogs Ray Reconstruction and leaves the game's implementation alone. Matching a hash identifies a build. It cannot establish safety or official hardware support.
 
 The reviewed HSF ZIP matched the author’s SHA-256 digest. Chicken's files matched the local 7.0.1 manifest. Turkey's hashes identify the specific copy used to build the catalog. Check the versioned README paths in the [engine table](GUIDE.md#choosing-an-engine).
 
