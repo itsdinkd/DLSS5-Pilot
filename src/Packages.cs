@@ -138,12 +138,9 @@ class Library
             if(Local.Hash(manifest)!=DfcManifest){ChickenError=Ui.Get("Packages.UnknownChickenManifestUseThe");continue;}
             var folder=Path.GetRelativePath(Local.Lib,Path.GetDirectoryName(manifest)!).Replace('\\','/')+"/";
             using var doc=JsonDocument.Parse(File.ReadAllBytes(manifest));
-            foreach(var f in doc.RootElement.GetProperty("files").EnumerateObject())
-            {
-                string relative=folder+f.Name;
-                Local.In(Local.Lib,relative);
-                Hashes[relative]=f.Value.GetString()!;
-            }
+            var payload=doc.RootElement.GetProperty("files").EnumerateObject().ToArray();
+            if(!payload.All(f=>File.Exists(Local.In(Local.Lib,folder+f.Name))))continue;
+            foreach(var f in payload)Hashes[folder+f.Name]=f.Value.GetString()!;
             DfcRoot=folder;ChickenPath=Path.GetDirectoryName(manifest);
             return;
         }

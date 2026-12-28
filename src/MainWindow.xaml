@@ -185,7 +185,10 @@
        <StackPanel>
         <DockPanel Margin="0,0,0,13">
          <TextBlock DockPanel.Dock="Right" Style="{StaticResource muted}" Text="{local:Label Interface.SelectOne}" />
-         <TextBlock x:Name="EngineHeading" Style="{StaticResource h}" Text="{local:Label Interface.RenderingEngine}"/>
+         <TextBlock x:Name="EngineHeading" DockPanel.Dock="Left" Style="{StaticResource h}" Text="{local:Label Interface.RenderingEngine}"/>
+         <Button x:Name="DfcDownload" Style="{StaticResource link}" Margin="12,0,0,0" HorizontalAlignment="Left"
+                 Visibility="Collapsed" Click="OpenDfcDiscord" Content="{local:Label Interface.DfcDownload}"
+                 ToolTip="{local:Label Interface.DfcPlacement}" ToolTipService.ShowDuration="30000"/>
         </DockPanel>
         <Grid x:Name="RadeonModes" Visibility="Collapsed">
          <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="9"/><ColumnDefinition/><ColumnDefinition Width="9"/><ColumnDefinition/></Grid.ColumnDefinitions>
@@ -266,6 +269,8 @@
         </StackPanel>
         <StackPanel x:Name="AddonSettings" Visibility="Collapsed" Margin="0,14,0,0">
          <TextBlock x:Name="AddonTip" Style="{StaticResource muted}"/>
+         <Button x:Name="TurkeyDownload" Style="{StaticResource link}" Content="{local:Label Interface.TurkeyDownload}" Click="OpenDfcDiscord"
+                 HorizontalAlignment="Left" Visibility="Collapsed" ToolTip="{local:Label Interface.TurkeyPlacement}" ToolTipService.ShowDuration="30000"/>
          <Button x:Name="ImportLink" Content="{local:Label Runtime.ImportLink}" Click="ImportDiscord" HorizontalAlignment="Left" Margin="0,12,0,0" Visibility="Collapsed"/>
          <Button x:Name="ImportDfc" Content="{local:Label Interface.ImportChickenZIP}" Click="ImportChicken" HorizontalAlignment="Left" Margin="0,12,0,0"/>
          <CheckBox x:Name="UseBridge" Click="Changed" Margin="0,12,0,0" Content="{local:Label Interface.UseDLSS5BridgeInstead}" ToolTip="{local:Label Interface.OptionalFallbackIfLecramDoes}"/>

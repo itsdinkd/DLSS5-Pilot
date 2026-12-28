@@ -357,6 +357,8 @@ public partial class MainWindow : Window
     {
         plan=null;
         if(!ready)return;
+        DfcDownload.Visibility=ShowIf(!IsRadeon&&receipt==null&&!lib.Dfc7&&lib.ChickenFiles.Length==0&&
+            !File.Exists(Path.Combine(Local.Lib,EngineSetup.ChickenFile)));
         if(receipt!=null&&!OwnProfile(receipt))
         {
             Choices.IsEnabled=ApiBox.IsEnabled=ViewFiles.IsEnabled=Submit.IsEnabled=false;
@@ -383,6 +385,7 @@ public partial class MainWindow : Window
         NativeBox.IsEnabled=game!=null&&!managed&&!old;
         OptiSettings.Visibility=ShowIf(opt);AddonSettings.Visibility=ShowIf(!opt);
         bool needArchive=!managed&&(dfc&&!lib.Dfc7&&lib.ChickenFiles.Length==0||Current==Engine.Turkey&&!File.Exists(Path.Combine(Local.Lib,Library.TurkeyDir,"stuffed-turkey.addon64")));
+        TurkeyDownload.Visibility=ShowIf(needArchive&&Current==Engine.Turkey&&!File.Exists(Path.Combine(Local.Lib,EngineSetup.TurkeyFile)));
         ImportLink.Visibility=ShowIf(needArchive);
         ImportDfc.Visibility=ShowIf(needArchive);
         Hdr.Visibility=ShowIf((Current is Engine.ShortFuse or Engine.Lecram or Engine.Paid15 or Engine.Paid16)&&SelectedApi==Api.DX12&&game?.X64==true);
@@ -460,6 +463,13 @@ public partial class MainWindow : Window
         line.Children.Add(new TextBlock{Text=dim?"○":"●",FontSize=11,Foreground=dim?Ink("#788DA5"):Accent,Width=19});
         line.Children.Add(new TextBlock{Text=text,Foreground=dim?Ink("#ABBED0"):Ink("#DFE8F2"),TextWrapping=TextWrapping.Wrap,FontSize=13});
         Packages.Children.Add(line);
+    }
+    void OpenDfcDiscord(object sender,RoutedEventArgs e)
+    {
+        if(IsRadeon)return;
+        const string channel="https://discord.com/channels/1543931653976498207/1543936250657120366";
+        try{Process.Start(new ProcessStartInfo(channel){UseShellExecute=true});}
+        catch(Exception ex) when(ex is System.ComponentModel.Win32Exception or InvalidOperationException){Tell(channel);}
     }
     async void ImportDiscord(object sender,RoutedEventArgs e)
     {

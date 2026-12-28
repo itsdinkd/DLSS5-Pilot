@@ -57,7 +57,7 @@ The ShortFuse and Lecram builds supply NR. A game-specific RenoDX HDR add-on is 
 
 On GeForce, the Windows release prepares OptiScaler F5 and its legacy host, RenoDX ShortFuse, free Lecram 10.8, HSF, Feeder, Bridge, MFG helpers, DXVK, dgVoodoo, LumeniteFX and iMMERSE. Pilot verifies downloaded files against its catalog. The first setup can download several hundred MB. Leave Pilot open until setup finishes. Restart to retry missing files. PresentMon is prepared automatically for both GPU families.
 
-**Deep Fried Chicken and Stuffed Turkey** use original Discord releases. Copy the author's fresh attachment link, select the engine and click **Use Discord link from clipboard**. Pilot downloads and verifies the files without storing the link. Alternatively, drop the original archive onto Pilot or put it directly under `required files` and restart.
+**Deep Fried Chicken and Stuffed Turkey** use original Discord releases. When Chicken is missing, **Download at DFC's Discord** beside the engine selector opens the [release channel](https://discord.com/channels/1543931653976498207/1543936250657120366) for server members. Hover over the link for the installation path. Copy the author's fresh attachment link, select the engine and click **Use Discord link from clipboard**. Pilot downloads and verifies the files without storing the link. Alternatively, drop the original archive onto Pilot or put it directly under `required files` and restart.
 
 | Engine | Original archive |
 | --- | --- |

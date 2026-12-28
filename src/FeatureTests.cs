@@ -14,6 +14,7 @@ static partial class Testing
         }
         var gpu=new GpuDevice("AMD Radeon RX 9070 XT",true,4);
         var amd=new MainWindow(gpu);
+        Assert(amd.DfcDownload.Visibility==Visibility.Collapsed,"no DFC channel on Radeon");
         Assert(amd.RadeonModes.Visibility==Visibility.Visible&&amd.RadeonOptions.Visibility==Visibility.Visible&&
             amd.GeForceEngines.Visibility==Visibility.Collapsed&&amd.GenCard.Visibility==Visibility.Collapsed&&
             amd.NativeBox.Visibility==Visibility.Collapsed&&amd.PreSr.Visibility==Visibility.Collapsed&&
@@ -67,6 +68,21 @@ static partial class Testing
         var geForce=new MainWindow();
         Assert(geForce.RadeonModes.Visibility==Visibility.Collapsed&&geForce.RadeonOptions.Visibility==Visibility.Collapsed&&
             geForce.RadeonPassLabel.Visibility==Visibility.Collapsed,"Radeon controls hidden on GeForce");
+        Assert(geForce.DfcDownload.Visibility==(library.Dfc7||library.ChickenFiles.Length>0?Visibility.Collapsed:Visibility.Visible),"DFC channel follows library");
+        if(library.DfcRoot is {} dfcRoot)
+        {
+            string folder=Local.In(Local.Lib,dfcRoot.TrimEnd('/'));
+            Assert(IsFixture(folder),"only move scratch payload");
+            string absent=Path.Combine(Scratch!,"absent-dfc");
+            Directory.Move(folder,absent);
+            try
+            {
+                var empty=new MainWindow();
+                Assert(empty.DfcDownload.Visibility==Visibility.Visible&&empty.DfcDownload.ToolTip.ToString()!.Contains(EngineSetup.ChickenFile),"missing DFC link and tooltip");
+                empty.Close();
+            }
+            finally{Directory.Move(absent,folder);}
+        }
         geForce.ShowGame(limited);
         geForce.ApiBox.SelectedIndex=(int)Api.Vulkan;
         Assert(geForce.CompatibilityHeading.Visibility==Visibility.Visible&&geForce.ReportButton.Visibility==Visibility.Visible&&
