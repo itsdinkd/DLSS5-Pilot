@@ -874,6 +874,9 @@
     "Runtime": "D3D12 runtime"
   },
   "Runtime": {
+    "Recovering": "Restoring missing runtime files from the release ZIP…",
+    "RepairTitle": "Runtime recovery incomplete",
+    "RepairHelp": "Place {0} beside Pilot and restart, or extract the missing files from its required folder. Pilot leaves existing files untouched.",
     "ImportLink": "Download from Authors Discord",
     "EngineProgress": "Preparing {0}. Game files stay unchanged.",
     "EngineFailed": "Could not prepare {0}. Restart to retry, or add the matching files to your library.",
@@ -928,7 +931,7 @@
     "Dxgi": "DXGI",
     "Model": "{0}  ·  {1}",
     "FirstUse": "Pilot prepares the AMD package and models when you review the installation.",
-    "Automatic": "Pilot will download and verify the matching DLSSNR-AMD archive and run its model reader on the bundled model source. Only the models and AMD components go into the game. Noncommercial use only. Review the files before installing.",
+    "Automatic": "Pilot will verify the AMD archive and read the signed model source in required. Missing files may be retrieved from GitHub. Only AMD components and extracted models go into the game. Noncommercial use only.",
     "Preview": "Review the files before installing.",
     "Consent": "Includes the DLSSNR-AMD community add-on and ReShade. Use only in offline single-player games without anti-cheat. Noncommercial use only.\n",
     "Managed": "Pilot manages this game with another GPU profile. Restore the original files before changing engines.",

@@ -2,7 +2,7 @@ using System.IO.Compression;
 
 namespace Dlss5Pilot;
 
-internal static class RuntimePack
+internal static partial class RuntimePack
 {
     internal const string Official="Runtimes/Pilot/RTX50/nvngx_dlssnr.dll";
     internal const string Community="Runtimes/Pilot/RTX20-40/nvngx_dlssnr.dll";
@@ -30,9 +30,14 @@ internal static class RuntimePack
         }
     }
 
-    // Extract only the model source to a temporary AMD work folder, never deploy this DLL to a game.
+    // Private offline builds can still carry an embedded source. Public builds read the verified file in required/.
     internal static void PrepareModels(bool x64,string work)
     {
+        if(!Bundled)
+        {
+            Radeon.PrepareModels(x64,Local.In(Local.Lib,Official));
+            return;
+        }
         using var resource=typeof(RuntimePack).Assembly.GetManifestResourceStream("Pilot.runtime.zip")??throw new InvalidDataException();
         using var archive=new ZipArchive(resource,ZipArchiveMode.Read);
         string source=Local.In(work,Library.NR);
@@ -49,12 +54,12 @@ internal static class RuntimePack
         }
     }
 
-    // Only the public RTX 20-40 path needs a separate community download.
+    // Prepare private packs synchronously. Public recovery runs after the window opens.
     internal static bool Prepare(int series,string root)
     {
         if(series is not (20 or 30 or 40 or 50))return false;
         using var resource=typeof(RuntimePack).Assembly.GetManifestResourceStream("Pilot.runtime.zip");
-        if(resource==null)return false;
+        if(resource==null)return External&&series!=50;
         using var archive=new ZipArchive(resource,ZipArchiveMode.Read);
         foreach(var entry in archive.Entries)
         {

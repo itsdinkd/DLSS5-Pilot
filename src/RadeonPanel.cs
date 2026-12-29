@@ -117,8 +117,8 @@ public partial class MainWindow
             bool readyModels=await Task.Run(Radeon.ModelsReady);
             if(!readyModels||!File.Exists(Local.In(Radeon.Root,Radeon.Archive(g.X64))))
             {
-                if(!Dialog(A("Review"),A(readyModels?"Download":RuntimePack.Bundled?"Automatic":"Intro"),A("Continue")))return false;
-                if(!readyModels&&!RuntimePack.Bundled)
+                if(!Dialog(A("Review"),A(readyModels?"Download":(RuntimePack.Bundled||RuntimePack.External)?"Automatic":"Intro"),A("Continue")))return false;
+                if(!readyModels&&!RuntimePack.Bundled&&!RuntimePack.External&&!File.Exists(Local.In(Local.Lib,RuntimePack.Official)))
                 {
                     var dlg=new OpenFileDialog{Title=A("Source"),Filter="nvngx_dlssnr.dll|nvngx_dlssnr.dll"};
                     if(dlg.ShowDialog(this)!=true)return false;
@@ -128,7 +128,13 @@ public partial class MainWindow
             plan=await Task.Run(async()=>{
                 await Radeon.Download(g.X64);
                 if(source!=null)Radeon.PrepareModels(g.X64,source);
-                else if(!readyModels)RuntimePack.PrepareModels(g.X64,Local.In(Radeon.Root,"source-"+Guid.NewGuid().ToString("N")));
+                else if(!readyModels)
+                {
+                    using var timeout=new CancellationTokenSource(TimeSpan.FromMinutes(15));
+                    if(RuntimePack.External)
+                        RuntimePack.Recover(Local.Lib,RuntimePack.Missing(Local.Lib,0,true),Local.Root,timeout.Token);
+                    RuntimePack.PrepareModels(g.X64,Local.In(Radeon.Root,"source-"+Guid.NewGuid().ToString("N")));
+                }
                 return Plan.ForRadeon(g,api,family,tuning);
             });
             Estimate.Text=Ui.Get("MainWindow.0Files1MB",plan.Files.Count,$"{plan.Files.Sum(a=>a.Size)/1048576d:N1}");

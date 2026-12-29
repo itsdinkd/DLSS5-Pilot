@@ -54,3 +54,16 @@ try {
     }
 } finally { $zip.Dispose() }
 [IO.File]::Move($archive,$outFile,$true)
+if($Public){
+    # Keep the public binaries in the release folder. Only their verification data goes into Pilot.
+    $source=[IO.Compression.ZipFile]::OpenRead($outFile)
+    $pins=[ordered]@{}
+    try {
+        foreach($entry in $source.Entries){
+            $stream=$entry.Open()
+            try {$pins.Add($entry.FullName,@{Length=$entry.Length;Hash=(Get-FileHash -InputStream $stream).Hash})}
+            finally {$stream.Dispose()}
+        }
+    } finally {$source.Dispose()}
+    $pins | ConvertTo-Json | Set-Content -LiteralPath "$PSScriptRoot/public-runtimes.json" -Encoding utf8
+}

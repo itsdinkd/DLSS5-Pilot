@@ -101,6 +101,11 @@ class Library
         Launchpad=true;
     }
     internal bool HasCommunity=>nrFiles.ContainsKey(CompatNR);
+    internal void OfficialReady()
+    {
+        if(Local.Hash(Local.In(Local.Lib,RuntimePack.Official))==OfficialNR)
+            nrFiles.TryAdd(OfficialNR,RuntimePack.Official);
+    }
     internal void CommunityReady()=>nrFiles.TryAdd(CompatNR,RuntimePack.Community);
     internal Asset Neural(int series,string? target)
     {

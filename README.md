@@ -82,9 +82,9 @@ Keep each release’s `dlss5-nr.build.json` and `dlss5-nr-host/` together at the
 
 Pilot installs **ReShade 6.8.0 with add-on support** on NVIDIA profiles that use ReShade. It installs the files and settings required by the selected engine after you review the plan. Install only one engine at a time. Paid add-ons are separate.
 
-On GeForce startup, the public Windows executable restores missing files for NVIDIA DLSS **310.9.16** (Super Resolution, Ray Reconstruction and Frame Generation), Streamline **2.14.16** and ReShade **6.8.0** in `required`. Pilot leaves existing files alone. Game installation still requires your approval.
+Keep `required/` next to Pilot. Starting with v1.5.11, the executable reads the runtime files there. To repair missing files offline, keep the matching `DLSS5-Pilot-v1.5.11-win-x64.zip` beside the executable or one folder above. Otherwise Pilot requests the missing parts of the same release from GitHub. It checks each recovered file against its built-in SHA-256 digest and leaves existing files untouched. If an existing file is damaged, move it aside and restart Pilot.
 
-- **RTX 50** uses the embedded NVIDIA-signed neural rendering runtime offline.
+- **RTX 50** uses the local NVIDIA-signed neural rendering runtime offline.
 - **RTX 20, 30 and 40** use the bundled unsigned ShortFuse compatibility build. Pilot downloads the unsigned ShortFuse compatibility build from [janblade’s release](https://github.com/janblade/dlssnr-runtimes/releases/tag/310.9.16) if a matching local copy is missing. Pilot checks the 198 MB ZIP and the extracted DLL against pinned SHA-256 hashes before storing it. Restart to retry a failed download or use the manual sources below.
 - **Radeon** skips NVIDIA setup. The bundled Latewarp DLL is used only for compatible HSF profiles.
 

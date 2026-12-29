@@ -1,4 +1,5 @@
 using System.Windows;
+using System.IO.Compression;
 
 namespace Dlss5Pilot;
 
@@ -132,6 +133,46 @@ static partial class Testing
             using var input=File.OpenRead(local);
             EngineSetup.Import(pkg,input,testRoot,default);
             Assert(pkg.Files.All(pair=>Local.Hash(Local.In(testRoot,pair.Key))==pair.Value),"offline import "+pkg.Name);
+        }
+        if(RuntimePack.External)
+        {
+            Assert(!RuntimePack.Bundled,"public executable contains metadata only");
+            string root=Path.Combine(Scratch!,"repair");
+            var missing=RuntimePack.Missing(root,50);
+            Assert(missing.Length==33&&RuntimePack.Missing(root,40).Length==32&&
+                RuntimePack.Missing(root,0).Length==0&&RuntimePack.Missing(root,0,true).Single()==RuntimePack.Official,
+                "vendor-specific runtime requirements");
+            using var source=new MemoryStream();
+            const string name="Components/Streamline/sl.common.dll";
+            var original=Local.In(Local.Lib,name);
+            using(var archive=new ZipArchive(source,ZipArchiveMode.Create,true))
+            {
+                archive.CreateEntryFromFile(original,"required/"+name);
+                archive.CreateEntryFromFile(original,"required/../outside.dll");
+                var bad=archive.CreateEntry("required/Components/Streamline/sl.dlss.dll");
+                using var content=bad.Open();
+                content.WriteByte(1);
+            }
+            source.Position=0;
+            using(var archive=new ZipArchive(source,ZipArchiveMode.Read,true))
+            {
+                try{RuntimePack.Restore(archive,root,["Components/Streamline/sl.dlss.dll"],default);Assert(false,"corrupt repair");}
+                catch(InvalidDataException){Assert(!File.Exists(Local.In(root,"Components/Streamline/sl.dlss.dll")),"invalid repair rejected");}
+            }
+            var app=Directory.CreateDirectory(Path.Combine(root,"app")).FullName;
+            File.WriteAllBytes(Path.Combine(root,RuntimePack.ArchiveName),source.ToArray());
+            RuntimePack.Recover(root,[name],app,default);
+            string recovered=Local.In(root,name);
+            Assert(Local.Hash(recovered)==Local.Hash(original)&&!File.Exists(Path.Combine(Scratch!,"outside.dll")),"offline parent ZIP repair");
+            File.WriteAllText(recovered,"keep");
+            RuntimePack.Recover(root,[name],app,default);
+            Assert(File.ReadAllText(recovered)=="keep"&&!RuntimePack.Missing(root,50).Contains(name),"preserve existing files");
+            if(File.Exists(Local.In(Radeon.Root,Radeon.Archive(true))))
+            {
+                var official=Local.In(Local.Lib,RuntimePack.Official);
+                RuntimePack.PrepareModels(true,Path.Combine(Scratch!,"unused"));
+                Assert(Radeon.ModelsReady()&&Local.Hash(official)==Library.OfficialNR,"AMD models prepared from unchanged external source");
+            }
         }
         if(typeof(RuntimePack).Assembly.GetManifestResourceNames().Contains("Pilot.runtime.zip"))
         {

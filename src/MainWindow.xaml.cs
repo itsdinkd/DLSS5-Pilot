@@ -75,6 +75,28 @@ public partial class MainWindow : Window
         catch{}
         return Ui.Get("MainWindow.GPUUnavailable");
     }
+    internal async Task RepairRuntimes()
+    {
+        if(IsRadeon||!SupportedGpu||!RuntimePack.External)return;
+        using var stop=new CancellationTokenSource(TimeSpan.FromMinutes(15));
+        void Stop(object? sender,EventArgs args)=>stop.Cancel();
+        Closed+=Stop;
+        try
+        {
+            var missing=RuntimePack.Missing(Local.Lib,series);
+            if(missing.Length==0)return;
+            Tell(Ui.Get("Runtime.Recovering"));
+            await Task.Run(()=>RuntimePack.Recover(Local.Lib,missing,Local.Root,stop.Token));
+            if(!IsVisible)return;
+            if(missing.Contains(RuntimePack.Official))lib.OfficialReady();
+            RenderPlan();
+        }
+        catch(Exception ex) when(ex is not OutOfMemoryException)
+        {
+            if(IsVisible)Dialog(Ui.Get("Runtime.RepairTitle"),Ui.Get("Runtime.RepairHelp",RuntimePack.ArchiveName));
+        }
+        finally{Closed-=Stop;}
+    }
     internal async Task PrepareEngines()
     {
         if(Testing.Scratch!=null||!SupportedGpu)return;
@@ -721,7 +743,9 @@ static class Program
             if(device.Amd||MainWindow.Series(device.Name)>0)RuntimePack.PrepareOffline(device.Amd,Local.Lib);
             bool fetch=!device.Amd&&RuntimePack.Prepare(MainWindow.Series(device.Name),Local.Lib);
             w=new MainWindow(device);
-            if(RuntimePack.Bundled&&!RuntimePack.Offline)w.Loaded+=async(_,_)=>{
+            if((RuntimePack.External||RuntimePack.Bundled)&&!RuntimePack.Offline)w.Loaded+=async(_,_)=>{
+                await w.RepairRuntimes();
+                if(!w.IsVisible)return;
                 if(fetch)await w.PrepareCommunity();
                 if(w.IsVisible)await w.PrepareEngines();
             };

@@ -6,12 +6,12 @@
 
 Use 64-bit Windows with a GeForce RTX 20–50 series GPU or follow the [separate AMD setup](GUIDE.md#amd-radeon). Confirm that the NR runtime supports your GPU before using neural rendering. HSF alone needs no NR runtime. Pilot is an unofficial community tool. The executable is unsigned.
 
-Download the Windows x64 ZIP from [GitHub Releases](https://github.com/itsdinkd/DLSS5-Pilot/releases/latest) and extract it before launching Pilot. The public executable includes NVIDIA DLSS 310.9.16, Streamline 2.14.16 and ReShade 6.8.0. Paid Lecram add-ons are always separate.
+Download the Windows x64 ZIP from [GitHub Releases](https://github.com/itsdinkd/DLSS5-Pilot/releases/latest) and extract it before launching Pilot. The public ZIP includes NVIDIA DLSS 310.9.16, Streamline 2.14.16 and ReShade 6.8.0. Paid Lecram add-ons are always separate.
 
 To build the self-contained executable from source, install the .NET 10 SDK and run `.\build.ps1 -Restore -Publish` in PowerShell from the project root.
 
 1. Use a writable folder. Keep `DLSS5 Pilot.exe`, `data`, `required` and `profiles` together. Preserve `profiles` across updates for recovery and calibration.
-2. Run Pilot. On GeForce, Pilot prepares the [NVIDIA dependencies](GUIDE.md#nvidia-runtime-files) automatically. RTX 50 uses the embedded signed NR runtime. On RTX 20–40, the first launch uses the included unsigned ShortFuse DLL or downloads a missing copy from GitHub. For offline or source builds, place compatible DLLs under `required/Runtimes` and restart. Keep the original filenames.
+2. Run Pilot. On GeForce, Pilot prepares the [NVIDIA dependencies](GUIDE.md#nvidia-runtime-files) automatically. RTX 50 uses the local signed NR runtime. On RTX 20–40, the first launch uses the included unsigned ShortFuse DLL or downloads a missing copy from GitHub. For offline or source builds, place compatible DLLs under `required/Runtimes` and restart. Keep the original filenames.
 3. Wait for [engine setup](GUIDE.md#engine-setup). For the two Discord releases, use **Download from Authors Discord** or drop the matching archive onto Pilot. Source builds without a runtime pack require manual setup using the relative paths in the catalogs.
 4. If you own a supported paid Lecram build, place its original add-on ZIP in `required` and restart. You can also use the [extracted folders](#paid-lecram). Both paid versions are optional. Leave those cards disabled if you use a free engine.
 5. Restart after adding files. Review the selected profile. For a missing file, check the indicated relative path. For a hash mismatch, verify the release version and restore the matching original file. Never edit catalog hashes to accept a different build.
