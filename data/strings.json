@@ -282,6 +282,14 @@
     "Verify": "Disable in-game FG, then open Home → Frame gen and verify the active multiplier. "
   },
   "EngineGuide": {
+    "CompareShortFuse": "Compare Presets A and B",
+    "ShortFusePreview": "AI-generated example · Click to enlarge",
+    "ShortFuseTitle": "ShortFuse · Preset A vs. Preset B",
+    "ShortFuseA": "Preset A · Finer reflections",
+    "ShortFuseB": "Preset B · Softer reflections",
+    "ShortFuseAlt": "The same red car appears twice. On the left, branches and headlights reflect sharply in the hood and puddle. On the right, the reflections are softer.",
+    "ShortFuseExample": "AI-generated illustration, not an in-game capture. Compare the tree reflections on the hood and the headlights in the puddle.",
+    "ShortFuseMotion": "To compare motion, pan across shadows in the same scene with each preset. Try B if shadows shimmer with A.",
     "Jump": "Features and Settings",
     "OptiScalerFeatures": "Neural rendering | Multiple passes | Model resolution | Super Resolution",
     "OptiScalerBest": "Choose F5 to tune the image from Pilot and compare how much GPU time each pass costs.",

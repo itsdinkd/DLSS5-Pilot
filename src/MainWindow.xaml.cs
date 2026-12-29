@@ -403,6 +403,7 @@ public partial class MainWindow : Window
         ApiBox.IsEnabled=!managed&&series>0;
         NativeBox.IsEnabled=game!=null&&!managed&&!old;
         OptiSettings.Visibility=ShowIf(opt);AddonSettings.Visibility=ShowIf(!opt);
+        CompareShortFuse.Visibility=ShowIf(Current==Engine.ShortFuse&&LoadShortFusePreview());
         bool needArchive=!managed&&(dfc&&!lib.Dfc7&&lib.ChickenFiles.Length==0||Current==Engine.Turkey&&!File.Exists(Path.Combine(Local.Lib,Library.TurkeyDir,"stuffed-turkey.addon64")));
         ImportLink.Visibility=ShowIf(!managed&&(dfc||Current==Engine.Turkey));
         ImportLink.ToolTip=Ui.Get(dfc?"Interface.DfcPlacement":"Interface.TurkeyPlacement");
@@ -482,6 +483,31 @@ public partial class MainWindow : Window
         line.Children.Add(new TextBlock{Text=dim?"○":"●",FontSize=11,Foreground=dim?Ink("#788DA5"):Accent,Width=19});
         line.Children.Add(new TextBlock{Text=text,Foreground=dim?Ink("#ABBED0"):Ink("#DFE8F2"),TextWrapping=TextWrapping.Wrap,FontSize=13});
         Packages.Children.Add(line);
+    }
+    bool LoadShortFusePreview()
+    {
+        if(ShortFuseThumbnail.Source!=null)return true;
+        try
+        {
+            using var file=File.OpenRead(Local.In(Local.Data,"shortfuse-presets.png"));
+            var picture=System.Windows.Media.Imaging.BitmapFrame.Create(file,
+                System.Windows.Media.Imaging.BitmapCreateOptions.None,System.Windows.Media.Imaging.BitmapCacheOption.OnLoad);
+            picture.Freeze();
+            ShortFuseThumbnail.Source=picture;
+            return true;
+        }
+        catch(Exception ex) when(ex is IOException or UnauthorizedAccessException or NotSupportedException or FileFormatException)
+        {
+            // Optional artwork must never prevent profile setup.
+            return false;
+        }
+    }
+    void ShowShortFuseComparison(object sender,RoutedEventArgs e)
+    {
+        var view=new ContentControl{Content=ShortFuseThumbnail.Source,
+            HorizontalContentAlignment=HorizontalAlignment.Stretch,VerticalContentAlignment=VerticalAlignment.Stretch,
+            ContentTemplate=(DataTemplate)FindResource("ShortFuseComparison")};
+        Dialog(Ui.Get("EngineGuide.ShortFuseTitle"),"",content:view);
     }
     internal static string DiscordPost(Engine engine)=>engine switch
     {

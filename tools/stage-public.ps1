@@ -15,6 +15,7 @@ $files = @(
     'data\components.json'
     'data\options.json'
     'data\strings.json'
+    'data\shortfuse-presets.png'
     'data\launchpad.json'
     'data\compatibility.json'
 )

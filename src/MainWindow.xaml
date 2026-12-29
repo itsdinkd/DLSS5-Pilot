@@ -142,6 +142,17 @@
     </Grid>
    </ControlTemplate></Setter.Value></Setter>
   </Style>
+  <DataTemplate x:Key="ShortFuseComparison">
+   <DockPanel>
+    <TextBlock DockPanel.Dock="Top" Style="{StaticResource muted}" Margin="0,0,0,14" Text="{local:Label EngineGuide.ShortFuseExample}"/>
+    <UniformGrid DockPanel.Dock="Top" Rows="1" Margin="0,0,0,8" TextElement.FontWeight="SemiBold" TextElement.Foreground="{StaticResource Accent}">
+     <TextBlock HorizontalAlignment="Center" Text="{local:Label EngineGuide.ShortFuseA}"/>
+     <TextBlock HorizontalAlignment="Center" Text="{local:Label EngineGuide.ShortFuseB}"/>
+    </UniformGrid>
+    <TextBlock DockPanel.Dock="Bottom" Style="{StaticResource muted}" Margin="0,12,0,0" Text="{local:Label EngineGuide.ShortFuseMotion}"/>
+    <Image Source="{Binding}" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" AutomationProperties.Name="{local:Label EngineGuide.ShortFuseAlt}"/>
+   </DockPanel>
+  </DataTemplate>
  </Window.Resources>
  <Grid>
  <Grid x:Name="Surface" Background="#0D1218">
@@ -269,6 +280,17 @@
         </StackPanel>
         <StackPanel x:Name="AddonSettings" Visibility="Collapsed" Margin="0,14,0,0">
          <TextBlock x:Name="AddonTip" Style="{StaticResource muted}"/>
+         <Button x:Name="CompareShortFuse" Visibility="Collapsed" Click="ShowShortFuseComparison"
+                 HorizontalAlignment="Left" Margin="0,12,0,0" Padding="6" Background="#1C2631"
+                 AutomationProperties.Name="{local:Label EngineGuide.CompareShortFuse}">
+          <StackPanel Orientation="Horizontal">
+           <Image x:Name="ShortFuseThumbnail" Width="120" Height="60" RenderOptions.BitmapScalingMode="HighQuality"/>
+           <StackPanel VerticalAlignment="Center" Margin="12,0,10,0">
+            <TextBlock Foreground="{StaticResource Accent}" Text="{local:Label EngineGuide.CompareShortFuse}"/>
+            <TextBlock Style="{StaticResource muted}" FontWeight="Normal" FontSize="12" Margin="0,4,0,0" Text="{local:Label EngineGuide.ShortFusePreview}"/>
+           </StackPanel>
+          </StackPanel>
+         </Button>
          <Button x:Name="ImportLink" Content="{local:Label Runtime.ImportLink}" Click="OpenDfcDiscord" ToolTipService.ShowDuration="30000" HorizontalAlignment="Left" Margin="0,12,0,0" Visibility="Collapsed"/>
          <Button x:Name="ImportDfc" Content="{local:Label Interface.ImportChickenZIP}" Click="ImportChicken" HorizontalAlignment="Left" Margin="0,12,0,0"/>
          <CheckBox x:Name="UseBridge" Click="Changed" Margin="0,12,0,0" Content="{local:Label Interface.UseDLSS5BridgeInstead}" ToolTip="{local:Label Interface.OptionalFallbackIfLecramDoes}"/>
