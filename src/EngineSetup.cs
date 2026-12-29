@@ -21,7 +21,8 @@ internal static class EngineSetup
                 .ToDictionary(),raw);
         yield return Group("F5",Releases+"janblade/OptiScaler-F5-DLSSNR-Multipass/releases/download/v0.1.43/v0.1.43-Optiscaler-F5.zip","Components/F5/");
         yield return Group("Feeder",Releases+"jlrouzies-fr/DLSS5-Feeder/releases/download/v2.0.0/DLSS5-Feeder-2.0.0.zip","Components/Feeder/");
-        yield return Group("HSF",Releases+"Capt-Hunter/HSF/releases/download/v0.13/HSF-0.13.zip",Library.HsfDir);
+        yield return Group("HSF",Releases+"Capt-Hunter/HSF/releases/download/v0.14/HSF-0.14.zip",Library.HsfDir);
+        yield return Group("ANR FG",Releases+"apex-compute/ANR/releases/download/FG-V.B20/anr-fg-V.B20-addon.zip","HSF/ANR/");
         yield return Group("ShortFuse",Releases+"RankFTW/rhi-repo/releases/download/renodx-dlss-SF-26.1025.0009/renodx-dlss_SF_26.1025.0009.zip","ShortFuse/");
         yield return Group("Lecram 10.8",Releases+"RankFTW/rhi-repo/releases/download/renodx-dlss5-10.8.0/renodx-dlss5_10.8.0.zip","Lecram/renodx-dlss5.addon64");
         yield return Group("Bridge",Releases+"NIGos/dlss5-bridge/releases/download/v1.4.12/dlss5-bridge.addon64","Packages/dlss5-bridge.addon64",true);
@@ -38,30 +39,6 @@ internal static class EngineSetup
 
     internal const string ChickenFile="Deep-Fried-Chicken-v7.0.1.7z",TurkeyFile="Stuffed-Turkey_v0.700.75.7z";
     internal static bool IsLocalArchive(string path)=>new[]{ChickenFile,TurkeyFile}.Contains(Path.GetFileName(path),StringComparer.OrdinalIgnoreCase);
-
-    internal static bool ValidAttachment(Uri url,string file)=>
-        url.Scheme=="https"&&url.IsDefaultPort&&url.UserInfo==""&&url.Host=="cdn.discordapp.com"&&
-        (file==TurkeyFile||file==ChickenFile)&&
-        Regex.IsMatch(url.AbsolutePath,@"^/attachments/1543936250657120366/[0-9]+/"+Regex.Escape(file)+"$");
-
-    internal static async Task ImportLink(Uri url,string name,string root)
-    {
-        if(!ValidAttachment(url,name))throw new InvalidDataException();
-        using var http=new HttpClient(new HttpClientHandler{AllowAutoRedirect=false});
-        using var timeout=new CancellationTokenSource(TimeSpan.FromMinutes(10));
-        using var response=await http.GetAsync(url,HttpCompletionOption.ResponseHeadersRead,timeout.Token);
-        response.EnsureSuccessStatusCode();
-        var temp=Directory.CreateTempSubdirectory("Pilot-");
-        var path=Local.In(temp.FullName,name);
-        try
-        {
-            using(var stream=await response.Content.ReadAsStreamAsync(timeout.Token))
-            using(var output=new FileStream(path,FileMode.CreateNew,FileAccess.Write))
-                Copy(stream,output,400L<<20,timeout.Token,true);
-            ImportLocal(path,root,timeout.Token);
-        }
-        finally{File.Delete(path);temp.Delete();}
-    }
 
     // Windows libarchive streams 7z contents into a transient ZIP. No archive paths are extracted.
     internal static void ImportLocal(string path,string root,CancellationToken token)

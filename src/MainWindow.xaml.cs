@@ -22,7 +22,7 @@ public partial class MainWindow : Window
     Plan? plan;
     Receipt? receipt;
     bool ready, busy,guard;
-    string? hdr,warp;
+    string? hdr;
     readonly Brush orange=Ink("#FFC687"),red=Ink("#F6A49E");
     static SolidColorBrush Ink(string hex)=>new((Color)ColorConverter.ConvertFromString(hex));
     Brush Accent=>(Brush)FindResource("Accent");
@@ -41,7 +41,14 @@ public partial class MainWindow : Window
     {
         radeon=device is {Amd:true}?device:null;
         InitializeComponent();Chrome(this);
-        if(!IsRadeon)nvidia=new Library();
+        VersionText.Text=typeof(MainWindow).Assembly.GetName().Version!.ToString(3);
+        PaidSetup.Visibility=ShowIf(!IsRadeon);
+        if(!IsRadeon)
+        {
+            nvidia=new Library();
+            Paid15Sub.Text=PaidSubtitle(Engine.Paid15);
+            Paid16Sub.Text=PaidSubtitle(Engine.Paid16);
+        }
         db.Load();
         ApiBox.ItemsSource=IsRadeon?Apis[..^1]:Apis;ApiBox.SelectedIndex=0;
         Preset.ItemsSource=new[]{Ui.Get("MainWindow.Performance"),Ui.Get("MainWindow.Balanced"),Ui.Get("MainWindow.Cinematic"),Ui.Get("MainWindow.Custom")};Preset.SelectedIndex=1;
@@ -174,11 +181,11 @@ public partial class MainWindow : Window
         ApiBox.SelectedIndex=(int)g.Api;
         NativeFg.IsChecked=g.Fg;Dlss.IsChecked=g.Dlss;
         FG.IsChecked=false;MFG.IsChecked=false;Hdr.IsChecked=false;UseBridge.IsChecked=false;hdr=null;
-        Hsf.IsChecked=false;FrameWarp.IsChecked=false;warp=null;
+        Hsf.IsChecked=false;FrameWarp.IsChecked=false;
         if(receipt!=null&&OwnProfile(receipt))
         {
             if(Enum.TryParse<Api>(receipt.Api,out var a))ApiBox.SelectedIndex=(int)a;
-            (receipt.Engine switch{"RenoDX · ShortFuse"=>Sf,"RenoDX · Lecram"=>Lc,"Deep Fried Chicken"=>Dfc,"Stuffed Turkey"=>Turkey,"Lecram 15.6.81 (Paid)" or "Lecram 15.6.82 (Paid)" or "Lecram 15.6.84 (Paid)"=>Paid15,"Lecram 16.0.0-alpha29 (Paid)" or "Lecram 16.0.0-beta.3 (Paid)" or "Lecram 16.0.0-beta.7 (Paid)"=>Paid16,"HSF only"=>HsfOnly,_=>F5}).IsChecked=true;
+            (receipt.Engine switch{"RenoDX · ShortFuse"=>Sf,"RenoDX · Lecram"=>Lc,"Deep Fried Chicken"=>Dfc,"Stuffed Turkey"=>Turkey,string paid15 when paid15.StartsWith("Lecram 15.")=>Paid15,string b when b.StartsWith("Lecram 16.")=>Paid16,"HSF only"=>HsfOnly,_=>F5}).IsChecked=true;
             if(receipt.Choice is {} s)
             {
                 NativeFg.IsChecked=s.NativeFg;Dlss.IsChecked=s.NativeDlss;
@@ -235,7 +242,6 @@ public partial class MainWindow : Window
         if(sender==ApiBox)
         {
             FG.IsChecked=MFG.IsChecked=FrameWarp.IsChecked=UseBridge.IsChecked=false;
-            warp=null;
         }
         if(sender is RadioButton)
         {
@@ -264,12 +270,6 @@ public partial class MainWindow : Window
         Factor.ItemsSource=hsf?new[]{"2×","3×","4×","5×","6×"}:extended?new[]{"3×","4×","5×","6×"}:new[]{"3×","4×"};
         Factor.SelectedIndex=Math.Clamp(previous,3,extended?6:4)-(hsf?2:3);
         guard=prior;
-    }
-    void PickWarp(object sender,RoutedEventArgs e)
-    {
-        var d=new OpenFileDialog{Filter=Ui.Get("MainWindow.WarpFileType").Replace("|","")+"|nvngx_latewarp.dll",Title=Ui.Get("MainWindow.ChooseNVIDIAFrameWarp"),InitialDirectory=Local.Lib};
-        if(d.ShowDialog(this)!=true)return;
-        warp=d.FileName;FrameWarp.IsChecked=true;RenderPlan();
     }
     bool forcedHsf;
     void UpdateGeneration(bool native)
@@ -324,7 +324,6 @@ public partial class MainWindow : Window
         FrameWarp.Visibility=ShowIf(!v16);
         FrameWarp.IsEnabled=show&&!v16&&Dlss.IsChecked==true&&game?.ReLimiter==false;
         if(!FrameWarp.IsEnabled)FrameWarp.IsChecked=false;
-        WarpPick.Visibility=ShowIf(FrameWarp.IsEnabled&&game?.WarpPath==null);
         WarpHint.Text=v16?Ui.Get("MainWindow.CheckFrameWarpInNR"):game?.ReLimiter==true?Ui.Get("MainWindow.ReLimiterIsIncompatibleWithHSF"):!FrameWarp.IsEnabled?
             Ui.Get("MainWindow.RequiresNativeDLSSUpscaling"):Ui.Get("MainWindow.OffByDefaultRestartOnce");
         FgHint.Text=force?(gl?Ui.Get("MainWindow.HSF2Only"):Ui.Get("MainWindow.HSFMultiplierLockedOn")):native?Ui.Get("MainWindow.GameProvidesFG"):hsf?Ui.Get("MainWindow.HSF"):Ui.Get("MainWindow.Optional");
@@ -357,8 +356,6 @@ public partial class MainWindow : Window
     {
         plan=null;
         if(!ready)return;
-        DfcDownload.Visibility=ShowIf(!IsRadeon&&receipt==null&&!lib.Dfc7&&lib.ChickenFiles.Length==0&&
-            !File.Exists(Path.Combine(Local.Lib,EngineSetup.ChickenFile)));
         if(receipt!=null&&!OwnProfile(receipt))
         {
             Choices.IsEnabled=ApiBox.IsEnabled=ViewFiles.IsEnabled=Submit.IsEnabled=false;
@@ -385,8 +382,8 @@ public partial class MainWindow : Window
         NativeBox.IsEnabled=game!=null&&!managed&&!old;
         OptiSettings.Visibility=ShowIf(opt);AddonSettings.Visibility=ShowIf(!opt);
         bool needArchive=!managed&&(dfc&&!lib.Dfc7&&lib.ChickenFiles.Length==0||Current==Engine.Turkey&&!File.Exists(Path.Combine(Local.Lib,Library.TurkeyDir,"stuffed-turkey.addon64")));
-        TurkeyDownload.Visibility=ShowIf(needArchive&&Current==Engine.Turkey&&!File.Exists(Path.Combine(Local.Lib,EngineSetup.TurkeyFile)));
-        ImportLink.Visibility=ShowIf(needArchive);
+        ImportLink.Visibility=ShowIf(!managed&&(dfc||Current==Engine.Turkey));
+        ImportLink.ToolTip=Ui.Get(dfc?"Interface.DfcPlacement":"Interface.TurkeyPlacement");
         ImportDfc.Visibility=ShowIf(needArchive);
         Hdr.Visibility=ShowIf((Current is Engine.ShortFuse or Engine.Lecram or Engine.Paid15 or Engine.Paid16)&&SelectedApi==Api.DX12&&game?.X64==true);
         UseBridge.Visibility=ShowIf(Current==Engine.Lecram&&game?.X64==true&&Dlss.IsChecked==true&&SelectedApi is Api.DX11 or Api.Vulkan);
@@ -447,12 +444,12 @@ public partial class MainWindow : Window
             Warning.Text=r.Complete?r.Instructions:Ui.Get("MainWindow.InterruptedInstallUseRestoreTo");
             Submit.IsEnabled=true;return;
         }
-        plan=Plan.Build(new(game,Current,SelectedApi,Dlss.IsChecked==true,native,FG.IsChecked==true,MFG.IsChecked==true,Multiplier,(int)Strength.Value,(int)Scale.Value,Passes.SelectedIndex+1,PreSr.IsChecked==true,Hdr.IsChecked==true,hdr,UseBridge.IsChecked==true,Hsf.IsChecked==true,FrameWarp.IsChecked==true,warp,series,(int)Stage.Value),lib);
+        plan=Plan.Build(new(game,Current,SelectedApi,Dlss.IsChecked==true,native,FG.IsChecked==true,MFG.IsChecked==true,Multiplier,(int)Strength.Value,(int)Scale.Value,Passes.SelectedIndex+1,PreSr.IsChecked==true,Hdr.IsChecked==true,hdr,UseBridge.IsChecked==true,Hsf.IsChecked==true,FrameWarp.IsChecked==true,null,series,(int)Stage.Value),lib);
         if(Issue.Text.Length>0)plan.Notes.Insert(0,Issue.Text);
         NameGuide.Visibility=ShowIf(plan.Files.Any(a=>a.Target=="NAME_AVAILABLE.txt"));
         foreach(string s in plan.Modules)Row(s);
         if(plan.Errors.Count>0)Warning.Foreground=red;
-        Warning.Text=plan.Errors.FirstOrDefault()??plan.Notes.FirstOrDefault()??(Current==Engine.HsfOnly?Ui.Get("MainWindow.HSFPreviewOfflineSinglePlayer"):Ui.Get(series==50?"Runtime.Nvidia":"MainWindow.CommunityRuntimeUnsignedSinglePlayer"));
+        Warning.Text=plan.Errors.FirstOrDefault()??plan.Notes.FirstOrDefault()??(Current==Engine.HsfOnly?Ui.Get("MainWindow.HSFPreviewOfflineSinglePlayer"):Ui.Get(series==50?"Runtime.Nvidia":"Runtime.Community"));
         Estimate.Text=plan.Files.Count>0?Ui.Get("MainWindow.0Files1MB",plan.Files.Count,$"{plan.Files.Sum(a=>a.Size)/1048576d:N1}"):Ui.Get("MainWindow.NoFilesSelected");
         Submit.IsEnabled=plan.CanInstall;
         ExportFiles.Visibility=ShowIf(plan.CanExport);
@@ -464,34 +461,18 @@ public partial class MainWindow : Window
         line.Children.Add(new TextBlock{Text=text,Foreground=dim?Ink("#ABBED0"):Ink("#DFE8F2"),TextWrapping=TextWrapping.Wrap,FontSize=13});
         Packages.Children.Add(line);
     }
+    internal static string DiscordPost(Engine engine)=>engine switch
+    {
+        Engine.Chicken=>"https://discord.com/channels/1543931653976498207/1543936250657120366/1569410856607817810",
+        Engine.Turkey=>"https://discord.com/channels/1543931653976498207/1543936250657120366/1576527513423708261",
+        _=>""
+    };
     void OpenDfcDiscord(object sender,RoutedEventArgs e)
     {
-        if(IsRadeon)return;
-        const string channel="https://discord.com/channels/1543931653976498207/1543936250657120366";
-        try{Process.Start(new ProcessStartInfo(channel){UseShellExecute=true});}
-        catch(Exception ex) when(ex is System.ComponentModel.Win32Exception or InvalidOperationException){Tell(channel);}
-    }
-    async void ImportDiscord(object sender,RoutedEventArgs e)
-    {
-        if(busy||IsRadeon||Current is not (Engine.Chicken or Engine.Turkey))return;
-        var name=Current==Engine.Turkey?EngineSetup.TurkeyFile:EngineSetup.ChickenFile;
-        try
-        {
-            if(!Uri.TryCreate(Clipboard.GetText().Trim(),UriKind.Absolute,out var url)||!EngineSetup.ValidAttachment(url,name))
-            {
-                Dialog(Ui.Get("Runtime.ImportLink"),Ui.Get("Runtime.LinkHelp",name));return;
-            }
-            Working(true,Ui.Get("Runtime.EngineProgress",name));
-            try{await Task.Run(()=>EngineSetup.ImportLink(url,name,Local.Lib));}
-            finally{Working(false,Ui.Get("Interface.ReadyOfflineSinglePlayerGames"));}
-            if(name==EngineSetup.ChickenFile)lib.DiscoverChicken();
-            RenderPlan();Tell(Ui.Get("Runtime.EngineDone"));
-        }
-        catch(Exception ex) when(ex is not OutOfMemoryException)
-        {
-            // Never send a signed URL or clipboard contents to the exception log.
-            Dialog(Ui.Get("Runtime.ImportLink"),Ui.Get("Runtime.LinkHelp",name));
-        }
+        var post=DiscordPost(Current);
+        if(busy||post=="")return;
+        try{Process.Start(new ProcessStartInfo(post){UseShellExecute=true});}
+        catch(Exception ex) when(ex is System.ComponentModel.Win32Exception or InvalidOperationException){Tell(post);}
     }
     async void ImportChicken(object sender,RoutedEventArgs e)
     {
@@ -620,6 +601,7 @@ public partial class MainWindow : Window
         try{Install.LaunchVulkan(receipt);Tell(Ui.Get("MainWindow.StartedTheSelectedGameWith"));}
         catch(Exception ex){Error(ex);}
     }
+    string PaidSubtitle(Engine e)=>Ui.Get("Engines."+e+"Subtitle",lib.Paid.VersionOf(e));
     internal string PaidSetupText()
     {
         string RowFor(Engine e)=>Ui.Get("Paid.PackagePath",Path.Combine(Local.Lib,PaidLibrary.Folder(e)),

@@ -56,37 +56,37 @@ The [engine guide](docs/GUIDE.md#choosing-an-engine) covers presets, supported v
 
 **Inside `required/`** you’ll find `ShortFuse/`, `HSF/official/`, `Components/Feeder/`, both RTX runtime variants and the other engine files. On GeForce, Pilot downloads LumeniteFX and iMMERSE from their authors and can retrieve missing components. Leave Pilot open until setup finishes.
 
-**Upgrading** — Keep `profiles/`. Replace the executable and bundled metadata, but skip existing files under `required/` during extraction. Pilot moves older packages from `required files/` into empty engine folders and fills missing shared dependencies. Conflicts stay in the old folder.
+**Upgrading** — Keep `profiles/`. Update the executable, bundled metadata and entire `required/HSF/` folder for HSF 0.14. Keep your other existing packages. Pilot moves older packages from `required files/` into empty engine folders and fills missing shared dependencies. Conflicts stay in the old folder.
 
-**Deep Fried Chicken and Stuffed Turkey** use original Discord releases. When Chicken is missing, **Download at DFC's Discord** beside the engine selector opens the [release channel](https://discord.com/channels/1543931653976498207/1543936250657120366) for server members. Hover over the link for the installation path. Copy the author's fresh attachment link, select the engine and click **Use Discord link from clipboard**. Pilot downloads and verifies the files without storing the link. Alternatively, drop the original archive onto Pilot or put it directly under `required` and restart.
+**Deep Fried Chicken and Stuffed Turkey** use the author's Discord. Select the engine, then **Download from Authors Discord** to open the [Chicken release](https://discord.com/channels/1543931653976498207/1543936250657120366/1569410856607817810) or [Turkey release](https://discord.com/channels/1543931653976498207/1543936250657120366/1576527513423708261). Server membership is required. Drop the downloaded archive onto Pilot or save it in `required/` and restart.
 
 | Engine | Original archive |
 | --- | --- |
 | Deep Fried Chicken 7.0.1 | `Deep-Fried-Chicken-v7.0.1.7z` |
 | Stuffed Turkey 0.700.75 | `Stuffed-Turkey_v0.700.75.7z` |
 
-Pilot keeps existing files. If a file conflicts, check its version and move it aside before retrying. No game files change until you approve an installation. Paid Lecram and optional Latewarp are never fetched.
+Pilot keeps existing files. When upgrading HSF, replace the entire `required/HSF/` folder from the new ZIP, including HSF.ini. Keep your purchased packages and profiles. No game files change until you approve an installation. Paid Lecram packages are never fetched.
 
 ## Paid Lecram setup
 
-Pilot does not include or download Lecram’s paid add-ons or their `nr-host64.exe` files. If you own a supported version, select **Paid add-on setup → Open folder** on the GeForce screen. Extract the complete add-on into the matching folder beside `DLSS5 Pilot.exe`.
+Pilot does not include or download Lecram’s paid add-ons or their `nr-host64.exe` files. If you own a supported version, select **Lecram v15/16 Set Up → Open folder** on the GeForce screen. Extract the complete add-on into the matching folder beside `DLSS5 Pilot.exe`.
 
 | Purchased version | Folder |
 | --- | --- |
 | Lecram v15.6.84 | `required/Lecram15/` |
-| Lecram v16.0.0-beta.7 | `required/Lecram16/` |
+| Lecram v16.0.0-beta.13 | `required/Lecram16/` |
 
-Keep each release’s `dlss5-nr.build.json` and `dlss5-nr-host/` together at the top of its folder. You can also put the original add-on ZIP directly in `required/`. Restart Pilot after adding files. See the [setup guide](docs/GUIDE.md#paid-lecram-setup) if the engine stays disabled.
+Keep each release’s `dlss5-nr.build.json` and `dlss5-nr-host/` together at the top of its folder. You can also put the original add-on ZIP directly in `required/`. Restart Pilot after adding files. For later releases, replace the entire extracted folder. Pilot checks the version, manifest and both copies of the add-on at startup. It flags unrecognized builds for review because a matching manifest cannot authenticate the host. ZIP imports require a known release. See the [setup guide](docs/GUIDE.md#paid-lecram-setup) if the engine stays disabled.
 
 ## NVIDIA runtime files
 
-Pilot installs **ReShade 6.8.0 with add-on support** on NVIDIA profiles that use ReShade. It installs the files and settings required by the selected engine after you review the plan. Install only one engine at a time. Paid add-ons and optional Latewarp are separate.
+Pilot installs **ReShade 6.8.0 with add-on support** on NVIDIA profiles that use ReShade. It installs the files and settings required by the selected engine after you review the plan. Install only one engine at a time. Paid add-ons are separate.
 
 On GeForce startup, the public Windows executable restores missing files for NVIDIA DLSS **310.9.16** (Super Resolution, Ray Reconstruction and Frame Generation), Streamline **2.14.16** and ReShade **6.8.0** in `required`. Pilot leaves existing files alone. Game installation still requires your approval.
 
 - **RTX 50** uses the embedded NVIDIA-signed neural rendering runtime offline.
 - **RTX 20, 30 and 40** use the bundled unsigned ShortFuse compatibility build. Pilot downloads the unsigned ShortFuse compatibility build from [janblade’s release](https://github.com/janblade/dlssnr-runtimes/releases/tag/310.9.16) if a matching local copy is missing. Pilot checks the 198 MB ZIP and the extracted DLL against pinned SHA-256 hashes before storing it. Restart to retry a failed download or use the manual sources below.
-- **Radeon** skips NVIDIA setup. Paid Lecram packages and optional HSF Latewarp remain separate.
+- **Radeon** skips NVIDIA setup. The bundled Latewarp DLL is used only for compatible HSF profiles.
 
 | File | What it does | Where to get it if missing |
 | --- | --- | --- |
@@ -98,9 +98,9 @@ On GeForce startup, the public Windows executable restores missing files for NVI
 | `sl.dlss.dll`, `sl.dlss_g.dll`, `sl.dlss_d.dll` (Optional) | Streamline plug-ins for Super Resolution, Frame Generation and Ray Reconstruction | [Streamline 2.14.16](https://github.com/NVIDIA-RTX/Streamline/releases/tag/v2.14.16) |
 | `sl.reflex.dll`, `sl.pcl.dll`, `NvLowLatencyVk.dll` (Optional) | Reflex latency controls, latency markers and Vulkan support | [Streamline 2.14.16](https://github.com/NVIDIA-RTX/Streamline/releases/tag/v2.14.16) |
 | `sl.deepdvc.dll`, `nvngx_deepdvc.dll`, `sl.directsr.dll`, `sl.nis.dll`, `sl.nvperf.dll` (Optional) | Digital Vibrance, DirectSR, Image Scaling and performance services | [Streamline 2.14.16](https://github.com/NVIDIA-RTX/Streamline/releases/tag/v2.14.16) |
-| `nvngx_latewarp.dll` (Optional) | Reflex 2 Frame Warp for HSF. Supply separately. | The [documented 310.7.0 build](https://github.com/chasmlol/reflex2-framewarp-reshade/blob/main/docs/manual-install.md) from your installation of **THE FINALS**. |
+| `nvngx_latewarp.dll` (Optional) | Reflex 2 Frame Warp for HSF. | Pilot includes the NVIDIA 310.7.0 file and verifies it before use. |
 
-For manual setup, put matching DLLs in `required/Runtimes` and restart Pilot. For HSF Frame Warp, use **Choose DLL**. A matching hash identifies the expected build. It does not establish safety or guarantee compatibility.
+For manual setup, put matching DLLs in `required/Runtimes` and restart Pilot. A matching hash identifies the expected build. It does not establish safety or guarantee compatibility.
 
 ## Measure performance
 

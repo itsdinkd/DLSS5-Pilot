@@ -2,6 +2,7 @@
 param([string[]]$RuntimeEntries)
 $ErrorActionPreference='Stop'
 $files=@{
+    'nvngx_latewarp.dll'='4CD075C1602458F731480DB39C8C84965FB15C36E77C5ECC3304A6C199A893D2'
     'PresentMon/PresentMon-2.6.1-x64.exe'='809C339627136CB618B1C702A330045614D90BED42A9A4C74F0D817D8142845A'
     'MFG/MFGUnlocker-v1.8.2.zip'='B8CD74E4AED75478E0A93E81E66C26FCB3E4EE22EA4533E3D95DF4B2F16C1A35'
     'AMD/0.1.2m1/DLSSNR-AMD-Vulkan-Windows-0.1.2m1-preview-x86_64.zip'='5A8CD329AF8E59797B8A0521CEBC46E337980E4CB7300F9AD4B174B2006F77DB'
@@ -43,7 +44,7 @@ $files=@{
 }
 $catalogs=@{
     components='ED5A2A3D431B0A89E08D945D055E204A0E9CF703F16EE87A01A6EB45E57FC6C9'
-    options='3117D9FAE517FE32CE054527EE8E586AD9A5582B217DB3FAFC0894095EAE1A74'
+    options='49A25A30FEDC7973CB205C9518913875B4EBD9A994A62E8C03B0557431E1F914'
 }
 foreach($key in $catalogs.Keys){
     $path=Join-Path $PSScriptRoot "../data/$key.json"
@@ -57,6 +58,7 @@ foreach($key in $catalogs.Keys){
     }
 }
 foreach($name in $files.Keys){
+    if($name -ceq 'nvngx_latewarp.dll'){continue}
     if($name -notmatch '^(AMD|Components|HSF|Lecram|MFG|Packages|PresentMon|Runtimes|ShortFuse)/' -or
        $name -match 'latewarp|nr-host|[.][.]|:|\\'){throw "Unexpected engine input $name"}
 }

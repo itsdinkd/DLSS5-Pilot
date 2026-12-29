@@ -48,7 +48,7 @@ try {
 } finally { $pack.Dispose() }
 if(!$LibraryRoot){$LibraryRoot=Join-Path $root 'required'}
 $engines=& "$PSScriptRoot/public-engines.ps1" -RuntimeEntries $assets
-if($engines.Count -ne 188){throw 'Unexpected public engine inventory'}
+if($engines.Count -ne 220){throw 'Unexpected public engine inventory'}
 $extraTerms=@{
     'PresentMon-license.txt'='4C949341B1893C8C6AD82F7FB4EEDF622CD1FD9C22A9AF8F19B2DAC19D1947B6'
     'DXVK-license.txt'='A5CB1A6DED7D2D7E92D550BA28EDD21BE2D1D4044662B399887351023E30CE64'

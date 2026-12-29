@@ -186,7 +186,7 @@ $env:PILOT_FIXTURE_IMAGES = '1'
 
 ### Engine packages
 
-[EngineSetup.cs](../src/EngineSetup.cs) lists upstream sources. Add only pinned files. Test archive imports against the release catalogs, including rejected hashes, preserved files and path confinement. Keep the Feeder ReShade.fxh header beside the other build inputs. Discord URLs are temporary credentials. Never save them in Git, settings or logs.
+[EngineSetup.cs](../src/EngineSetup.cs) lists upstream sources. Add only pinned files. Test archive imports against the release catalogs, including rejected hashes, preserved files and path confinement. Keep the Feeder ReShade.fxh header beside the other build inputs. Place `HSF-0.14.zip` under `required/HSF/` and the [ANR FG V.B20 add-on](https://github.com/apex-compute/ANR/releases/tag/FG-V.B20) in `tools/vendor-check/`. Run `tools/options.ps1` to verify both archives and pin only provider files. Signed Discord attachment URLs are temporary credentials. Never save them in Git, settings or logs.
 
 For an individual development machine, `.\build.ps1 -Offline -Publish` packages the local GeForce library from reviewed manifests, including free Lecram, Chicken, Turkey and PresentMon. Keep this personal build local. It cannot be staged for public release. Public builds use upstream downloads. Radeon downloads its architecture-specific archive on request in both modes. Neither build embeds paid Lecram or Latewarp.
 

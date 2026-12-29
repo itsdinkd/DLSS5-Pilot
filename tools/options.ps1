@@ -1,8 +1,8 @@
 # Local builds only. The HSF archive is matched against the publisher's release digest.
 $ErrorActionPreference='Stop'
 $root=(Resolve-Path -LiteralPath "$PSScriptRoot\..\required").Path
-$zip=Join-Path $root 'HSF\HSF-0.13.zip'
-if((Get-FileHash -LiteralPath $zip).Hash -ne '16A26A0D9ECA20694B22618125EF9F7F97A1F3FC1AE9331C5C733D3834349243'){throw 'HSF archive mismatch'}
+$zip=Join-Path $root 'HSF\HSF-0.14.zip'
+if((Get-FileHash -LiteralPath $zip).Hash -ne 'C75ED03DA3B818624B34634CFF6433F133E154FEC4B65B5A98819E344BEF3E72'){throw 'HSF archive mismatch'}
 $folder=Join-Path $root 'HSF\official'
 if(!(Test-Path -LiteralPath $folder)){Expand-Archive -LiteralPath $zip -DestinationPath $folder}
 $hashes=[ordered]@{}
@@ -14,6 +14,23 @@ try {
         try {$hash=(Get-FileHash -InputStream $stream -Algorithm SHA256).Hash} finally {$stream.Dispose()}
         if ((Get-FileHash -LiteralPath (Join-Path $folder $item.FullName)).Hash -ne $hash){throw 'Published HSF file mismatch'}
         $hashes['HSF/official/'+$item.FullName]=$hash
+    }
+} finally {$archive.Dispose()}
+# Keep only the verified ANR provider and its metadata. Never invoke the upstream installers.
+$anr=Join-Path $PSScriptRoot 'vendor-check/anr-fg-V.B20-addon.zip'
+if((Get-FileHash -LiteralPath $anr).Hash -ne '750885D982B0E58E815004DA698999F3B85F20C84A28C33CC15AE54E555F70AE'){throw 'Unexpected ANR provider'}
+$archive=[IO.Compression.ZipFile]::OpenRead($anr)
+try {
+    foreach($item in $archive.Entries){
+        if($item.FullName -notmatch '^(Apex Neural Rendering FG/dlssg/.+\.(dll|nrx|json|ini)|nr_fg_package\.json)$'){continue}
+        $relative='HSF/ANR/'+$item.FullName
+        $target=Join-Path $root $relative
+        [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($target))
+        if(!(Test-Path -LiteralPath $target)){[IO.Compression.ZipFileExtensions]::ExtractToFile($item,$target,$false)}
+        $stream=$item.Open()
+        try {$hash=(Get-FileHash -InputStream $stream).Hash} finally {$stream.Dispose()}
+        if((Get-FileHash -LiteralPath $target).Hash -ne $hash){throw "Unexpected $relative"}
+        $hashes[$relative]=$hash
     }
 } finally {$archive.Dispose()}
 # These are user-supplied binaries. Pin the inspected version, without implying upstream verification.

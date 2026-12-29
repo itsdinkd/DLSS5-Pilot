@@ -63,6 +63,18 @@ static partial class Testing
                 stream.Write(Encoding.UTF8.GetBytes(Marker(Engine.Paid16,name)));
             }
         }
+        string next=PaidLibrary.Folder(Engine.Paid16)+"/";
+        foreach(var name in PaidLibrary.Names(Engine.Paid16))
+            File.WriteAllText(Destination(next+name),Marker(Engine.Paid16,name));
+        string addon=Destination(next+"dlss5-nr.addon64");
+        string manifestPath=Destination(next+"dlss5-nr.build.json");
+        File.WriteAllText(manifestPath,JsonSerializer.Serialize(new {build_name="v16 Beta",addon_sha256=Local.Hash(addon)}));
+        File.WriteAllText(Destination(next+"RELEASE-NOTES.md"),"# DLSS5 NR v16 Beta (16.0.0-beta.99)");
+        Assert(!new PaidLibrary().Has(Engine.Paid16),"update rejects mismatched host add-on");
+        File.Copy(addon,Destination(next+"dlss5-nr-host/dlss5-nr.addon64"),true);
+        var update=new PaidLibrary();
+        Assert(update.Has(Engine.Paid16)&&update.UserBuild(Engine.Paid16)&&update.VersionOf(Engine.Paid16)=="16.0.0-beta.99","new extracted release discovered");
+        File.Delete(manifestPath);
         var normal=new PaidLibrary();
         Assert(!normal.Has(Engine.Paid15)&&!normal.Has(Engine.Paid16),"release pins reject test data");
         var host=Destination(folder+Host);

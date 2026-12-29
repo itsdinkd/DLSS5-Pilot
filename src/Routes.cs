@@ -81,7 +81,7 @@ public partial class MainWindow
         {
             (lib.Dfc7?Dfc:F5).IsChecked=true;
             Hdr.IsChecked=UseBridge.IsChecked=Hsf.IsChecked=FrameWarp.IsChecked=FG.IsChecked=MFG.IsChecked=false;
-            hdr=warp=null;
+            hdr=null;
         }
         finally{guard=prior;}
     }

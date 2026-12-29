@@ -11,8 +11,8 @@ Download the Windows x64 ZIP from [GitHub Releases](https://github.com/itsdinkd/
 To build the self-contained executable from source, install the .NET 10 SDK and run `.\build.ps1 -Restore -Publish` in PowerShell from the project root.
 
 1. Use a writable folder. Keep `DLSS5 Pilot.exe`, `data`, `required` and `profiles` together. Preserve `profiles` across updates for recovery and calibration.
-2. Run Pilot. On GeForce, Pilot prepares the [NVIDIA dependencies](GUIDE.md#nvidia-runtime-files) automatically. RTX 50 uses the embedded signed NR runtime. On RTX 20–40, the first launch downloads the matching unsigned ShortFuse DLL from GitHub if needed. For offline or source builds, place compatible DLLs under `required/Runtimes` and restart. Keep the original filenames.
-3. Wait for [engine setup](GUIDE.md#engine-setup). For the two Discord releases, use a fresh attachment link or drop the matching archive onto Pilot. Source builds without a runtime pack require manual setup using the relative paths in the catalogs.
+2. Run Pilot. On GeForce, Pilot prepares the [NVIDIA dependencies](GUIDE.md#nvidia-runtime-files) automatically. RTX 50 uses the embedded signed NR runtime. On RTX 20–40, the first launch uses the included unsigned ShortFuse DLL or downloads a missing copy from GitHub. For offline or source builds, place compatible DLLs under `required/Runtimes` and restart. Keep the original filenames.
+3. Wait for [engine setup](GUIDE.md#engine-setup). For the two Discord releases, use **Download from Authors Discord** or drop the matching archive onto Pilot. Source builds without a runtime pack require manual setup using the relative paths in the catalogs.
 4. If you own a supported paid Lecram build, place its original add-on ZIP in `required` and restart. You can also use the [extracted folders](#paid-lecram). Both paid versions are optional. Leave those cards disabled if you use a free engine.
 5. Restart after adding files. Review the selected profile. For a missing file, check the indicated relative path. For a hash mismatch, verify the release version and restore the matching original file. Never edit catalog hashes to accept a different build.
 
@@ -20,7 +20,7 @@ Radeon skips the NVIDIA runtime pack. The AMD setup verifies its matching local 
 
 ## Paid Lecram
 
-Pilot uses separate folders for both [paid Lecram versions](GUIDE.md#paid-lecram-setup). It includes neither paid host. On GeForce, choose **Paid add-on setup → Open folder** and extract your purchase into `required/Lecram15/` or `required/Lecram16/`. To update, replace the contents of the matching folder and restart Pilot. Check the first heading in `RELEASE-NOTES.md` for the exact version. Pilot also accepts the original ZIP under `required/`. Only builds with matching file hashes are recognized.
+Pilot uses separate folders for both [paid Lecram versions](GUIDE.md#paid-lecram-setup). It includes neither paid host. On GeForce, choose **Lecram v15/16 Set Up → Open folder** and extract your purchase into `required/Lecram15/` or `required/Lecram16/`. To update, replace the contents of the matching folder and restart Pilot. Check the first heading in `RELEASE-NOTES.md` for the exact version. Pilot also accepts the original ZIP under `required/`. Only builds with matching file hashes are recognized.
 
 ## Component versions and verification
 
@@ -44,4 +44,4 @@ From the project root, publish the reviewed Pilot build first. Check that the fi
 .\tools\stage-public.ps1 -Zip "$PWD\DLSS5-Pilot-win-x64.zip"
 ~~~
 
-Each run creates a fresh `public-stage-…` folder. It contains `DLSS5 Pilot.exe`, third-party notices, licenses and five JSON files under `data`. Stage with a populated `required/` library or specify `-LibraryRoot`. Keep the PresentMon, Bridge and DXVK licenses in `tools/vendor-check/` as `PresentMon-license.txt`, `Bridge-license.txt` and `DXVK-license.txt`. The script checks the finished ZIP against the public runtime pack, pinned engine catalogs and the additional SHA-256 hashes in `tools/public-engines.ps1`. Missing or changed files fail packaging. It never uploads anything. Publish only after all checks pass. Keep private add-ons, profiles, logs and personal exports out of the release.
+Each run creates a fresh `public-stage-…` folder. It contains `DLSS5 Pilot.exe`, third-party notices, licenses and five JSON files under `data`. Stage with a populated `required/` library or specify `-LibraryRoot`. Place the pinned NVIDIA 310.7.0 `nvngx_latewarp.dll` in the library root. Keep the PresentMon, Bridge and DXVK licenses in `tools/vendor-check/` as `PresentMon-license.txt`, `Bridge-license.txt` and `DXVK-license.txt`. The script checks the finished ZIP against the public runtime pack, pinned engine catalogs and the additional SHA-256 hashes in `tools/public-engines.ps1`. Missing or changed files fail packaging. It never uploads anything. Publish only after all checks pass. Keep private add-ons, profiles, logs and personal exports out of the release.

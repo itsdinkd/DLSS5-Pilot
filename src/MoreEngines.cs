@@ -48,6 +48,14 @@ partial class Plan
             string destination=path is "LICENSE.txt" or "README.txt" || path.StartsWith("licenses/")?"HSF_streamline/docs/"+path:path;
             FileFrom(key,destination);
         }
+        const string provider="HSF/ANR/";
+        var anr=lib.Hashes.Keys.Where(k=>k.StartsWith(provider,StringComparison.Ordinal)).ToArray();
+        if(anr.Length>0&&anr.All(k=>File.Exists(Local.In(Local.Lib,k))))
+        {
+            foreach(var key in anr)FileFrom(key,"HSF_anr/"+key[provider.Length..]);
+            Modules.Add(Ui.Get("MoreEngines.Anr"));
+        }
+        else Notes.Add(Ui.Get("MoreEngines.NoAnr"));
         var hs=new Ini(lib.Template(src+"HSF.ini"));
         hs.Set("HSF","Extra",1);
         hs.Set("HSF","FgEngine","dlssg");

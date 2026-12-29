@@ -14,7 +14,7 @@ static partial class Testing
         }
         var gpu=new GpuDevice("AMD Radeon RX 9070 XT",true,4);
         var amd=new MainWindow(gpu);
-        Assert(amd.DfcDownload.Visibility==Visibility.Collapsed,"no DFC channel on Radeon");
+        Assert(amd.PaidSetup.Visibility==Visibility.Collapsed&&amd.ImportLink.Visibility==Visibility.Collapsed,"no DFC channel on Radeon");
         Assert(amd.RadeonModes.Visibility==Visibility.Visible&&amd.RadeonOptions.Visibility==Visibility.Visible&&
             amd.GeForceEngines.Visibility==Visibility.Collapsed&&amd.GenCard.Visibility==Visibility.Collapsed&&
             amd.NativeBox.Visibility==Visibility.Collapsed&&amd.PreSr.Visibility==Visibility.Collapsed&&
@@ -68,21 +68,12 @@ static partial class Testing
         var geForce=new MainWindow();
         Assert(geForce.RadeonModes.Visibility==Visibility.Collapsed&&geForce.RadeonOptions.Visibility==Visibility.Collapsed&&
             geForce.RadeonPassLabel.Visibility==Visibility.Collapsed,"Radeon controls hidden on GeForce");
-        Assert(geForce.DfcDownload.Visibility==(library.Dfc7||library.ChickenFiles.Length>0?Visibility.Collapsed:Visibility.Visible),"DFC channel follows library");
-        if(library.DfcRoot is {} dfcRoot)
-        {
-            string folder=Local.In(Local.Lib,dfcRoot.TrimEnd('/'));
-            Assert(IsFixture(folder),"only move scratch payload");
-            string absent=Path.Combine(Scratch!,"absent-dfc");
-            Directory.Move(folder,absent);
-            try
-            {
-                var empty=new MainWindow();
-                Assert(empty.DfcDownload.Visibility==Visibility.Visible&&empty.DfcDownload.ToolTip.ToString()!.Contains(EngineSetup.ChickenFile),"missing DFC link and tooltip");
-                empty.Close();
-            }
-            finally{Directory.Move(absent,folder);}
-        }
+        Assert(geForce.ImportLink.Visibility==Visibility.Collapsed&&geForce.Preset.ToolTip!=null&&geForce.PreSr.ToolTip!=null,"OptiScaler tooltips and no Discord action");
+        geForce.Dfc.IsChecked=true;
+        Assert(geForce.ImportLink.Visibility==Visibility.Visible&&MainWindow.DiscordPost(Engine.Chicken).EndsWith("/1569410856607817810"),"Chicken post");
+        geForce.Turkey.IsChecked=true;
+        Assert(geForce.ImportLink.Visibility==Visibility.Visible&&MainWindow.DiscordPost(Engine.Turkey).EndsWith("/1576527513423708261"),"Turkey post");
+        geForce.F5.IsChecked=true;
         geForce.ShowGame(limited);
         geForce.ApiBox.SelectedIndex=(int)Api.Vulkan;
         Assert(geForce.CompatibilityHeading.Visibility==Visibility.Visible&&geForce.ReportButton.Visibility==Visibility.Visible&&
@@ -106,8 +97,6 @@ static partial class Testing
         Assert(new CommunityEstimate(profile!,90,60,180,3).Valid&&!new CommunityEstimate(profile!,90,60,180,2).Valid,"community threshold");
         Assert(EngineSetup.Sources(true).Single().Files.ContainsKey(RuntimePack.Monitor),"Radeon only needs shared benchmark tool");
         Assert(EngineSetup.Sources(false).SelectMany(p=>p.Files.Keys).All(k=>!Regex.IsMatch(k,"nr-host|paid|latewarp",RegexOptions.IgnoreCase)),"no paid or warp package");
-        Assert(EngineSetup.ValidAttachment(new Uri("https://cdn.discordapp.com/attachments/1543936250657120366/123/"+EngineSetup.TurkeyFile),EngineSetup.TurkeyFile)&&
-            !EngineSetup.ValidAttachment(new Uri("https://cdn.discordapp.com.example.org/attachments/1543936250657120366/123/"+EngineSetup.TurkeyFile),EngineSetup.TurkeyFile),"Discord origin");
         if(quick)return;
         var testRoot=Path.Combine(Scratch!,"engine-import");
         Directory.CreateDirectory(testRoot);

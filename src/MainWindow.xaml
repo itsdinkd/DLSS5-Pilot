@@ -148,19 +148,26 @@
   <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
   <Border Grid.Row="0" Background="#121922" BorderBrush="#26313D" BorderThickness="0,0,0,1" Padding="27,17">
    <DockPanel>
-    <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
-     <TextBlock MaxWidth="285" TextTrimming="CharacterEllipsis" x:Name="GpuTitle" Style="{StaticResource muted}" Margin="0,0,18,0" Text="{local:Label Interface.CheckingGPU}"/>
-     <Button Content="{local:Label Interface.Tour}" Click="TourClick" Margin="0,0,8,0"/>
-     <Button x:Name="HistoryButton" Content="{local:Label Interface.Installations}" Click="History" Margin="0,0,8,0" />
-     <Button Content="{local:Label Interface.Library}" Click="LibraryInfo" />
-    </StackPanel>
-    <StackPanel Orientation="Horizontal">
+    <StackPanel DockPanel.Dock="Left" Margin="0,0,12,0" VerticalAlignment="Center">
+     <StackPanel Orientation="Horizontal">
      <Viewbox Width="37" Height="37" Margin="0,0,12,0">
       <Canvas Width="40" Height="40"><Path Data="M2 29 L14 7 H21 L9 29 Z" Fill="#7CE7C0"/><Path Data="M12 29 L24 7 H31 L19 29 Z" Fill="#7CE7C0"/><Path Data="M22 29 L34 7 H39 L27 29 Z" Fill="#4E8396"/><Path Data="M9 33 H27" Stroke="#ADEADA" StrokeThickness="2"/></Canvas>
      </Viewbox>
      <TextBlock FontSize="22" FontWeight="SemiBold" Text="{local:Label Interface.DLSS5Pilot}"/>
-     <Border Background="#23303D" CornerRadius="5" Margin="11,3,0,0" Padding="7,3"><TextBlock FontSize="11" Foreground="#B7C8D9" Text="1.5.3"/></Border>
+     <Border Background="#23303D" CornerRadius="5" Margin="11,3,0,0" Padding="7,3"><TextBlock FontSize="11" Foreground="#B7C8D9" x:Name="VersionText"/></Border>
+     </StackPanel>
+     <TextBlock MaxWidth="245" TextTrimming="CharacterEllipsis" x:Name="GpuTitle" Style="{StaticResource muted}" FontSize="12" Margin="0,3,0,0"/>
     </StackPanel>
+    <Viewbox StretchDirection="DownOnly" Stretch="Uniform" HorizontalAlignment="Right">
+     <StackPanel Orientation="Horizontal">
+     <Button x:Name="PaidSetup" Click="PaidSetupClick" Background="#204442" Margin="0,0,8,0" Content="{local:Label Paid.Setup}"/>
+     <Button Click="JumpToGuide" Background="#204442" Margin="0,0,8,0" Content="{local:Label EngineGuide.Jump}"/>
+     <Button Click="JumpToPerformance" Background="#204442" Margin="0,0,8,0" Content="{local:Label Performance.Title}"/>
+     <Button Content="{local:Label Interface.Tour}" Click="TourClick" Margin="0,0,8,0"/>
+     <Button x:Name="HistoryButton" Content="{local:Label Interface.Installations}" Click="History" Margin="0,0,8,0" />
+     <Button Content="{local:Label Interface.Library}" Click="LibraryInfo" />
+     </StackPanel>
+    </Viewbox>
    </DockPanel>
   </Border>
   <ScrollViewer x:Name="Page" Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
@@ -186,9 +193,6 @@
         <DockPanel Margin="0,0,0,13">
          <TextBlock DockPanel.Dock="Right" Style="{StaticResource muted}" Text="{local:Label Interface.SelectOne}" />
          <TextBlock x:Name="EngineHeading" DockPanel.Dock="Left" Style="{StaticResource h}" Text="{local:Label Interface.RenderingEngine}"/>
-         <Button x:Name="DfcDownload" Style="{StaticResource link}" Margin="12,0,0,0" HorizontalAlignment="Left"
-                 Visibility="Collapsed" Click="OpenDfcDiscord" Content="{local:Label Interface.DfcDownload}"
-                 ToolTip="{local:Label Interface.DfcPlacement}" ToolTipService.ShowDuration="30000"/>
         </DockPanel>
         <Grid x:Name="RadeonModes" Visibility="Collapsed">
          <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="9"/><ColumnDefinition/><ColumnDefinition Width="9"/><ColumnDefinition/></Grid.ColumnDefinitions>
@@ -200,8 +204,6 @@
          </RadioButton>
          <StackPanel Grid.Column="4" Margin="7,0,0,0" VerticalAlignment="Center">
           <TextBlock x:Name="RadeonBadge" Style="{StaticResource muted}" FontSize="12"/>
-          <Button Click="JumpToGuide" HorizontalAlignment="Left" Style="{StaticResource link}" Margin="0,4,0,0" Content="{local:Label EngineGuide.Jump}"/>
-          <Button Click="JumpToPerformance" HorizontalAlignment="Left" Style="{StaticResource link}" Content="{local:Label Performance.Title}"/>
          </StackPanel>
         </Grid>
         <Grid x:Name="GeForceEngines">
@@ -226,52 +228,48 @@
           <StackPanel><TextBlock FontWeight="SemiBold" TextWrapping="Wrap" Text="{local:Label Engines.HsfTitle}"/><TextBlock Style="{StaticResource muted}" Text="{local:Label Engines.HsfSubtitle}" Margin="0,3,0,0"/></StackPanel>
          </RadioButton>
          <RadioButton x:Name="Paid15" ToolTipService.ShowOnDisabled="True" Grid.Row="4" GroupName="eng" Checked="Changed">
-          <StackPanel><TextBlock FontWeight="SemiBold" TextWrapping="Wrap" Text="{local:Label Engines.Paid15Title}"/><TextBlock Style="{StaticResource muted}" Text="{local:Label Engines.Paid15Subtitle}" Margin="0,3,0,0"/></StackPanel>
+          <StackPanel><TextBlock FontWeight="SemiBold" TextWrapping="Wrap" Text="{local:Label Engines.Paid15Title}"/><TextBlock Style="{StaticResource muted}" x:Name="Paid15Sub" Text="{local:Label Engines.Paid15Subtitle}" Margin="0,3,0,0"/></StackPanel>
          </RadioButton>
          <RadioButton x:Name="Paid16" ToolTipService.ShowOnDisabled="True" Grid.Row="4" Grid.Column="2" GroupName="eng" Checked="Changed">
-          <StackPanel><TextBlock FontWeight="SemiBold" TextWrapping="Wrap" Text="{local:Label Engines.Paid16Title}"/><TextBlock Style="{StaticResource muted}" Text="{local:Label Engines.Paid16Subtitle}" Margin="0,3,0,0"/></StackPanel>
+          <StackPanel><TextBlock FontWeight="SemiBold" TextWrapping="Wrap" Text="{local:Label Engines.Paid16Title}"/><TextBlock Style="{StaticResource muted}" x:Name="Paid16Sub" Text="{local:Label Engines.Paid16Subtitle}" Margin="0,3,0,0"/></StackPanel>
          </RadioButton>
          <StackPanel Grid.Row="4" Grid.Column="4" Margin="7,0,0,0" VerticalAlignment="Center">
-          <Button x:Name="PaidSetup" Click="PaidSetupClick" HorizontalAlignment="Left" Style="{StaticResource link}" Content="{local:Label Paid.Setup}"/>
           <TextBlock x:Name="Advice" Style="{StaticResource muted}" FontSize="12"/>
-          <Button Click="JumpToGuide" HorizontalAlignment="Left" Style="{StaticResource link}" Margin="0,4,0,0" Content="{local:Label EngineGuide.Jump}"/>
-          <Button Click="JumpToPerformance" HorizontalAlignment="Left" Style="{StaticResource link}" Content="{local:Label Performance.Title}"/>
          </StackPanel>
         </Grid>
+        <WrapPanel x:Name="FeatureTags" Margin="0,13,0,0"/>
         <StackPanel x:Name="OptiSettings">
          <Border Height="1" Background="{StaticResource Line}" Margin="0,16,0,13"/>
          <DockPanel>
-          <ComboBox DockPanel.Dock="Right" Width="190" x:Name="Preset" SelectionChanged="OnPreset"/>
+          <ComboBox DockPanel.Dock="Right" Width="190" x:Name="Preset" ToolTip="{local:Label Tips.Preset}" ToolTipService.ShowDuration="20000" SelectionChanged="OnPreset"/>
           <TextBlock x:Name="PresetTitle" FontWeight="SemiBold" Text="{local:Label Interface.OptiScalerProfile}"/>
          </DockPanel>
          <Grid x:Name="ModelSliders" Margin="0,12,0,9">
           <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="26"/><ColumnDefinition/></Grid.ColumnDefinitions>
           <StackPanel>
            <DockPanel><TextBlock x:Name="StrengthText" DockPanel.Dock="Right" Foreground="{StaticResource Accent}"/><TextBlock Style="{StaticResource muted}" Text="{local:Label Interface.NeuralStrength}"/></DockPanel>
-           <Slider Margin="0,5,0,0" x:Name="Strength" Minimum="0" Maximum="100" TickFrequency="1" Value="60" ValueChanged="OnTune"/>
+           <Slider Margin="0,5,0,0" x:Name="Strength" ToolTip="{local:Label Tips.Strength}" ToolTipService.ShowDuration="20000" Minimum="0" Maximum="100" TickFrequency="1" Value="60" ValueChanged="OnTune"/>
           </StackPanel>
           <StackPanel Grid.Column="2">
            <DockPanel><TextBlock x:Name="ScaleText" DockPanel.Dock="Right" Foreground="{StaticResource Accent}"/><TextBlock Style="{StaticResource muted}" Text="{local:Label Interface.ModelResolution}"/></DockPanel>
-           <Slider Margin="0,5,0,0" x:Name="Scale" Minimum="33" Maximum="100" TickFrequency="1" Value="75" ValueChanged="OnTune"/>
+           <Slider Margin="0,5,0,0" x:Name="Scale" ToolTip="{local:Label Tips.Scale}" ToolTipService.ShowDuration="20000" Minimum="33" Maximum="100" TickFrequency="1" Value="75" ValueChanged="OnTune"/>
           </StackPanel>
          </Grid>
          <DockPanel>
-          <ComboBox x:Name="Passes" DockPanel.Dock="Right" Width="110" SelectionChanged="OnTune"/>
+          <ComboBox x:Name="Passes" ToolTip="{local:Label Tips.Passes}" ToolTipService.ShowDuration="20000" DockPanel.Dock="Right" Width="110" SelectionChanged="OnTune"/>
           <TextBlock x:Name="RadeonPassLabel" Text="{local:Label Radeon.Passes}" FontWeight="SemiBold" Visibility="Collapsed"/>
-          <CheckBox x:Name="PreSr" IsChecked="True" Click="OnTune" Content="{local:Label Interface.RunBeforeSuperResolution}"/>
+          <CheckBox x:Name="PreSr" ToolTip="{local:Label Tips.PreSr}" ToolTipService.ShowDuration="20000" IsChecked="True" Click="OnTune" Content="{local:Label Interface.RunBeforeSuperResolution}"/>
          </DockPanel>
         </StackPanel>
         <StackPanel x:Name="TurkeyPanel" Visibility="Collapsed" Margin="0,12,0,0">
          <TextBlock x:Name="StageTitle" FontWeight="SemiBold" Foreground="{StaticResource Accent}"/>
-         <Slider x:Name="Stage" Margin="0,6,0,0" Minimum="0" Maximum="2" TickFrequency="1" Value="2" ValueChanged="Changed"/>
+         <Slider x:Name="Stage" ToolTip="{local:Label Tips.Stage}" ToolTipService.ShowDuration="20000" Margin="0,6,0,0" Minimum="0" Maximum="2" TickFrequency="1" Value="2" ValueChanged="Changed"/>
          <DockPanel><TextBlock DockPanel.Dock="Left" Text="{local:Label Interface.BeforeScaling}" Style="{StaticResource muted}"/><TextBlock DockPanel.Dock="Right" Text="{local:Label Interface.BeforeFG}" Style="{StaticResource muted}"/><TextBlock HorizontalAlignment="Center" Text="{local:Label Interface.AfterScaling}" Style="{StaticResource muted}"/></DockPanel>
          <TextBlock x:Name="StageHelp" Style="{StaticResource muted}" Margin="0,8,0,0"/>
         </StackPanel>
         <StackPanel x:Name="AddonSettings" Visibility="Collapsed" Margin="0,14,0,0">
          <TextBlock x:Name="AddonTip" Style="{StaticResource muted}"/>
-         <Button x:Name="TurkeyDownload" Style="{StaticResource link}" Content="{local:Label Interface.TurkeyDownload}" Click="OpenDfcDiscord"
-                 HorizontalAlignment="Left" Visibility="Collapsed" ToolTip="{local:Label Interface.TurkeyPlacement}" ToolTipService.ShowDuration="30000"/>
-         <Button x:Name="ImportLink" Content="{local:Label Runtime.ImportLink}" Click="ImportDiscord" HorizontalAlignment="Left" Margin="0,12,0,0" Visibility="Collapsed"/>
+         <Button x:Name="ImportLink" Content="{local:Label Runtime.ImportLink}" Click="OpenDfcDiscord" ToolTipService.ShowDuration="30000" HorizontalAlignment="Left" Margin="0,12,0,0" Visibility="Collapsed"/>
          <Button x:Name="ImportDfc" Content="{local:Label Interface.ImportChickenZIP}" Click="ImportChicken" HorizontalAlignment="Left" Margin="0,12,0,0"/>
          <CheckBox x:Name="UseBridge" Click="Changed" Margin="0,12,0,0" Content="{local:Label Interface.UseDLSS5BridgeInstead}" ToolTip="{local:Label Interface.OptionalFallbackIfLecramDoes}"/>
          <CheckBox x:Name="Hdr" Click="ChooseHdr" Margin="0,12,0,0" Content="{local:Label Interface.IncludeAGameSpecificRenoDX}"/>
@@ -316,7 +314,7 @@
           </CheckBox>
          </Border>
          <Border x:Name="MultiTile" Grid.Column="2" Style="{StaticResource tile}">
-          <DockPanel><ComboBox DockPanel.Dock="Right" x:Name="Factor" Width="72" SelectionChanged="Changed" Margin="6,0,0,0"/>
+          <DockPanel><ComboBox DockPanel.Dock="Right" x:Name="Factor" ToolTip="{local:Label Tips.Factor}" ToolTipService.ShowDuration="20000" Width="72" SelectionChanged="Changed" Margin="6,0,0,0"/>
            <CheckBox x:Name="MFG" Click="Changed"><StackPanel><TextBlock FontWeight="SemiBold" Text="{local:Label Interface.MFG}"/><TextBlock x:Name="MultiLabel" Style="{StaticResource muted}" Text="{local:Label Interface.MultiFrame}" Margin="0,2,0,0"/></StackPanel></CheckBox>
           </DockPanel>
          </Border>
@@ -329,7 +327,6 @@
         <StackPanel x:Name="WarpOptions" Margin="0,10,0,0">
          <CheckBox x:Name="LecramWarp" Visibility="Collapsed" IsChecked="True" IsEnabled="False" Content="{local:Label MainWindow.Reflex2NRFrameWarp}"/>
          <DockPanel>
-          <Button DockPanel.Dock="Right" x:Name="WarpPick" Click="PickWarp" Style="{StaticResource link}" Content="{local:Label Interface.ChooseDLL}"/>
           <CheckBox x:Name="FrameWarp" Click="Changed" Content="{local:Label Interface.PrepareReflex2FrameWarp}"/>
          </DockPanel>
          <TextBlock x:Name="WarpHint" Style="{StaticResource muted}" Margin="0,4,0,0"/>
@@ -351,7 +348,7 @@
         <DockPanel>
          <TextBlock DockPanel.Dock="Right" Margin="10,0,0,0" x:Name="Bitness" Style="{StaticResource muted}" Text="—"/>
          <TextBlock x:Name="ApiCaption" DockPanel.Dock="Left" Text="{local:Label Interface.GraphicsAPI}" Margin="0,0,12,0"/>
-         <ComboBox x:Name="ApiBox" SelectionChanged="Changed"/>
+         <ComboBox x:Name="ApiBox" ToolTip="{local:Label Tips.ApiBox}" ToolTipService.ShowDuration="20000" SelectionChanged="Changed"/>
         </DockPanel>
         <Button x:Name="SearchApi" Click="SearchApiClick" Style="{StaticResource link}" Content="{local:Label Interface.SearchGoogleForSupportedAPIs}" HorizontalAlignment="Left" Margin="0,8,0,0"/>
         <Grid Margin="0,13,0,2" x:Name="NativeBox">
@@ -388,7 +385,6 @@
        <TextBlock Text="{local:Label Interface.InGameGuide}" Style="{StaticResource h}"/>
        <TextBlock x:Name="HelpEngine" Foreground="{StaticResource Accent}" Margin="12,0,0,0" TextWrapping="Wrap"/>
       </DockPanel>
-      <WrapPanel x:Name="FeatureTags" Margin="0,10,0,0"/>
       <TextBlock x:Name="BestFor" TextWrapping="Wrap" Margin="0,6,0,0" LineHeight="20"/>
       <TextBlock x:Name="Hotkeys" TextWrapping="Wrap" Foreground="{StaticResource Accent}" FontWeight="SemiBold" Margin="0,8,0,6"/>
       <Grid x:Name="TurkeyScaling" Margin="0,6,0,12" Visibility="Collapsed">
@@ -428,13 +424,13 @@
          <TextBlock Text="{local:Label Performance.Base}"/>
          <TextBlock Style="{StaticResource muted}" Margin="10,0,8,0" Text="{local:Label Performance.BaseHint}"/>
         </DockPanel>
-        <Slider Grid.Row="2" x:Name="BaseRate" Minimum="10" Maximum="360" Value="90" TickFrequency="1" IsSnapToTickEnabled="True" VerticalAlignment="Center"
+        <Slider Grid.Row="2" x:Name="BaseRate" ToolTipService.ShowDuration="20000" Minimum="10" Maximum="360" Value="90" TickFrequency="1" IsSnapToTickEnabled="True" VerticalAlignment="Center"
                 ToolTip="{local:Label Performance.BaseTip}" AutomationProperties.Name="{local:Label Performance.Base}" AutomationProperties.HelpText="{local:Label Performance.BaseTip}"/>
        </Grid>
        <TextBlock Grid.Column="1" Text="{local:Label Performance.Res}" Style="{StaticResource muted}" Margin="0,0,12,0"/>
        <TextBlock Grid.Column="2" Text="{local:Label Performance.Target}" Style="{StaticResource muted}"/>
-       <ComboBox Grid.Row="2" Grid.Column="1" x:Name="PixelSize" Margin="0,0,12,0"/>
-       <ComboBox Grid.Row="2" Grid.Column="2" x:Name="FpsGoal"/>
+       <ComboBox Grid.Row="2" Grid.Column="1" x:Name="PixelSize" ToolTip="{local:Label Tips.PixelSize}" ToolTipService.ShowDuration="20000" Margin="0,0,12,0"/>
+       <ComboBox Grid.Row="2" Grid.Column="2" x:Name="FpsGoal" ToolTip="{local:Label Tips.FpsGoal}" ToolTipService.ShowDuration="20000"/>
       </Grid>
       <UniformGrid Columns="3" Margin="-5,16,-5,0">
        <Grid Margin="5,4">
@@ -565,7 +561,7 @@
        <StackPanel x:Name="NrDetails">
         <TextBlock x:Name="PassRates" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,8"/>
         <DockPanel><TextBlock x:Name="CostLabel" DockPanel.Dock="Right" Foreground="{StaticResource Accent}"/><TextBlock Text="{local:Label Performance.Override}" Style="{StaticResource muted}"/></DockPanel>
-        <Slider x:Name="MeasuredCost" Minimum="0" Maximum="50" TickFrequency="0.1" IsSnapToTickEnabled="True" Margin="0,5,0,8"/>
+        <Slider x:Name="MeasuredCost" ToolTip="{local:Label Tips.MeasuredCost}" ToolTipService.ShowDuration="20000" Minimum="0" Maximum="50" TickFrequency="0.1" IsSnapToTickEnabled="True" Margin="0,5,0,8"/>
         <TextBlock Text="{local:Label Performance.Calibrate}" Style="{StaticResource muted}"/>
        </StackPanel>
        <TextBlock x:Name="PerfLimits" Text="{local:Label Performance.Limits}" Style="{StaticResource muted}" Margin="0,5,0,0"/>

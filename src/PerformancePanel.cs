@@ -138,7 +138,7 @@ public partial class MainWindow
         {
             string adviceKey=game==null?"Pick":!RadeonEligible?"CheckApi":example&&match==null?"Baseline":result.Average<55?"Lower":
                 below?"Adjust":measuredOutput.HasValue?"Measured":factor>1?"Ceiling":"Enough";
-            PerfAdvice.Text=(hardware.Pressure?P("Pressure")+" ":"")+(below?P("Over",target-displayed,target)+" ":"")+A(adviceKey);
+            PerfAdvice.Text=(hardware.Pressure?P("Pressure")+" ":"")+(below?P("Over",displayed,target)+" ":"")+A(adviceKey);
             return;
         }
         bool gl=SelectedApi==Api.OpenGL;
@@ -149,7 +149,7 @@ public partial class MainWindow
         string advice=game==null?"Choose":plan?.CanInstall!=true?"Blocked":
             result.Average<55?(nr?"Slow":"SlowBase"):result.Average>=target?"Enough":
             suggestion==2&&native&&!hsfFactors?"Native":suggestion>1?"Suggest":"Unavailable";
-        PerfAdvice.Text=(hardware.Pressure?P("Pressure")+" ":"")+(below?P("Over",target-displayed,target)+" ":"")+P(advice,suggestion);
+        PerfAdvice.Text=(hardware.Pressure?P("Pressure")+" ":"")+(below?P("Over",displayed,target)+" ":"")+P(advice,suggestion);
         if(measuredOutput.HasValue&&!below)PerfAdvice.Text=P("GoalMet",factor,target)+" "+PerfAdvice.Text;
         if(advice=="Slow"&&fps>=55&&!native&&HsfOnly.IsEnabled&&Plan.HsfIssue(Engine.HsfOnly,SelectedApi,game!.X64,false,false)=="")
             PerfAdvice.Text+=" "+P("Alternative");

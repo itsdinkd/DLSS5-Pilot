@@ -69,7 +69,7 @@ public partial class MainWindow
         string engine=Current switch{Engine.HsfOnly=>"Hsf",_=>Current.ToString()};
         bool legacy=Current==Engine.OptiScaler&&(game?.X64==false||SelectedApi is Api.DX10 or Api.OpenGL);
         string prefix="EngineGuide."+(legacy?"Legacy":engine);
-        HelpEngine.Text=Ui.Get("Engines."+engine+"Title")+(Current is Engine.Paid15 or Engine.Paid16?"  ·  "+Ui.Get("Engines."+engine+"Subtitle"):"");
+        HelpEngine.Text=Ui.Get("Engines."+engine+"Title")+(Current is Engine.Paid15 or Engine.Paid16?"  ·  "+PaidSubtitle(Current):"");
         BestFor.Text=Ui.Get(prefix+"Best");
         Tuning.Text=Ui.Get(prefix+"Settings");
         ShowTags(Ui.Get(prefix+"Features"));

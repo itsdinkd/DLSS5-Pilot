@@ -167,6 +167,8 @@ static partial class Testing
         var hs=Build(hs0);
         Assert(hs.CanInstall&&!hs.CanExport&&Has(hs,"d3d9.dll")&&Has(hs,"hsf.addon32")&&!Has(hs,"hsf.addon64")&&Has(hs,"HSF_streamline/hsf-dlssg-helper64.exe")&&Has(hs,"HSF_streamline/docs/LICENSE.txt")&&Has(hs,lib.Launchpad?"reshade-shaders/Shaders/MartysMods_LAUNCHPAD.fx":"reshade-shaders/Shaders/lumenite_Kernel.fx")&&!Has(hs,"nvngx_dlssnr.dll"),"HSF standalone "+string.Join("/",hs.Errors));
         Assert(Content(hs,"HSF.ini").Contains("DlssgFrames=1")&&Content(hs,"HSF.ini").Contains("MfgUnlock=0"),"HSF FG only");
+        Assert(Has(hs,"HSF_anr/Apex Neural Rendering FG/dlssg/nvngx_dlssg.dll")&&
+            !hs.Files.Any(a=>a.Target.StartsWith("HSF_anr/")&&a.Target.Contains("install")),"ANR provider without installers");
         var withHs=lecram with {Hsf=true,NativeDlss=true,Mfg=true,Multiplier=6};
         var h6=Build(withHs);
         Assert(h6.CanInstall&&Has(h6,"hsf.addon64")&&Has(h6,"renodx-dlss5.addon64")&&!Has(h6,"renodx-mfgunlock.addon64")&&!Has(h6,"reshade-shaders/Shaders/lumenite_Kernel.fx")&&Content(h6,"HSF.ini").Contains("DlssgFrames=5")&&Content(h6,"HSF.ini").Contains("Reflex2=0"),"HSF 6x on DLSS");
@@ -393,7 +395,7 @@ static partial class Testing
         foreach(var tile in new[]{snap.Paid15,snap.Paid16})
         {
             tile.IsChecked=true;
-            Assert(!snap.FG.IsEnabled&&!snap.FrameWarp.IsEnabled&&snap.WarpPick.Visibility==Visibility.Collapsed,"Native FG and no manual Warp");
+            Assert(!snap.FG.IsEnabled&&!snap.FrameWarp.IsEnabled,"Native FG and no manual Warp");
             Assert(snap.LecramWarp.Visibility==(tile==snap.Paid16?Visibility.Visible:Visibility.Collapsed)&&!snap.LecramWarp.IsEnabled,"v16 automatic Warp indicator");
             var choice=UnlockChoice.For(xboxGame,Api.DX12);
             Assert(choice.Reported&&!choice.Dash&&snap.UnlockStatus.Text==choice.Status&&snap.MFG.IsEnabled,"Subnautica 2 DX12 unlock on "+tile.Name);

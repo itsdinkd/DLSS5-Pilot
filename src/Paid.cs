@@ -28,6 +28,58 @@ sealed class PaidLibrary
             ["RELEASE-NOTES.md"]="8BABA6FC6DC955AAC51765850CC2A4046716B2B3FCB7E8CB1BA46CC100058557",
         },
     };
+    static readonly Dictionary<string,string> beta13=new(){
+        ["dlss5-nr-host/dlss5-nr.addon64"]="EF11DD8E04BC903AF38D7E2F729B7D4FCB0821C48F9C55E1E9E132548BCDA350",
+        ["dlss5-nr-host/nr-host64.exe"]="A2C6F710E0E432CCC0F66818A685ADAFF9E980CAF38FF89C8D9EABB6F7D3B58D",
+        ["dlss5-nr-host/ReShade64.dll"]="9FB63580C8B11EE37242E49F4F03BFA9CD00765D1A13EA46412801E634D8D898",
+        ["dlss5-nr.addon32"]="D673FB6D0A6BD6DA72660BA5874E1ACFFDE18940A7EB260E8D95ADF78B334FF4",
+        ["dlss5-nr.addon64"]="EF11DD8E04BC903AF38D7E2F729B7D4FCB0821C48F9C55E1E9E132548BCDA350",
+        ["dlss5-nr.build.json"]="A3F817BE1C8B66E6F75AB1CC0E62C47267EA89C3F9770027CDD895964BEB9B8C",
+        ["INSTALL.txt"]="BF4FA610F18BF468DDC3C3667BCB6D997C96445E42D7E151C77DF1832B40F74C",
+        ["RELEASE-NOTES.md"]="2EE5CF26D818689A0A82AC0357E7F4EFAACE0D50EA886EF78DE6F0A7B07FF2FE",
+        ["THIRD-PARTY-NOTICES.txt"]="E24D0F231D5DD34B634ACB5752C6136AC150CC5A73396900F5C7596A54CBD08A",
+    };
+    readonly Dictionary<Engine,string> versions=[];
+    public string VersionOf(Engine e)=>versions.GetValueOrDefault(e,e==Engine.Paid15?"15.6.84":"16.0.0-beta.13");
+    public bool UserBuild(Engine e)=>versions.ContainsKey(e)&&versions[e]!="16.0.0-beta.7";
+    IEnumerable<(Engine Engine,Dictionary<string,string> Files)> Builds()
+    {
+        if(ReferenceEquals(pins,releases))yield return (Engine.Paid16,beta13);
+        foreach(var pair in pins)yield return (pair.Key,pair.Value);
+    }
+    // Only explicitly placed, extracted releases may opt into a new version.
+    // The manifest identifies the add-on, not the authenticity of the other binaries.
+    void ReadUpdate(string folder,Engine engine)
+    {
+        int major=engine==Engine.Paid15?15:16;
+        var assets=new List<Asset>();
+        var hashes=new Dictionary<string,string>();
+        foreach(var name in Names(engine))
+        {
+            string path=Local.In(folder,name);
+            var info=new FileInfo(path);
+            if(!info.Exists||info.Length is <=0 or >80000000)return;
+            if(name=="dlss5-nr.build.json"&&info.Length>4096)return;
+            string hash=Local.Hash(path);
+            hashes[name]=hash;
+            assets.Add(new(name,Path.GetRelativePath(Local.Lib,path),hash,info.Length));
+        }
+        using var doc=JsonDocument.Parse(File.ReadAllBytes(Local.In(folder,"dlss5-nr.build.json")));
+        var m=doc.RootElement;
+        if(!m.TryGetProperty("build_name",out var title)||!Regex.IsMatch(title.GetString()??"",$@"^v{major}\b",RegexOptions.IgnoreCase)||
+           !m.TryGetProperty("addon_sha256",out var sha)||!hashes["dlss5-nr.addon64"].Equals(sha.GetString(),StringComparison.OrdinalIgnoreCase)||
+           hashes["dlss5-nr.addon64"]!=hashes["dlss5-nr-host/dlss5-nr.addon64"])return;
+        using var notes=File.OpenText(Local.In(folder,"RELEASE-NOTES.md"));
+        var match=Regex.Match(notes.ReadLine()??"",$@"\b{major}\.\d{{1,4}}\.\d{{1,4}}(?:-(?:alpha|beta|rc)\.?\d{{1,4}})?\b");
+        if(!match.Success||match.Value is "15.6.84" or "16.0.0-beta.7" or "16.0.0-beta.13")return;
+        foreach(var (family,known) in Builds())
+        {
+            if(known["dlss5-nr.build.json"]==hashes["dlss5-nr.build.json"])return;
+            if(family!=engine&&new[]{"dlss5-nr-host/nr-host64.exe","dlss5-nr.addon64","dlss5-nr.addon32"}.Any(k=>hashes[k]==known[k]))return;
+        }
+        versions[engine]=match.Value;
+        found[engine]=assets.ToArray();
+    }
     readonly Dictionary<Engine,Asset[]> found=[];
     internal static string Folder(Engine e)=>e switch
     {
@@ -48,10 +100,14 @@ sealed class PaidLibrary
         {
             try
             {
-                foreach(var (e,list) in pins)
+                var directory=Path.GetDirectoryName(build)!;
+                bool matched=false;
+                foreach(var (e,list) in Builds())
                 {
                     if(Local.Hash(build)!=list["dlss5-nr.build.json"])continue;
-                    var folder=Path.GetDirectoryName(build)!;
+                    matched=true;
+                    var folder=directory;
+                    if(found.ContainsKey(e)&&!folder.Equals(Local.In(Local.Lib,Folder(e)),StringComparison.OrdinalIgnoreCase))continue;
                     var assets=new List<Asset>();
                     foreach(var (file,hash) in list)
                     {
@@ -60,8 +116,14 @@ sealed class PaidLibrary
                         assets.Add(new(file,Path.GetRelativePath(Local.Lib,path),hash,new FileInfo(path).Length));
                     }
                     found[e]=assets.ToArray();
+                    versions.Remove(e);
+                    if(ReferenceEquals(list,releases[Engine.Paid16]))versions[e]="16.0.0-beta.7";
                 }
-            }catch(Exception ex) when(ex is IOException or UnauthorizedAccessException){}
+                if(!matched&&ReferenceEquals(pins,releases))
+                    foreach(var e in releases.Keys)
+                        if(directory.Equals(Local.In(Local.Lib,Folder(e)),StringComparison.OrdinalIgnoreCase))
+                            ReadUpdate(directory,e);
+            }catch(Exception ex) when(ex is IOException or UnauthorizedAccessException or JsonException or InvalidOperationException){}
         }
         if(found.Count==2)return;
         foreach(var zip in Directory.EnumerateFiles(Local.Lib,"*.zip",opt))
@@ -79,7 +141,7 @@ sealed class PaidLibrary
             var prefix=entry.FullName[..^entry.Name.Length];
             using var input=entry.Open();
             var digest=Convert.ToHexString(SHA256.HashData(input));
-            foreach(var (e,list) in pins)
+            foreach(var (e,list) in Builds())
             {
                 if(found.ContainsKey(e)||digest!=list[entry.Name])continue;
                 var assets=new List<Asset>();
@@ -94,6 +156,7 @@ sealed class PaidLibrary
                     assets.Add(asset);
                 }
                 found[e]=assets.ToArray();
+                if(ReferenceEquals(list,releases[Engine.Paid16]))versions[e]="16.0.0-beta.7";
             }
         }
     }
@@ -109,6 +172,7 @@ partial class Plan
         if(S.UseGeneration && (!S.Game.X64 || S.Series<40 || (unlock?!UnlockChoice.Supports(S.Api):S.Api!=Api.DX12)))
             throw new IOException(Ui.Get("Paid.UseNativeFGInGame"));
         var ini=ReShade(S.Api);
+        if(lib.Paid.UserBuild(S.Engine))Notes.Insert(0,Ui.Get("Paid.UserBuild",lib.Paid.VersionOf(S.Engine)));
         foreach(var a in lib.Paid.Files(S.Engine))Add(a);
         Modules.Add(S.Label);
         FileFrom(Library.NR);

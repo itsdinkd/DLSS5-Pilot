@@ -42,7 +42,7 @@ class Library
             throw new IOException(Ui.Get("Packages.TheBuiltInLibraryManifest"));
         var hashes=JsonSerializer.Deserialize<Dictionary<string,string>>(File.ReadAllText(file))!;
         string options=Path.Combine(Local.Data,"options.json");
-        if(Local.Hash(options)!="3117D9FAE517FE32CE054527EE8E586AD9A5582B217DB3FAFC0894095EAE1A74")
+        if(Local.Hash(options)!="49A25A30FEDC7973CB205C9518913875B4EBD9A994A62E8C03B0557431E1F914")
             throw new IOException(Ui.Get("Packages.TheOptionalPackageListChanged"));
         foreach(var a in JsonSerializer.Deserialize<Dictionary<string,string>>(File.ReadAllText(options))!)hashes.Add(a.Key,a.Value);
         if(hashes[NR]!=CompatNR)throw new IOException(Ui.Get("Packages.TheRTX4090RuntimeDoes"));
@@ -211,14 +211,14 @@ sealed class Ini(string template="")
 
 record Settings(Game Game, Engine Engine, Api Api, bool NativeDlss, bool NativeFg, bool AddFg,
     bool Mfg, int Multiplier, int Strength, int Scale,int Passes,bool Before,bool Hdr=false,string? HdrFile=null,bool Bridge=false,
-    bool Hsf=false, bool FrameWarp=false, string? WarpFile=null,int Series=40,int TurkeyStage=2,RadeonTuning? RadeonSetup=null)
+    bool Hsf=false, bool FrameWarp=false, string? WarpFile=null,int Series=40,int TurkeyStage=2,RadeonTuning? RadeonSetup=null,string? PaidVersion=null)
 {
     public bool Paid => Engine is Engine.Paid15 or Engine.Paid16;
     public bool InjectFg => (!NativeFg || UseHsf) && (AddFg||Mfg);
     public bool UseGeneration => InjectFg || Mfg;
     public bool UseHsf => Engine==Engine.HsfOnly || Hsf;
     public int Factor => Mfg?Multiplier:2;
-    public string Label => Engine switch{Engine.Amd=>"DLSSNR-AMD",Engine.OptiScaler=>"OptiScaler",Engine.ShortFuse=>"RenoDX · ShortFuse",Engine.Lecram=>"RenoDX · Lecram",Engine.Turkey=>"Stuffed Turkey",Engine.Paid15=>"Lecram 15.6.84 (Paid)",Engine.Paid16=>"Lecram 16.0.0-beta.7 (Paid)",Engine.HsfOnly=>"HSF only",_=>"Deep Fried Chicken"};
+    public string Label => Engine switch{Engine.Amd=>"DLSSNR-AMD",Engine.OptiScaler=>"OptiScaler",Engine.ShortFuse=>"RenoDX · ShortFuse",Engine.Lecram=>"RenoDX · Lecram",Engine.Turkey=>"Stuffed Turkey",Engine.Paid15 or Engine.Paid16=>$"Lecram {PaidVersion??(Engine==Engine.Paid15?"15":"16")} (Paid)",Engine.HsfOnly=>"HSF only",_=>"Deep Fried Chicken"};
 }
 
 partial class Plan(Settings settings, Library? library)
@@ -252,7 +252,7 @@ partial class Plan(Settings settings, Library? library)
     }
     public static Plan Build(Settings s,Library l,bool existing=false)
     {
-        if(s.Paid)s=s with {NativeFg=s.NativeFg||s.Game.OffersFg(s.Api),FrameWarp=false,WarpFile=null};
+        if(s.Paid)s=s with {PaidVersion=l.Paid.VersionOf(s.Engine),NativeFg=s.NativeFg||s.Game.OffersFg(s.Api),FrameWarp=false,WarpFile=null};
         var p=new Plan(s,l);
         try{p.Prepare(existing);}
         catch(Exception e){p.Errors.Add(e.Message);}
@@ -267,7 +267,7 @@ partial class Plan(Settings settings, Library? library)
         if(S.Engine==Engine.Amd)throw new InvalidOperationException(Ui.Get("Radeon.Unsupported"));
         if(S.Series is 20 or 30&&S.Engine!=Engine.HsfOnly)Notes.Add(Ui.Get("Packages.CheckThatTheSelectedNR"));
         if(g.XboxPackage!=null)
-            Notes.Add(Ui.Get("Packages.XboxWinGDK")+g.XboxPackage+Ui.Get("Packages.VerifyTheAPIAndNative"));
+            Notes.Add(Ui.Get("Packages.XboxWinGDK"));
         if(existing){Errors.Add(Ui.Get("Packages.ThisGameHasAnInstallation"));return;}
         if(api==Api.Unknown){Errors.Add(Ui.Get("Packages.SelectTheRenderingAPIUsed"));return;}
         if(S.Series is not (20 or 30 or 40 or 50)){Errors.Add(Ui.Get("Packages.OnlyNVIDIARTX2030"));return;}
