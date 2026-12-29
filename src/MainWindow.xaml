@@ -160,12 +160,12 @@
     </StackPanel>
     <Viewbox StretchDirection="DownOnly" Stretch="Uniform" HorizontalAlignment="Right">
      <StackPanel Orientation="Horizontal">
-     <Button x:Name="PaidSetup" Click="PaidSetupClick" Background="#204442" Margin="0,0,8,0" Content="{local:Label Paid.Setup}"/>
-     <Button Click="JumpToGuide" Background="#204442" Margin="0,0,8,0" Content="{local:Label EngineGuide.Jump}"/>
-     <Button Click="JumpToPerformance" Background="#204442" Margin="0,0,8,0" Content="{local:Label Performance.Title}"/>
-     <Button Content="{local:Label Interface.Tour}" Click="TourClick" Margin="0,0,8,0"/>
-     <Button x:Name="HistoryButton" Content="{local:Label Interface.Installations}" Click="History" Margin="0,0,8,0" />
-     <Button Content="{local:Label Interface.Library}" Click="LibraryInfo" />
+     <Button x:Name="PaidSetup" Click="PaidSetupClick" ToolTip="{local:Label Tips.PaidSetupClick}" Background="#204442" Margin="0,0,8,0" Content="{local:Label Paid.Setup}"/>
+     <Button Click="JumpToGuide" ToolTip="{local:Label Tips.JumpToGuide}" Background="#204442" Margin="0,0,8,0" Content="{local:Label EngineGuide.Jump}"/>
+     <Button Click="JumpToPerformance" ToolTip="{local:Label Tips.JumpToPerformance}" Background="#204442" Margin="0,0,8,0" Content="{local:Label Performance.Title}"/>
+     <Button Content="{local:Label Interface.Tour}" Click="TourClick" ToolTip="{local:Label Tips.TourClick}" Margin="0,0,8,0"/>
+     <Button x:Name="HistoryButton" Content="{local:Label Interface.Installations}" Click="History" ToolTip="{local:Label Tips.History}" Margin="0,0,8,0" />
+     <Button Content="{local:Label Interface.Library}" Click="LibraryInfo" ToolTip="{local:Label Tips.LibraryInfo}" />
      </StackPanel>
     </Viewbox>
    </DockPanel>

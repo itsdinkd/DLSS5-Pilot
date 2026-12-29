@@ -16,7 +16,7 @@
     <Product>DLSS5 Pilot</Product>
     <RootNamespace>Dlss5Pilot</RootNamespace>
     <EnableDefaultApplicationDefinition>false</EnableDefaultApplicationDefinition>
-    <Version>1.5.9</Version>
+    <Version>1.5.10</Version>
     <!-- Omit the absolute developer PDB path from public release binaries. -->
     <DebugType Condition="'$(Configuration)' == 'Release'">none</DebugType>
     <PilotReportOrigin Condition="'$(PilotReportOrigin)' == ''">https://dlss5-pilot-benchmarks.choicebatch16.chatgpt.site/</PilotReportOrigin>

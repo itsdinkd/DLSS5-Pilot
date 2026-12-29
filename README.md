@@ -69,7 +69,7 @@ Pilot keeps existing files. When upgrading HSF, replace the entire `required/HSF
 
 ## Paid Lecram setup
 
-Pilot does not include or download Lecram’s paid add-ons or their `nr-host64.exe` files. If you own a supported version, select **Lecram v15/16 Set Up → Open folder** on the GeForce screen. Extract the complete add-on into the matching folder beside `DLSS5 Pilot.exe`.
+Pilot does not include or download Lecram’s paid add-ons or their `nr-host64.exe` files. [Lecram’s website](https://dlss5nr.pages.dev/) explains both versions. Visit [Buy Me a Coffee](https://buymeacoffee.com/lecram) for support and download details. If you own a supported version, select **Lecram v15/v16 Setup → Open folder** on the GeForce screen. Extract the complete add-on into the matching folder beside `DLSS5 Pilot.exe`.
 
 | Purchased version | Folder |
 | --- | --- |

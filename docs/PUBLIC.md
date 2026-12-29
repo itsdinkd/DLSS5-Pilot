@@ -20,7 +20,7 @@ Radeon skips the NVIDIA runtime pack. The AMD setup verifies its matching local 
 
 ## Paid Lecram
 
-Pilot uses separate folders for both [paid Lecram versions](GUIDE.md#paid-lecram-setup). It includes neither paid host. On GeForce, choose **Lecram v15/16 Set Up → Open folder** and extract your purchase into `required/Lecram15/` or `required/Lecram16/`. To update, replace the contents of the matching folder and restart Pilot. Check the first heading in `RELEASE-NOTES.md` for the exact version. Pilot also accepts the original ZIP under `required/`. Only builds with matching file hashes are recognized.
+Pilot uses separate folders for both [paid Lecram versions](GUIDE.md#paid-lecram-setup). It includes neither paid host. On GeForce, choose **Lecram v15/v16 Setup → Open folder** and extract your purchase into `required/Lecram15/` or `required/Lecram16/`. To update, replace the contents of the matching folder and restart Pilot. Check the first heading in `RELEASE-NOTES.md` for the exact version. Pilot also accepts the original ZIP under `required/`. Only builds with matching file hashes are recognized.
 
 ## Component versions and verification
 

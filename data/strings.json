@@ -1,5 +1,11 @@
 {
   "Tips": {
+    "PaidSetupClick": "Learn more about these paid options by supporting the author, Lecram.",
+    "JumpToGuide": "See what the selected engine does and how to adjust it.",
+    "JumpToPerformance": "Estimate FPS for your settings or run a benchmark.",
+    "TourClick": "Walk through game selection, setup and installation.",
+    "History": "Review installed profiles and restore original game files.",
+    "LibraryInfo": "Check available components and open the package folder.",
     "Preset": "Sets strength, model resolution and passes together. Start with Balanced. Choose Performance to save GPU time or Custom to fine-tune the controls.",
     "Strength": "Controls how strongly neural rendering changes the picture. Lower it if faces or textures look overprocessed.",
     "Scale": "Sets the resolution used by the neural model. Lower values can improve FPS. Higher values preserve more fine detail.",
@@ -826,11 +832,12 @@
   },
   "Paid": {
     "UserBuild": "Local Lecram {0} matches its own manifest. Pilot cannot verify the publisher or host. Only install a complete package you trust.",
-    "Setup": "Lecram v15/16 Set Up",
+    "Setup": "Lecram v15/v16 Setup",
+    "VisitAuthor": "Visit Author Website",
     "Found": "Package recognized",
     "Missing": "Missing or incomplete",
     "PackagePath": "{0}\n{1}",
-    "SetupDetails": "Lecram v15 and v16 are optional purchases. Pilot does not supply the paid add-ons or nr-host64.exe. Your files stay on this PC.\n\nChoose Open folder to create both empty folders if needed and open required. Extract only the version you own into its matching folder.\n\nv15\n{0}\n\nv16\n{1}\n\nKeep dlss5-nr.build.json and the dlss5-nr-host folder together at the top level of each release. You can also place the original add-on ZIP directly in required. For a new build, replace the entire matching folder, then restart Pilot.\n\nIf Windows blocks a file, leave it quarantined and contact the author. Never substitute a host from another version.",
+    "SetupDetails": "Lecram v15 and v16 are optional paid add-ons. Learn about both versions at {2}\nSupport Lecram and find download details at https://buymeacoffee.com/lecram\n\nChoose Open Folder to create the package folders. Extract your purchase into the matching folder below.\n\nv15\n{0}\n\nv16\n{1}\n\nKeep dlss5-nr.build.json and dlss5-nr-host together. To update, replace the entire matching folder and restart Pilot. You can also place a recognized release ZIP directly in required.\n\nPilot does not supply paid files or upload your purchase. If Windows blocks a file, leave it quarantined and contact Lecram. Never mix hosts from different releases.",
     "AddYourMatchingDLSS5NR": "Place your complete purchased add-on in required\\{0} beside Pilot and restart.",
     "DifferentAddOnBuild": "Different add-on build",
     "PaidNRUsesItsOwn": "Paid NR uses its own host, motion and frame generation.",

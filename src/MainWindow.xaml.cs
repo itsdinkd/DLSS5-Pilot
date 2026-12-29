@@ -602,15 +602,22 @@ public partial class MainWindow : Window
         catch(Exception ex){Error(ex);}
     }
     string PaidSubtitle(Engine e)=>Ui.Get("Engines."+e+"Subtitle",lib.Paid.VersionOf(e));
+    const string LecramWebsite="https://dlss5nr.pages.dev/";
     internal string PaidSetupText()
     {
         string RowFor(Engine e)=>Ui.Get("Paid.PackagePath",Path.Combine(Local.Lib,PaidLibrary.Folder(e)),
             Ui.Get(lib.Paid.Has(e)?"Paid.Found":"Paid.Missing"));
-        return Ui.Get("Paid.SetupDetails",RowFor(Engine.Paid15),RowFor(Engine.Paid16));
+        return Ui.Get("Paid.SetupDetails",RowFor(Engine.Paid15),RowFor(Engine.Paid16),LecramWebsite);
     }
     void PaidSetupClick(object sender,RoutedEventArgs e)
     {
-        if(IsRadeon||busy||!Dialog(Ui.Get("Paid.Setup"),PaidSetupText(),Ui.Get("MainWindow.OpenFolder")))return;
+        if(IsRadeon||busy)return;
+        var visit=new Button{Content=Ui.Get("Paid.VisitAuthor"),ToolTip=LecramWebsite};
+        visit.Click+=(_,_)=>{
+            try{Process.Start(new ProcessStartInfo(LecramWebsite){UseShellExecute=true});}
+            catch(Exception ex) when(ex is System.ComponentModel.Win32Exception or InvalidOperationException){Error(ex);}
+        };
+        if(!Dialog(Ui.Get("Paid.Setup"),PaidSetupText(),Ui.Get("MainWindow.OpenFolder"),leftAction:visit))return;
         try
         {
             foreach(var engine in new[]{Engine.Paid15,Engine.Paid16})
@@ -647,7 +654,7 @@ public partial class MainWindow : Window
         }
         else Dialog(Ui.Get("MainWindow.FolderUnavailable"),Ui.Get("MainWindow.TheOriginalGameFolderIs"));
     }
-    bool Dialog(string title,string text,string? confirm=null,string? consent=null,UIElement? content=null)
+    bool Dialog(string title,string text,string? confirm=null,string? consent=null,UIElement? content=null,Button? leftAction=null)
     {
         var win=new Window{Owner=this,Title=title,Width=Math.Min(760,ActualWidth-40),Height=Math.Min(ActualHeight-45,text.Length<350&&content==null?345:640),
             Background=Ink("#151C25"),Foreground=Foreground,Resources=Resources,FontSize=14,FontFamily=FontFamily,WindowStartupLocation=WindowStartupLocation.CenterOwner,ShowInTaskbar=false};
@@ -655,8 +662,11 @@ public partial class MainWindow : Window
         var panel=new DockPanel{Margin=new Thickness(23)};
         var heading=new TextBlock{FontWeight=FontWeights.SemiBold,FontSize=21,Text=title,Margin=new Thickness(0,0,0,16)};
         DockPanel.SetDock(heading,Dock.Top);panel.Children.Add(heading);
-        var actions=new StackPanel{Orientation=Orientation.Horizontal,HorizontalAlignment=HorizontalAlignment.Right,Margin=new Thickness(0,16,0,0)};
-        DockPanel.SetDock(actions,Dock.Bottom);panel.Children.Add(actions);
+        var footer=new DockPanel{Margin=new Thickness(0,16,0,0)};
+        DockPanel.SetDock(footer,Dock.Bottom);panel.Children.Add(footer);
+        if(leftAction!=null)footer.Children.Add(leftAction);
+        var actions=new StackPanel{Orientation=Orientation.Horizontal,HorizontalAlignment=HorizontalAlignment.Right};
+        footer.Children.Add(actions);
         var close=new Button{Content=confirm==null?Ui.Get("MainWindow.Close"):Ui.Get("MainWindow.Cancel"),IsCancel=true,MinWidth=86};actions.Children.Add(close);
         if(confirm!=null)
         {
